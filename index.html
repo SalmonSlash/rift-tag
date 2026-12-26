@@ -122,7 +122,7 @@ const R=16, H=13.5, PW=1.8, PH=2.7, EYE=1.6, G=14;
 const FLIP=Q().setFromAxisAngle(Y,Math.PI);
 const yawQ=y=>Q().setFromAxisAngle(Y,y);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.localClippingEnabled=true;
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 document.body.prepend(renderer.domElement);
@@ -2589,15 +2589,26 @@ function frame(dt){
   const msg=toast.t>0?toast.text:mode!=='free'?'':me.through?'คุณกำลังคร่อมสองฝั่ง':held&&held.t&&held.t.through?'ของในมือกำลังคาประตู':'';
   stateEl.style.display=msg?'block':'none';stateEl.textContent=msg;
 }
-let last=performance.now(), running=true, lag=.016, drawn=0, sharp=Math.min(devicePixelRatio,1.5);
+let last=performance.now(), running=true, lag=.016, drawn=0, sharp=Math.min(devicePixelRatio,1.5), finest=Math.min(devicePixelRatio,1.5);
+/* an even beat looks smoother than a hurried one: at most about 72 pictures a second, on every second or third tick of a fast screen.
+   Menus, the settings panel and a window nobody is looking at barely tick at all, so another copy of the game left open costs next to nothing. */
+let tick=0, good=0, ups=0, still=0;
 function loop(now){
   if(!running)return;
   requestAnimationFrame(loop);                                /* asked for first, so one bad frame can never stop the game */
+  const idle=setOpen||['menu','end','taught'].includes(mode), away=!document.hasFocus()&&!document.pointerLockElement;
+  if(now-tick<(away?240:idle&&!$('set').classList.contains('see')?90:12.4))return;
+  tick=now;
   const dt=clamp((now-last)/1000,0,.05);last=now;
+  if(away&&mode==='play'&&!autopilot&&++still>1){if(still===3)render();return}      /* a round waits for you to come back */
+  if(!away)still=0;
   slow=Math.max(0,slow-dt);const pace=slow>0?.25:1; /* the blow hangs in the air for a moment */
   if(!setOpen){const n=dt>.02?3:2;for(let i=0;i<n;i++)frame(dt/n*pace);present(dt)}render();
-  /* a slow machine gets a softer picture instead of a jerky one */
-  lag+=(dt-lag)*.03;if(++drawn>90&&lag>.021&&sharp>.75){sharp-=.15;drawn=0;renderer.setPixelRatio(sharp);resize()}
+  if(idle||away)return;
+  /* a slow machine gets a softer picture instead of a jerky one, and gets the sharp one back when it can manage */
+  lag+=(dt-lag)*.03;drawn++;
+  if(drawn>120&&lag>.0215&&sharp>.75){sharp-=.15;drawn=good=0;renderer.setPixelRatio(sharp);resize()}
+  else if(lag<.0175&&sharp<finest-.01&&ups<2){if(++good>700){sharp=Math.min(finest,sharp+.15);ups++;drawn=good=0;renderer.setPixelRatio(sharp);resize()}}else good=0;
 }
 menu();
 
