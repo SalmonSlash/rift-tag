@@ -1339,8 +1339,9 @@ const flipped=()=>!!keys.KeyE||touchUp===2, upright=()=>!!keys.KeyQ||touchUp>0||
 const apart=q=>c=>portals.every(x=>x===q||x.off||x.host||c.distanceTo(x.p)>=1.2);
 function ready(){
   if(lockT[active]<=0&&coolT[active]<=0)return true;
+  if(!sand.keep&&lockT[active^1]<=0&&coolT[active^1]<=0){active^=1;return true}      /* the other pair is free: use it */
   if(sand.keep&&mode==='free'){if(busy(active))return false;lockT[active]=0;for(const q of portals)if(q.pair===active){q.off=true;q.host=null;q.free=false}syncDoors();return true}
-  const w=k=>lockT[k]+(lockT[k]>0&&mode==='play'?RECHARGE:0)+coolT[k];say(tx('ชาร์จอีก ','Recharging ')+Math.min(w(0),w(1)).toFixed(1)+tx(' วิ','s'));return false;
+  const w=k=>lockT[k]+(lockT[k]>0&&mode==='play'?RECHARGE:0)+coolT[k];say(tx('ชาร์จอีก ','Recharging ')+Math.max(.1,Math.min(w(0),w(1))).toFixed(1)+tx(' วิ','s'));return false;
 }
 /* both doors of the pair in hand are up: start its clock and pass to the other pair */
 function done(){
@@ -1621,6 +1622,18 @@ function stepItem(it,dt){
 /* close a pair when its time is up, but never on someone who is halfway through */
 const busy=k=>agents.some(a=>a.pos.y<-.01)||travellers.some(t=>t.through&&t.through.pair===k);
 const over=(a,q,m=.35)=>{const l=local(q,V(a.pos.x,q.p.y,a.pos.z));return a.pos.y<1.2&&Math.abs(l.x)<PW/2+m&&Math.abs(l.y)<PH/2+m};
+const late=[];
+/* standing in a doorway does not hold it open: step out on the side your head is on */
+function shove(k){
+  for(const t of travellers){
+    const q=t.through;if(!q||q.pair!==k)continue;
+    const a=agents.find(a=>a.t===t), p=a?a.pos:t.group.position, d=local(q,a?V(p.x,isFloor(q)||isCeil(q)?p.y:p.y+1,p.z):p).d, out=t.reach+.12-d;
+    if(out>0)p.addScaledVector(q.n,out);
+    p.x=clamp(p.x,-R+.35,R-.35);p.z=clamp(p.z,-R+.35,R-.35);if(a){p.y=Math.max(0,p.y);a.leave=null;t.group.position.copy(p)}
+    updateTraveller(t);
+  }
+  for(const a of agents)if(late[k]>2.5&&a.pos.y<-.01){a.pos.y=0;a.v.y=0;a.leave=null}
+}
 function tickDoors(dt){
   if(playing())for(const q of portals)if(!q.off&&isFloor(q)&&!q.warned&&!q.was&&paired(q)&&q.sig<=dt&&q.other.sig<=dt){
     q.warned=true;const under=cast().filter(a=>a!==q.by&&over(a,q));
@@ -1650,7 +1663,8 @@ function tickDoors(dt){
     if(lockT[k]<=0||(sand.keep&&mode==='free'&&k<RIFT))continue;
     lockT[k]-=dt;
     if(lockT[k]>0)continue;
-    if(busy(k)){lockT[k]=.001;continue}
+    if(busy(k)){lockT[k]=.001;if((late[k]=(late[k]||0)+dt)>.7)shove(k);continue}
+    late[k]=0;
     lockT[k]=0;if(mode==='play'&&k<RIFT&&paired(portals[2*k]))coolT[k]=RECHARGE;
     for(const q of portals)if(q.pair===k){q.off=true;q.host=null;q.free=false}
     hfT=0;syncDoors();
