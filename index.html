@@ -126,6 +126,12 @@ const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.localClippingEnabled=true;
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 document.body.prepend(renderer.domElement);
+const pallor={value:0}, GRADE='{float g_=dot(gl_FragColor.rgb,vec3(.3,.59,.11));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(g_)*(1.-.18*pallor),pallor);}';
+function graded(sh){sh.uniforms.pallor=pallor;sh.fragmentShader='uniform float pallor;\n'+sh.fragmentShader.replace(/}\s*$/,GRADE+'}')}
+THREE.Material.prototype.onBeforeCompile=function(sh){if(!this.isShaderMaterial)graded(sh)};
+const vivid=m=>{m.onBeforeCompile=function(){/* keeps its own colour */};return m};
+/* nearest first, whatever it is painted with: what ends up hidden is then never painted */
+renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.id-b.id);
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b0d12);
 const camera=new THREE.PerspectiveCamera(75,1,0.05,200);
 const sky=new THREE.HemisphereLight(0xffffff,0x445066,0.85);scene.add(sky);
@@ -218,7 +224,7 @@ function buildRoom(){
     }
     const N=mapNow>=0&&MAPS[mapNow].neon, geo=new THREE.ShapeGeometry(shape);if(N)lightRoom(geo,sheet.room[k],s);
     const m=new THREE.Mesh(geo,N?ROOM[k]:PLAIN[k]);
-    m.position.copy(s.p);m.quaternion.copy(s.quat);scene.add(m);meshes.push(m);
+    m.renderOrder=1;m.position.copy(s.p);m.quaternion.copy(s.quat);scene.add(m);meshes.push(m);
   });
 }
 let props=[], mapNow=-1;
@@ -253,25 +259,28 @@ const MAPS=[
 ];
 /* one material for everything in there: paper, tiles and carpet are drawn from where the point is, and every tube lights it */
 const neon={power:{value:1},bake:{value:null},E:{value:[V(),V()]},K:{value:[0,0]},amb:{value:new THREE.Color(0x232036)}};
-const neonMat=(color,kind,o={})=>new THREE.ShaderMaterial(Object.assign({side:THREE.DoubleSide,uniforms:Object.assign({base:{value:new THREE.Color(color)},kind:{value:kind}},neon),
-  vertexShader:'attribute vec2 luv;varying vec2 lv;varying vec3 w,nn;void main(){lv=luv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;nn=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader:`uniform vec3 base,amb,E[2];uniform float kind,power,K[2];uniform sampler2D bake;varying vec2 lv;varying vec3 w,nn;
-  float line(float x,float t){float f=abs(fract(x)-.5),a=fwidth(x);return 1.-smoothstep(.5-t-a,.5-t+a,f);} /* 1 in the panel, 0 on the joint */
+const PAPER=[
+  /* wallpaper, with a skirting board */ 'c*=.88+.12*step(.5,fract(p.x*1.25));c*=1.-.1*step(.86,fract(p.x*2.5+.5*step(.5,fract(p.y*.8))))*step(.5,fract(p.y*1.6));if(w.y<.22)c*=.4;',
+  /* carpet squares */ 'c*=.86+.14*step(.5,fract(p.x*.5+.5*step(.5,fract(p.y*.5))));c*=.72+.28*line(p.x,.012,a)*line(p.y,.012,a);',
+  /* panels */ 'c*=.7+.3*line(p.x*.5,.014,a*.5)*line(p.y*.5,.014,a*.5);',
+  /* hanging blocks: one panel is one door */ 'c*=.7+.3*line(p.x*.5556,.01,a*.5556)*line(p.y*.3704,.01,a*.3704);',
+  /* books */ 'float r=fract(p.y*1.38),h=fract(sin(floor(p.x*7.)*12.9+floor(p.y*1.38)*78.2+floor(w.z)*3.1)*43758.5);if(top<.5&&r>.1&&r<.62+.3*h)c=mix(vec3(.55,.22,.2),mix(vec3(.2,.32,.55),vec3(.62,.5,.24),step(.6,h)),step(.33,h))*(.5+.6*step(.12,fract(p.x*7.)));else c*=top>.5?1.:.55;'];
+const neonMat=(color,kind,o={})=>new THREE.ShaderMaterial(Object.assign({side:THREE.DoubleSide,uniforms:Object.assign({base:{value:new THREE.Color(color)},pallor},neon),
+  vertexShader:'attribute vec2 luv;varying vec2 lv,p;varying vec3 w,nn;varying float top;void main(){lv=luv;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;nn=mat3(modelMatrix)*normal;vec3 a=abs(nn);top=step(.5,a.y);p=a.y>.5?w.xz:a.x>.5?w.zy:w.xy;gl_Position=projectionMatrix*viewMatrix*q;}',
+  fragmentShader:`uniform vec3 base,amb,E[2];uniform float power,K[2],pallor;uniform sampler2D bake;varying vec2 lv,p;varying vec3 w,nn;varying float top;
+  float line(float x,float t,float a){float f=abs(fract(x)-.5);return 1.-clamp((f-.5+t+a)/(2.*a),0.,1.);} /* 1 in the panel, 0 on the joint */
+  vec3 ember(vec3 e,float k){vec3 d=e-w;float q=dot(d,d);return vec3(2.6,.182,.078)*(k*(.35+.65*max(0.,dot(nn,d)*inversesqrt(q+.01)))/(1.+.3*q));}
   void main(){
-    if(!gl_FrontFacing){float k=step(.5,fract((gl_FragCoord.x+gl_FragCoord.y)/16.));gl_FragColor=vec4(mix(base*.3,base*.8+.12,k),1.);return;}
-    vec3 n=normalize(nn),a=abs(n),c=base;vec2 p=a.y>.5?w.xz:a.x>.5?w.zy:w.xy;
-    if(kind<.5){                                    /* wallpaper, with a skirting board */
-      float s=fract(p.x*1.25);c*=.88+.12*step(.5,s);c*=1.-.1*step(.86,fract(p.x*2.5+.5*step(.5,fract(p.y*.8))))*step(.5,fract(p.y*1.6));if(w.y<.22)c*=.4;
-    }else if(kind<1.5){c*=.86+.14*step(.5,fract(p.x*.5+.5*step(.5,fract(p.y*.5))));c*=.72+.28*line(p.x,.012)*line(p.y,.012);}     /* carpet squares */
-    else if(kind<2.5){c*=.7+.3*line(p.x*.5,.014)*line(p.y*.5,.014);}                                                        /* panels */
-    else if(kind<3.5){c*=.7+.3*line(p.x/1.8,.01)*line(p.y/2.7,.01);}                                                         /* hanging blocks: one panel is one door */
-    else{float r=fract(p.y*1.38),b=floor(p.x*7.),h=fract(sin(b*12.9+floor(p.y*1.38)*78.2+floor(w.z)*3.1)*43758.5);if(a.y<.5&&r>.1&&r<.62+.3*h)c=mix(vec3(.55,.22,.2),mix(vec3(.2,.32,.55),vec3(.62,.5,.24),step(.6,h)),step(.33,h))*(.5+.6*step(.12,fract(p.x*7.)));else c*=a.y>.5?1.:.55;}
-    vec3 l=amb;
-    vec3 e=texture2D(bake,lv).rgb;l+=e*e*8.*power;
-    for(int i=0;i<2;i++){vec3 d=E[i]-w;float q=dot(d,d);l+=vec3(1.,.07,.03)*K[i]*(.35+.65*max(0.,dot(n,d)/sqrt(q+.01)))*2.6/(1.+.3*q);}
-    c*=l;c=1.-exp(-c*1.35);
-    float z=1./gl_FragCoord.w;gl_FragColor=vec4(mix(c,vec3(.03,.022,.06),smoothstep(10.,46.,z)*.75),1.);
-  }`,extensions:{derivatives:true}},o));
+    if(!gl_FrontFacing){float k=step(.5,fract((gl_FragCoord.x+gl_FragCoord.y)/16.));gl_FragColor=vec4(mix(base*.3,base*.8+.12,k),1.);}
+    else{
+    float z=1./gl_FragCoord.w,a=.0012+z*.0014;vec3 c=base;
+    ${PAPER[kind]}
+    vec3 e=texture2D(bake,lv).rgb,l=amb+e*e*8.*power;
+    if(K[0]>.01)l+=ember(E[0],K[0]);if(K[1]>.01)l+=ember(E[1],K[1]);
+    c=1.-exp(c*l*-1.35);
+    gl_FragColor=vec4(mix(c,vec3(.03,.022,.06),smoothstep(10.,46.,z)*.75),1.);}
+    ${GRADE}
+  }`},o));
 const ROOM=[[0x6d6488,1],[0x5a567e,2],[0xa9a08c,0],[0xa9a08c,0],[0xa9a08c,0],[0xa9a08c,0]].map(([c,k])=>neonMat(c,k,{side:THREE.FrontSide,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}));
 let tubes=null;
 /* every flat face gets its own patch of one sheet, 8 dots to the metre */
@@ -344,7 +353,7 @@ for(const q of portals){
     vertexShader:'varying vec2 at;void main(){at=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'uniform sampler2D map;uniform vec2 res;uniform vec3 tint;uniform float live,open,see;varying vec2 at;void main(){float d=length(at/vec2(.9,1.35))/1.4143;if(open<.999&&d>open){if(see>.5)discard;gl_FragColor=vec4(tint*.35,1.);return;}vec4 c=live>.5?texture2D(map,gl_FragCoord.xy/res):vec4(tint*.35,1.);float rim=open<.999?smoothstep(open-.22,open,d):0.;gl_FragColor=vec4(mix(c.rgb,mix(tint,vec3(1.),.6),rim),c.a);}'
   });
-  q.screen=new THREE.Mesh(new THREE.BoxGeometry(PW,PH,1),q.screenMat);g.add(q.screen);
+  q.screen=new THREE.Mesh(new THREE.BoxGeometry(PW,PH,1),q.screenMat);q.screen.renderOrder=-1;g.add(q.screen);
 }
 /* pictures for the four doors that matter most right now */
 const pool=[0,1,2,3,4,5].map(()=>[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{stencilBuffer:true})));
@@ -583,6 +592,7 @@ function turnView(rot){
   if(Math.abs(f.y)>.65&&Math.abs(Math.asin(clamp(f.y,-1,1))-was)>.4){h=V(0,1,0).applyQuaternion(full);if(f.y>0)h.negate()}
   pl.yaw=Math.atan2(-h.x,-h.z);pl.pitch=clamp(Math.asin(clamp(f.y,-1,1)),-1.5,1.5);
   pl.tilt=full.multiply(Q().setFromEuler(new THREE.Euler(pl.pitch,pl.yaw,0,'YXZ')).invert());
+  {const lean=2*Math.acos(clamp(Math.abs(pl.tilt.w),0,1)), most=calmMotion?0:.45;if(lean>most)pl.tilt.slerp(Q(),1-most/lean)}
   pl.settle=Math.abs(pl.pitch-was)>.5?.8:0; /* left staring at the sky or the floor: bring the view level by itself */
 }
 /* which door does the move a -> b go into? */
@@ -930,7 +940,6 @@ function stepPlayer(dt){
   w.applyAxisAngle(Y,pl.yaw);
   pl.moving=input;if(input)pl.walk=w.clone().normalize();
   w.multiplyScalar(frozen()?0:(keys.ShiftLeft||keys.ShiftRight?6.5:3.8)*pace(pl));
-  pl.tilt.slerp(Q(),Math.min(1,dt*5));
   if(pl.settle>0){pl.settle-=dt;pl.pitch+=(-.12-pl.pitch)*Math.min(1,dt*6)}
   const hop=(keys.Space||jumpNow)&&!frozen();jumpNow=false;
   stepBody(pl,w,hop,dt,input);
@@ -1080,8 +1089,10 @@ function step(dt){
   solidNow=null;solidNow=obstacles();
   tickGame(dt);
   if(playing())attend(pl);
-  if(autopilot&&playing())stepBot(pl,dt);else stepPlayer(dt);
-  for(const b of bots)if(!b.out){if(playing()){attend(b);if(b.prey&&hunts(b.prey))b.prey=null}stepBot(b,dt)}
+  /* a door in the floor or ceiling may lean your head over, never turn it over */
+  pl.tilt.slerp(Q(),Math.min(1,dt*7));
+  if(ripping(pl,dt));else if(autopilot&&playing())stepBot(pl,dt);else stepPlayer(dt);
+  for(const b of bots)if(!b.out){if(playing()){attend(b);if(b.prey&&hunts(b.prey))b.prey=null}if(!ripping(b,dt))stepBot(b,dt)}
   if(playing())attend(pl);
   solidNow=null;
   for(const it of items)if(!it.pocketed)stepItem(it,dt);
@@ -1131,7 +1142,11 @@ function patch(cam,q,within){
   const w=within||[0,0,1,1];x0=Math.max(w[0],x0-.004);y0=Math.max(w[1],y0-.004);x1=Math.min(w[2],x1+.004);y1=Math.min(w[3],y1+.004);
   return x1-x0>.002&&y1-y0>.002?[x0,y0,x1,y1]:null;
 }
-const crop=(t,r)=>{const x=Math.floor(r[0]*t.width),y=Math.floor(r[1]*t.height);t.scissorTest=true;t.scissor.set(x,y,Math.ceil(r[2]*t.width)-x,Math.ceil(r[3]*t.height)-y)};
+const crop=(t,r,cam)=>{
+  const W=t.width,H_=t.height,x=Math.floor(r[0]*W),y=Math.floor(r[1]*H_),w=Math.ceil(r[2]*W)-x,h=Math.ceil(r[3]*H_)-y;t.scissorTest=true;t.scissor.set(x,y,w,h);t.viewport.set(x,y,w,h);
+  /* the lens is narrowed to that piece, so everything outside it is skipped */
+  const sx=W/w,sy=H_/h;cam.projectionMatrix.premultiply(new THREE.Matrix4().set(sx,0,0,sx-1-2*x/w,0,sy,0,sy-1-2*y/h,0,0,1,0,0,0,0,1));
+};
 function render(){
   camera.position.copy(eye());camera.quaternion.copy(view());
   if(fear.k>.01||jolt>.01){ /* trembling, worst at arm's length */
@@ -1146,7 +1161,7 @@ function render(){
   const dark=()=>portals.forEach(x=>{x.screenMat.uniforms.live.value=0;x.screenMat.uniforms.map.value=null});
   /* the world as seen through q; maps = pictures for the doors visible in there */
   const pass=(cam,q,target,maps,rect)=>{
-    crop(target,rect);facing(cam);q.other.g.visible=false;
+    facing(cam);crop(target,rect,cam);q.other.g.visible=false;
     if(q.other.host)q.other.host.g.visible=false;
     const eyeAt=V().setFromMatrixPosition(cam.matrixWorld);
     faces.forEach(m=>m.visible=m.getWorldPosition(V()).distanceTo(eyeAt)>.4);
@@ -1201,7 +1216,7 @@ placeGroups();
 function showCut(m){
   m.side=THREE.DoubleSide;
   m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',
-    '#include <dithering_fragment>\n if(!gl_FrontFacing){float k=step(.5,fract((gl_FragCoord.x+gl_FragCoord.y)/16.));gl_FragColor=vec4(mix(diffuse*.35,diffuse*.9+.15,k),1.);}')};
+    '#include <dithering_fragment>\n if(!gl_FrontFacing){float k=step(.5,fract((gl_FragCoord.x+gl_FragCoord.y)/16.));gl_FragColor=vec4(mix(diffuse*.35,diffuse*.9+.15,k),1.);}');graded(sh)};
   m.needsUpdate=true;
 }
 const solids=[...scene.children.filter(o=>o.isMesh&&!meshes.includes(o)),...items.filter(i=>i.t).flatMap(i=>[...i.g.children,...i.t.ghost.children])];
@@ -1256,7 +1271,7 @@ const agents=[Object.assign(pl,{name:'คุณ',color:0xffc53d,t:me,pair:0,scor
 const RUNE=(()=>{const parts=[new THREE.RingGeometry(.15,.163,40),new THREE.RingGeometry(.118,.124,40),new THREE.RingGeometry(.108,.119,3),new THREE.RingGeometry(.108,.119,3).rotateZ(Math.PI)];
   const pos=[],ix=[];for(const g of parts){const b=pos.length/3;pos.push(...g.attributes.position.array);for(const i of g.index.array)ix.push(b+i)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);return g.rotateX(Math.PI/2)})();
-const keepRed=o=>new THREE.MeshBasicMaterial(Object.assign({transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor},o));
+const keepRed=o=>vivid(new THREE.MeshBasicMaterial(Object.assign({transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor},o)));
 const skins=g=>g.userData.skins||(g.userData.skins=meshesIn(g).filter(m=>m.userData.role));
 agents.forEach(a=>{a.rigs=[a.t.group,a.t.ghost].map(rigOf);a.gait=0;a.arms=0;a.stride=a.stride||0;skins(a.t.group);skins(a.t.ghost);
   for(const r of a.rigs)for(const h of [r.handL,r.handR]){const m=new THREE.Mesh(RUNE,keepRed({}));m.position.set(0,-.13,-.02);m.visible=false;h.add(m);h.userData.rune=m}});
@@ -1539,8 +1554,8 @@ function shatter(b,a,sprung){
   const f=bursts[nextBurst=(nextBurst+1)%bursts.length];f.t=sprung?.95:.7;f.g.visible=true;f.g.position.copy(b.pos).setY(b.pos.y+1);f.g.lookAt(a.pos.x,b.pos.y+1,a.pos.z);f.m.color.setHex(sprung?0xffd24a:b.color);
   for(const p of f.bits){const t=Math.random()*6.283,u=Math.random()*2-1,q=Math.sqrt(1-u*u);p.position.set(0,0,0);p.v.set(q*Math.cos(t),u,q*Math.sin(t)).multiplyScalar((4+Math.random()*7)*k);p.rotation.set(t,u*3,0)}
 }
-function strike(a){
-  const hit=inCone(a);if(!hit)return false;
+function strike(a){const hit=inCone(a);return hit?blow(a,hit):false}
+function blow(a,hit){
   const medals=medalsFor(a,hit), sprung=medals.some(m=>m.big);
   payTag(a,medals,sprung);logKill(a,hit.b,medals);shatter(hit.b,a,sprung);
   hit.b.oldFoe=hit.b.lastFoe;hit.b.lastFoe=a;a.lastTag=clock;a.cheer=sprung?.9:.55;
@@ -1653,7 +1668,7 @@ function think(a){
     const gap=Math.hypot(goal.x-a.pos.x,goal.z-a.pos.z), lead=a.prey?Math.min(1.6,gap/a.pace_)*L.lead*2:0, gx=goal.x+(a.prey?a.prey.v.x*lead:0), gz=goal.z+(a.prey?a.prey.v.z*lead:0), c1=openCell(clamp(gx,-R+1,R-1),clamp(gz,-R+1,R-1));
     goTo(a,hf,lead&&hf.dist[c1]<1e9&&goal.y<1.2?c1:reachCell(hf,goal));
     const d=a.prey?reachOf(a.prey):0;
-    if(a.prey&&a.rage>=1&&d>3.5&&Math.random()<L.trick*1.8){const q=rift(a);if(q){a.goDoor=q;a.goT=2;return}}
+    if(a.rage>=1&&Math.random()<L.trick*2.5&&rift(a))return;
     if(a.prey&&(d>8||goal.y>a.pos.y+1.2)&&goal.y>1.2&&Math.random()<.35){
       /* cut in ahead of them */
       const away=goal.clone().sub(a.pos).setY(0).normalize(), ahead=a.prey.moving&&a.prey.walk?a.prey.walk:away, high=goal.y>1.2;
@@ -1677,27 +1692,59 @@ function think(a){
 }
 /* the hunter's power: tear a way straight to the prey, coming out in front of it. The red frame warns them for half a second. */
 const RIFT=10;
+/* whoever has hunted least so far, leaving out the hunters and the one who struck you */
+const leader=a=>cast().filter(b=>!hunts(b)&&!spared(a,b)).sort((x,y)=>x.score-y.score||x.pos.distanceToSquared(a.pos)-y.pos.distanceToSquared(a.pos))[0];
 function rift(a){
-  if(!playing()||!hunts(a))return null;
+  if(!playing()||!hunts(a)||a.rip)return null;
   if((a.rage||0)<1){if(a===pl)say('พลังล่ายังไม่เต็ม');return null}
-  const b=scent.target;if(!b||hunts(b)||a.reel>0)return null;
-  const slot=lockT[RIFT]<=0?RIFT:RIFT+1;if(lockT[slot]>0)return null;
-  const near=portals[2*slot], far=near.other;
-  for(const q of [near,far]){q.off=true;q.host=null}
-  const run=b.moving&&b.walk?b.walk.clone():b.pos.clone().sub(a.pos).setY(0).normalize();if(run.lengthSq()<.1)run.set(0,0,-1);
-  const want=b.pos.clone().addScaledVector(run,4.6);want.y=clamp(b.pos.y,0,H-PH)+PH/2;
-  const face=run.clone().negate(), at=fit(want,Y,face,true,c=>c.distanceTo(b.pos.clone().setY(c.y))>2.2&&apart(far)(c));
-  if(!at){if(a===pl)say('หาทางฉีกไปหาเขาไม่ได้');return null}
-  const toB=b.pos.clone().sub(at).setY(0).normalize();
-  setDoor(far,at,Y,toB);far.prevP.copy(at);raise(far,a);far.free=true;
-  const dir=(a.moving&&a.walk?a.walk:V(-Math.sin(a.yaw),0,-Math.cos(a.yaw))).clone(), here=launch(dir,near,a);
-  setDoor(near,here,Y,dir.clone().negate());near.prevP.copy(here);raise(near,a);near.free=true;
-  far.sig=near.sig=.5;far.trap=far.warned=near.warned=true;
-  syncDoors();lockT[slot]=HOLD;a.rage=0;sound('rift',a.pos);if(b===pl)sound('trap');
-  if(a===pl){say('ฉีกมิติไปหา'+b.name);punch=.8}
-  return near;
+  const b=leader(a);if(!b||a.reel>0)return null;
+  const slot=lockT[RIFT]<=0&&portals[2*RIFT].off&&portals[2*RIFT+1].off?RIFT:RIFT+1;if(lockT[slot]>0||!portals[2*slot].off)return null;
+  a.rage=0;a.rip={b,slot,t:.5,go:false};a.goDoor=null;a.perch=null;
+  gate(a,portals[2*slot+1],.5);syncDoors();sound('rift',a.pos);
+  if(b===pl){sound('trap');say('คุณเวลาน้อยสุด '+a.name+'ฉีกมิติมาหาคุณ!')}else if(a===pl)say('ฉีกมิติล่า'+b.name);
+  if(a===pl)punch=.8;
+  return true;
 }
-/* a hole in somebody's path: near = where they are about to step, dest = where it spits them out */
+/* the far door: a step or two in front of the prey, looking at them */
+function gate(a,far,sig){
+  const b=a.rip.b, run=going(b), sp=Math.hypot(b.v.x,b.v.z);far.off=true;let at=null;
+  for(const g of [0,.7,-.7,1.5,-1.5,2.4,-2.4,3.14]){
+    const d=run.clone().applyAxisAngle(Y,g), want=b.pos.clone().addScaledVector(run,sp*.18).addScaledVector(d,2);want.y=clamp(b.pos.y,0,H-PH)+PH/2;
+    if(Math.abs(want.x)>R-.4||Math.abs(want.z)>R-.4)continue;
+    const c=fit(want,Y,d.clone().negate(),true,()=>true,.6);if(c&&!obstacles().some(o=>{const h=V(),r=new THREE.Ray(c,b.pos.clone().setY(b.pos.y+1).sub(c).normalize());return r.intersectBox(o,h)&&h.distanceTo(c)<1.4})){at=c;break}
+  }
+  if(!at)at=b.pos.clone().addScaledVector(run,1.2).setY(clamp(b.pos.y,0,H-PH)+PH/2);
+  setDoor(far,at,Y,b.pos.clone().sub(at).setY(0).normalize());far.prevP.copy(at);raise(far,a);far.free=true;far.sig=sig;far.trap=far.warned=true;
+}
+/* half a second of warning, then the hunter is dragged through and the blow lands, wherever the prey has got to */
+function ripping(a,dt){
+  const r=a.rip;if(!r)return false;
+  const near=portals[2*r.slot], far=near.other, end=()=>{a.rip=null;for(const q of [near,far])if(q.by===a)lockT[r.slot]=Math.max(lockT[r.slot],.35)};
+  if(!playing()||!hunts(a)){if(!r.go)far.off=true;end();syncDoors();return false}
+  if(hunts(r.b)||spared(a,r.b)){r.b=leader(a);if(!r.b){end();return false}}
+  r.t-=dt;
+  if(!r.go){
+    if(r.t>0)return false;
+    const dir=(a.moving&&a.walk?a.walk:V(-Math.sin(a.yaw),0,-Math.cos(a.yaw))).clone();
+    gate(a,far,0);const here=launch(dir,near,a);setDoor(near,here,Y,dir.clone().negate());near.prevP.copy(here);raise(near,a);near.free=true;near.sig=0;near.warned=true;
+    syncDoors();lockT[r.slot]=1.5;r.go=true;r.t=.45;r.w=a.warped||0;return true;
+  }
+  if(r.hit===undefined){
+    const to=near.p.clone().addScaledVector(near.n,-.7).sub(a.pos).setY(0);if(to.lengthSq()>.001)to.normalize();
+    a.v.x=to.x*9;a.v.z=to.z*9;a.moving=true;a.walk=to.clone();stepBody(a,to.clone().multiplyScalar(9),false,dt,true);
+    if((a.warped||0)>r.w)r.hit=.1;
+    else if(r.t<0){a.pos.copy(far.p).addScaledVector(far.n,.5).setY(Math.max(0,far.p.y-PH/2));a.sprung=clock;a.sprungBy='rift';a.warped=(a.warped||0)+1;r.hit=.1}
+    if(r.hit!==undefined){a.v.multiplyScalar(.35);a.commit=null;a.path=null}
+    return true;
+  }
+  /* face them; if they slipped away in that instant, so does the ground between */
+  const b=r.b, d=b.pos.clone().sub(a.pos);
+  if(d.length()>RANGE+.6){const side=d.clone().setY(0).normalize();if(side.lengthSq()<.1)side.set(0,0,1);a.pos.copy(b.pos).addScaledVector(side,-1.4);for(const k of ['x','z'])a.pos[k]=clamp(a.pos[k],-R+.35,R-.35);d.copy(b.pos).sub(a.pos)}
+  const yaw=Math.atan2(-d.x,-d.z), turn=Math.atan2(Math.sin(yaw-a.yaw),Math.cos(yaw-a.yaw));a.yaw+=turn*Math.min(1,dt*22);if(a===pl){pl.pitch+=(-.08-pl.pitch)*Math.min(1,dt*18);pl.guide=0}
+  stepBody(a,V(),false,dt,false);r.hit-=dt;
+  if(r.hit<=0){a.yaw=yaw;a.numb=0;a.whip=WHIP_CD;a.swing=0;lashes[agents.indexOf(a)].t=SWING;sound('crack',a.pos);end();blow(a,{b,r:{d:d.length(),dir:d.clone().normalize()}})}
+  return true;
+}
 function layHole(a,victim,dest,face){
   const pair=freePair(a), L=lv(a);if(pair===undefined)return false;
   const near=portals[2*pair], far=near.other;
@@ -2028,8 +2075,8 @@ function weave(a,w){
 }
 /* jumping about, by habit. Same legs and same gravity as you: what they have is timing */
 const moves={hop:0,zig:0};
-function bounce(a,w){
-  a.landT=a.ground?(a.landT||0)+1/60:0;a.hopT=(a.hopT||0)-1/60;
+function bounce(a,w,dt){
+  a.landT=a.ground?(a.landT||0)+dt*3:0;a.hopT=(a.hopT||0)-dt*3;
   const sp=w.length();
   if(level<3||mode!=='play'||!a.habit||a.habit==='leap'||sp<4||a.goDoor||a.commit||a.dodgeHole||a.perch||a.leave||a.reel>0||a.pos.y<-.05)return w;
   if((a.path||[]).slice(a.k,a.k+4).some(n=>n.q))return w;
@@ -2042,14 +2089,14 @@ function bounce(a,w){
   /* zigzag: plant a foot, cut the other way, leave the ground again */
   if(hunts(a)&&gap<5)return w;
   const turn=(hunts(a)?.3:gap<5?.85:gap<10?.6:.4);
-  if(a.ground&&a.landT<.02){a.zig=-a.zig;if(!open(u.clone().applyAxisAngle(Y,a.zig*turn),3.2))a.zig=-a.zig}
+  if(a.ground&&a.landT<=dt*3+.001){a.zig=-a.zig;if(!open(u.clone().applyAxisAngle(Y,a.zig*turn),3.2))a.zig=-a.zig}
   const d=u.clone().applyAxisAngle(Y,a.zig*turn);if(!open(d,2.4))return w;
   if(a.ground&&a.landT>.11){a.jump=true;moves.zig++}
   return d.multiplyScalar(sp);
 }
 function stepBot(a,dt){
   a.jukeT=Math.max(0,(a.jukeT||0)-dt);
-  const w=playing()?bounce(a,weave(a,steer(a,dt))):V();
+  const w=playing()?bounce(a,weave(a,steer(a,dt)),dt):V();
   w.multiplyScalar(pace(a));
   if(!a.pace_)a.pace_=6;
   if(a.ground&&w.lengthSq()>1){
@@ -2187,8 +2234,8 @@ function beat(k){moody=true;tone(95,48,.16,.25+.65*k,'sine');tone(190,80,.07,.06
 
 /* ---------- bursting out of a door ---------- */
 const NEAR=6.5, bursts=[];
-const burstMat=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,
-  blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
+const burstMat=c=>vivid(new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,
+  blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor}));
 for(let i=0;i<6;i++){
   const g=new THREE.Group(), m=burstMat(0xff2414), rings=[0,1].map(()=>{const r=new THREE.Mesh(new THREE.RingGeometry(.86,1,48),m);g.add(r);return r});
   const bits=Array.from({length:22},()=>{const b=new THREE.Mesh(new THREE.OctahedronGeometry(.07,0),m);b.v=V();g.add(b);return b});
@@ -2279,7 +2326,7 @@ function feel(dt){
   embers.forEach((l,i)=>{neon.E.value[i].copy(l.position);neon.K.value[i]=clamp(l.intensity*(neon.dim?.9:1.6),0,2)});
   {const t=clock*1.7,f=Math.sin(t*3.1)*Math.sin(t*7.7)*Math.sin(t*1.3);neon.power.value=neon.dim?(f>.55?.12:.42):1}
   const target=((inGame()||mode==='learn')&&hunts(pl)?PALE:PALE*.5*fear.k)*(MAPS[mapNow].neon?.5:1); /* leave the neon some colour */
-  pale+=(target-pale)*Math.min(1,dt*3);
+  pale+=(target-pale)*Math.min(1,dt*3);pallor.value=pale<.01?0:pale;
 }
 
 /* ---------- rounds ---------- */
@@ -2297,7 +2344,7 @@ function startRound(){
   const first=order[round%order.length], pair=[first,order[(round+1)%order.length]].slice(0,hunterCount());let k=0;const spots=SPOTS.slice().sort(()=>Math.random()-.5), dens=[[-2,2],[2.5,-2.5]];
   for(const a of agents){
     const at=pair.includes(a)?dens[pair.indexOf(a)]:spots[k++], c=openCell(at[0],at[1]), x=cx(c), z=cz(c);
-    a.pos.set(x,0,z);a.v.set(0,0,0);a.yaw=Math.atan2(x-0,z-0);if(pair.includes(a))a.yaw=Math.random()*6.28;a.whip=a.reel=a.swing=a.numb=0;a.lastTag=a.lastFoe=a.oldFoe=a.sprung=undefined;a.cheer=0;a.trickT=Math.random()*1.5;a.last='';
+    a.pos.set(x,0,z);a.v.set(0,0,0);a.yaw=Math.atan2(x-0,z-0);if(pair.includes(a))a.yaw=Math.random()*6.28;a.whip=a.reel=a.swing=a.numb=0;a.rip=null;a.lastTag=a.lastFoe=a.oldFoe=a.sprung=undefined;a.cheer=0;a.trickT=Math.random()*1.5;a.last='';
     if(a.bot){a.t.group.visible=true;a.path=null;a.commit=a.perch=null;a.goDoor=a.dodgeHole=null;a.stun=0;a.trickT=Math.random()*1.2;a.doorCd=2+Math.random()*3;a.prey=null;a.stuck=0;a.think=Math.random()*.3;a.fear=99}
   }
   become(first);
@@ -2408,7 +2455,7 @@ function showOverlay(){
     <div class="levels">${LEVELS.map((l,i)=>`<button data-level="${i}" class="${i===level?'pick':''}">${l.name}<small>${l.note}</small></button>`).join('')}</div>
     ${trained?'<button data-go="game">เริ่มเล่น</button><button data-go="learn" class="soft">บทฝึก</button>':'<button data-go="learn">บทฝึกสำหรับผู้เล่นใหม่</button><button data-go="game" class="soft">เริ่มเล่น</button>'}<button data-go="free" class="soft">เล่นอิสระ</button><button data-go="set" class="soft">ตั้งค่า</button>
     ${rankBar(null,true)}<div class="robes">${RANKS.map((r,i)=>`<button data-robe="${i}" class="${i===robe?'pick':''}" ${i>rankOf(xp)?'disabled':''} title="${r[3]}${i>rankOf(xp)?' ปลดล็อกที่เลเวล '+r[0]:''}" aria-label="ชุดสี${r[3]}" style="background:${hex(r[2])}"></button>`).join('')}</div>
-    <p class="keys"><b>V</b> ฟาดแส้ (กดค้างได้) · <b>R</b> ฉีกมิติตอนเป็นผู้ล่า · <b>Shift</b> วิ่ง · <b>คลิกกลาง</b> ประตูด่วน · <b>Q ค้าง</b> บานตั้งตรง · <b>E ค้าง</b> บานพลิกไปข้างหน้า<br><b>H</b> ดูปุ่มทั้งหมด · <b>O</b> ตั้งค่า · <b>M</b> ปิดเสียง · มีเสียงหัวใจ จอสั่น และรอบไฟดับ</p></div>`;
+    <p class="keys"><b>V</b> ฟาดแส้ (กดค้างได้) · <b>R</b> ฉีกมิติ ฟาดคนเวลาน้อยสุดโดนแน่นอน · <b>Shift</b> วิ่ง · <b>คลิกกลาง</b> ประตูด่วน · <b>Q ค้าง</b> บานตั้งตรง · <b>E ค้าง</b> บานพลิกไปข้างหน้า<br><b>H</b> ดูปุ่มทั้งหมด · <b>O</b> ตั้งค่า · <b>M</b> ปิดเสียง · มีเสียงหัวใจ จอสั่น และรอบไฟดับ</p></div>`;
   if(mode==='taught')o.innerHTML='<div><h1>ผ่านบทฝึกแล้ว</h1><p>ในเกมจริง ประตูแต่ละคู่ต้องชาร์จ 3.5 วิหลังปิด ใช้ให้คุ้ม<br>เลือกระดับไหนก็ได้ที่เมนู</p><button data-go="game">เริ่มเล่น</button><button data-go="menu" class="soft">เมนู</button></div>';
   if(mode==='between')o.innerHTML=`<div><h2>จบรอบ ${round} จาก ${ROUNDS}</h2><p>${names(hunters)} เป็นผู้ล่าตอนหมดเวลา +${PENALTY} วิ</p>${table()}<p class="keys">รอบต่อไปเริ่มเอง</p></div>`;
   if(mode==='end'){const w=ranked()[0];o.innerHTML=`<div><h1>${w===pl?'คุณชนะ':w.name+' ชนะ'}</h1><p>${names(hunters)} เป็นผู้ล่าตอนหมดเวลา +${PENALTY} วิ</p>${table()}${report?`<div class="gain"><b>+${report.gained} แต้มเวท</b>${report.lvl?`<p class="lvl">เลเวลอัป! เลเวล ${levelAt(xp).l}</p>`:''}${report.up?`<p>เลื่อนขั้นเป็น <b>${RANKS[report.rank][1]}</b> ได้ชุดสี${RANKS[report.rank][3]}</p>`:''}${report.diff===null?'':`<p>${Math.abs(report.diff)<.5?'ทำได้เท่าครั้งก่อน':report.diff>0?'ดีขึ้น '+report.diff.toFixed(0)+' วิ จากครั้งก่อน':'แย่ลง '+(-report.diff).toFixed(0)+' วิ จากครั้งก่อน'}${report.best&&report.diff>0?' ดีที่สุดของคุณ':''}</p>`}${tally.back>.5?`<p>ล่าดีจนได้เวลาคืน ${tally.back.toFixed(0)} วิ</p>`:''}</div>${rankBar(report.from)}`:''}<div class="facts"><span>รอดนานสุด<b>${stats.best.toFixed(0)} วิ</b></span><span>ฟาดโดน<b>${stats.tags} ครั้ง</b></span><span>เฉียดตาย<b>${stats.close} ครั้ง</b></span><span>ผ่านประตู<b>${stats.warps} ครั้ง</b></span><span>วาปฟาด<b>${stats.slay||0} ครั้ง</b></span><span>ส่งคนลงหลุม<b>${stats.drops} ครั้ง</b></span></div>${fresh?`<p>ปลดล็อกระดับ <b>${LEVELS[unlocked].name}</b> แล้ว</p><button data-go="next">ไประดับ ${LEVELS[unlocked].name}</button>`:''}<button data-go="game" class="${fresh?'soft':''}">เล่นอีกครั้ง</button><button data-go="menu" class="soft">เมนู</button></div>`}
@@ -2483,7 +2530,7 @@ function hud(){
   if(feed.length){feed.forEach(f=>f.t-=hudDt);feed=feed.filter(f=>f.t>0)}
   put_('feed','html',feed.map(f=>`<div>${f.html}</div>`).join(''));
   put_('rage','display',hunter&&playing()?'block':'none');
-  if(hunter){put_('rage','class',pl.rage>=1?'full':'');put_('ragebar','width',Math.round(pl.rage*100)+'%');put_('ragetext','html',(pl.rage>=1?'<b>R</b> ฉีกมิติไปดักหน้าเหยื่อ':'พลังล่า ใกล้เหยื่อยิ่งเต็มไว')+(hunger(pl)?' · กระหายล่า '+['','I','II','III'][hunger(pl)]:''))}
+  if(hunter){put_('rage','class',pl.rage>=1?'full':'');put_('ragebar','width',Math.round(pl.rage*100)+'%');put_('ragetext','html',(pl.rage>=1?'<b>R</b> ฉีกมิติฟาด'+((leader(pl)||{}).name||'เหยื่อ')+' โดนแน่นอน':'พลังล่า ใกล้เหยื่อยิ่งเต็มไว')+(hunger(pl)?' · กระหายล่า '+['','I','II','III'][hunger(pl)]:''))}
   put_('role','html',hunter?(numbed>0?'<b>ชา!</b> ผ่านประตูคนอื่น ฟาดไม่ได้ชั่วครู่':'คุณคือผู้ล่า'+(hunters.length>1?'คู่กับ '+names(hunters.filter(h=>h!==pl)):'')+(pl.before&&pl.noBack>0&&!hunts(pl.before)?' ฟาด'+pl.before.name+'กลับไม่ได้':'')+' <b>กด V ฟาด</b>'):hunters.every(h=>spared(h,pl))?`ปลอดภัยชั่วคราว <b>${names(hunters)}</b> ฟาดคุณกลับไม่ได้`:`หนี! ผู้ล่าคือ <b>${names(hunters.filter(h=>!spared(h,pl)))}</b>`);
   put_('role','class',hunter?'hunt':fear.on?'hunted':'');
   put_('round','html','รอบ '+Math.min(ROUNDS,round+(mode==='play'||mode==='ready'?1:0))+'/'+ROUNDS);
@@ -2511,18 +2558,8 @@ function present(dt){
   guide(dt);hudDt=dt;hud();
 }
 /* final pass: fade the colours, except what was marked red */
-const postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1), postScene=new THREE.Scene();
-const postRT=renderer.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(4,4,{stencilBuffer:true}):new THREE.WebGLRenderTarget(4,4,{stencilBuffer:true});
-const postMat=new THREE.ShaderMaterial({depthTest:false,uniforms:{map:{value:postRT.texture},pale:{value:0}},
-  vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:'uniform sampler2D map;uniform float pale;varying vec2 u;void main(){vec4 c=texture2D(map,u);float g=dot(c.rgb,vec3(.3,.59,.11));gl_FragColor=vec4(mix(c.rgb,vec3(g)*(1.-.18*pale),pale*c.a),1.);}'});
-postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat));
 function finish(){
-  if(pale<.01){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
-  if(postRT.width!==res.x||postRT.height!==res.y)postRT.setSize(res.x,res.y);
-  postMat.uniforms.pale.value=pale;
-  renderer.setRenderTarget(postRT);renderer.render(scene,camera);
-  renderer.setRenderTarget(null);renderer.render(postScene,postCam);
+  renderer.setRenderTarget(null);renderer.render(scene,camera);
 }
 
 const stateEl=document.getElementById('state');
@@ -2558,7 +2595,7 @@ function loop(now){
   requestAnimationFrame(loop);                                /* asked for first, so one bad frame can never stop the game */
   const dt=clamp((now-last)/1000,0,.05);last=now;
   slow=Math.max(0,slow-dt);const pace=slow>0?.25:1; /* the blow hangs in the air for a moment */
-  if(!setOpen){for(let i=0;i<3;i++)frame(dt/3*pace);present(dt)}render();
+  if(!setOpen){const n=dt>.02?3:2;for(let i=0;i<n;i++)frame(dt/n*pace);present(dt)}render();
   /* a slow machine gets a softer picture instead of a jerky one */
   lag+=(dt-lag)*.03;if(++drawn>90&&lag>.021&&sharp>.75){sharp-=.15;drawn=0;renderer.setPixelRatio(sharp);resize()}
 }
@@ -2573,7 +2610,7 @@ function warmUp(){
     for(const cut of [plane,null]){travellers.forEach(t=>{t.a.concat(t.b).forEach(k=>k.clippingPlanes=cut)});renderer.setRenderTarget(tiny);renderer.render(scene,camera)}
     was.reverse().forEach(([o,v,f])=>{o.visible=v;o.frustumCulled=f});was.length=0;
   }
-  auraMats.forEach(a=>a.visible=false);postRT.setSize(res.x,res.y);renderer.setRenderTarget(postRT);renderer.render(postScene,postCam);renderer.setRenderTarget(null);tiny.dispose();
+  auraMats.forEach(a=>a.visible=false);renderer.setRenderTarget(null);tiny.dispose();
 }
 try{warmUp()}catch(e){console.warn(e)}
 last=performance.now();requestAnimationFrame(loop);
