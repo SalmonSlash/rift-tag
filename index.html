@@ -2003,7 +2003,8 @@ const spare=r=>-Object.entries(build[r]).reduce((n,[k,v])=>n+(k==='pair'?(v>0?PA
 const st=k=>mode==='learn'?0:build[hunts(pl)?'hunt':'run'][k]||0;                /* lessons are the same for everybody */
 let stars={}, level=0, chosen=0, unlocked=3, trained=false; /* every level is open; the one picked is remembered */
 try{const m=JSON.parse(localStorage.getItem('portal-tag')||'{}');trained=!!m.trained;if(m.stars&&typeof m.stars==='object')stars=m.stars;pickLevel(m.tier!==undefined?clamp(m.tier|0,0,4):m.lvl===undefined?(m.life&&m.life.games>0?4:0):[0,2,3,4][clamp(m.lvl|0,0,3)]);if(m.build)for(const r in build)for(const k in build[r])build[r][k]=clamp(+(m.build[r]||{})[k]|0,-2,2);for(const r in build)if(spare(r)<0)for(const k in build[r])build[r][k]=0;xp=Math.max(0,+m.xp||0);robe=clamp(m.robe|0,0,rankOf(xp));past=m.past&&typeof m.past==='object'?m.past:{};for(const k in life)life[k]=Math.max(0,+(m.life||{})[k]||0)}catch(_){}
-const keep=()=>{try{localStorage.setItem('portal-tag',JSON.stringify({tier:chosen,build,fin:finisher,trained,xp:Math.round(xp),robe,past,life,stars}))}catch(_){}};
+/* another tab may have been left open with older progress: never write less than what is already there */
+const keep=()=>{try{const o=JSON.parse(localStorage.getItem('portal-tag')||'{}');xp=Math.max(xp,+o.xp||0);trained=trained||!!o.trained;for(const k in o.stars||{})stars[k]=Math.max(stars[k]||0,+o.stars[k]||0);for(const k in life)life[k]=Math.max(life[k],+(o.life||{})[k]||0)}catch(_){}try{localStorage.setItem('portal-tag',JSON.stringify({tier:chosen,build,fin:finisher,trained,xp:Math.round(xp),robe,past,life,stars}))}catch(_){}};
 pl.color=RANKS[robe][2];
 const lv=a=>a===pl?LEVELS[1]:plus?EASYP:LEVELS[level];
 const HUNT=1.12, NO_BACK=Infinity, SAFE=3, REEL=1.5, ROUND=90, ROUNDS=5, PENALTY=15;
