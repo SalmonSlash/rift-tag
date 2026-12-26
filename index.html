@@ -191,6 +191,10 @@ body.turning #cone,body.turning #rage,body.turning #score,body.turning #pairs,bo
 #role{background:rgba(6,9,9,.72)!important;color:var(--bone)} body.rookie #role{font-size:17px} body.rookie #over .facts{display:none} #over .mine{font-size:19px!important;color:var(--bone)!important}
 body.learn #state{top:214px;z-index:4}
 @media (max-width:700px){body.home #over .lang{top:64px!important}}
+#livegate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;background:#07100f;color:var(--bone);padding:20px} #livegate button{display:block;width:100%;margin:10px 0;padding:14px;font:inherit;color:var(--bone);background:#14211f;border:0;border-bottom:1px solid var(--brass);cursor:pointer} #livegate p{line-height:1.7}
+body.live #role,body.live #pairs,body.live #btns,body.live #menu,body.live #full,body.live #gear,body.live #state,body.live #log,body.live #coach,body.live #unl,body.live #rage,body.live #help,body.live #dot,body.live #way,body.live.over_ #livebar,body.live.over_ #kill,body.live.over_ #top{display:none!important} body.live #feed{top:50%}
+#livebar{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;pointer-events:none;text-align:center;padding:10px 20px;background:rgba(6,9,9,.78);color:var(--bone);white-space:nowrap} #livebar b{display:block;font-size:14px;font-weight:500;color:#c9b06a} #livebar span{font-size:21px}
+@media (max-aspect-ratio:4/5){body.live #top{top:11%} body.live #score{top:20%;right:auto;left:10px} body.live #livebar{bottom:31%;padding:8px 14px} body.live #livebar span{font-size:18px} body.live #card{top:44%;width:94%} body.live #feed{top:48%} body.live #card b{font-size:32px}}
 </style>
 </head>
 <body>
@@ -2144,7 +2148,7 @@ const crop=(t,r,cam)=>{
   const sx=W/w,sy=H_/h;cam.projectionMatrix.premultiply(new THREE.Matrix4().set(sx,0,0,sx-1-2*x/w,0,sy,0,sy-1-2*y/h,0,0,1,0,0,0,0,1));
 };
 function render(){
-  camera.position.copy(eye());camera.quaternion.copy(view());
+  camera.position.copy(eye());camera.quaternion.copy(liveCam?liveCam():view());
   if(fear.k>.01||jolt>.01){ /* trembling, worst at arm's length */
     const a=fear.k*fear.k*(calm()?.005:.028)+jolt*jolt*(calm()?.008:.075), t=performance.now()/1000;
     camera.quaternion.multiply(Q().setFromEuler(new THREE.Euler(a*Math.sin(t*47)*Math.cos(t*13),a*Math.sin(t*41+1)*Math.cos(t*17),a*.8*Math.sin(t*37+2))));
@@ -2262,7 +2266,7 @@ const st=k=>mode==='learn'||NET.on?0:build[hunts(pl)?'hunt':'run'][k]||0;       
 let stars={}, level=0, chosen=0, unlocked=3, trained=false; /* every level is open; the one picked is remembered */
 try{const m=JSON.parse(localStorage.getItem('portal-tag')||'{}');trained=!!m.trained;if(m.stars&&typeof m.stars==='object')stars=m.stars;pickLevel(m.tier!==undefined?clamp(m.tier|0,0,4):m.lvl===undefined?(m.life&&m.life.games>0?4:0):[0,2,3,4][clamp(m.lvl|0,0,3)]);if(m.build)for(const r in build)for(const k in build[r])build[r][k]=clamp(+(m.build[r]||{})[k]|0,-2,2);for(const r in build)if(spare(r)<0)for(const k in build[r])build[r][k]=0;xp=Math.max(0,+m.xp||0);robe=clamp(m.robe|0,0,rankOf(xp));past=m.past&&typeof m.past==='object'?m.past:{};for(const k in life)life[k]=Math.max(0,+(m.life||{})[k]||0)}catch(_){}
 /* another tab may have been left open with older progress: never write less than what is already there */
-const keep=()=>{try{const o=JSON.parse(localStorage.getItem('portal-tag')||'{}');if(o.build&&keep.b&&JSON.stringify(build)===keep.b&&JSON.stringify(o.build)!==keep.b)for(const r in build)for(const k in build[r])if(Number.isFinite(+(o.build[r]||{})[k]))build[r][k]=clamp(+o.build[r][k],-2,2);xp=Math.max(xp,+o.xp||0);trained=trained||!!o.trained;for(const k in o.stars||{})stars[k]=Math.max(stars[k]||0,+o.stars[k]||0);for(const k in life)life[k]=Math.max(life[k],+(o.life||{})[k]||0)}catch(_){}try{localStorage.setItem('portal-tag',JSON.stringify({tier:chosen,build,fin:finisher,trained,xp:Math.round(xp),robe,past,life,stars}))}catch(_){}keep.b=JSON.stringify(build)};
+const keep=()=>{if(liveCam)return;try{const o=JSON.parse(localStorage.getItem('portal-tag')||'{}');if(o.build&&keep.b&&JSON.stringify(build)===keep.b&&JSON.stringify(o.build)!==keep.b)for(const r in build)for(const k in build[r])if(Number.isFinite(+(o.build[r]||{})[k]))build[r][k]=clamp(+o.build[r][k],-2,2);xp=Math.max(xp,+o.xp||0);trained=trained||!!o.trained;for(const k in o.stars||{})stars[k]=Math.max(stars[k]||0,+o.stars[k]||0);for(const k in life)life[k]=Math.max(life[k],+(o.life||{})[k]||0)}catch(_){}try{localStorage.setItem('portal-tag',JSON.stringify({tier:chosen,build,fin:finisher,trained,xp:Math.round(xp),robe,past,life,stars}))}catch(_){}keep.b=JSON.stringify(build)};
 pl.color=RANKS[robe][2];
 const lv=a=>a===pl?LEVELS[1]:plus?EASYP:LEVELS[level];
 const HUNT=1.12, NO_BACK=Infinity, SAFE=3, REEL=1.5, ROUND=90, ROUNDS=5, PENALTY=15;
@@ -2311,7 +2315,7 @@ const bangs=[0,1].map(()=>{const c=document.createElement('canvas');c.width=c.he
   const o=new THREE.Group();o.add(new THREE.Sprite(vivid(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,fog:false}))));o.visible=false;scene.add(o);return o});
 const guards=agents.map(()=>{const g=new THREE.Group(),m=vivid(new THREE.MeshBasicMaterial({color:0x8ff0ff,wireframe:true,transparent:true,opacity:.85,depthWrite:false,fog:false}));g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),m));g.visible=false;scene.add(g);return g});
 const bots=agents.slice(1), hex=c=>'#'+c.toString(16).padStart(6,'0');
-let fresh=false, mode='menu', it=null, before=null, noBack=0, round=0, order=[], left=0, wait=0, autopilot=false, tags=0;
+let liveCam=null, fresh=false, mode='menu', it=null, before=null, noBack=0, round=0, order=[], left=0, wait=0, autopilot=false, tags=0;
 const cast=()=>agents.filter(a=>!a.out);
 /* two hunters at a time. Each carries its own trail, prey, power and grace period;
    focus() points the shared names (it, scent, hf, before, noBack) at whichever hunter matters to the one now acting */
@@ -3396,7 +3400,7 @@ let ac=null, mute=false, main=null, mood=null, moody=false;
 const WIDE=107, tune={vol:80,mood:100,fov:WIDE,sens:100,gfx:0,glow:100}, SPAN={sens:[10,300,5],vol:[0,100,5],mood:[0,100,5],fov:[80,130,1],gfx:[0,4,1],glow:[60,180,5]};       /* fov is counted across a 16:9 screen, as shooters do */
 let sameWay=false;let calmMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const calm=()=>calmMotion||level===0;      /* no shaking or zooming while somebody is still finding their feet */
-const lens=()=>2*Math.atan(Math.tan(tune.fov*Math.PI/360)*9/16)*180/Math.PI;
+const lens=()=>innerHeight>innerWidth*1.2&&liveCam?96:2*Math.atan(Math.tan(tune.fov*Math.PI/360)*9/16)*180/Math.PI;
 try{const m=JSON.parse(localStorage.getItem('portal-set')||'{}');for(const k in tune)if(m[k]!==undefined)tune[k]=clamp(+m[k]||0,SPAN[k][0],SPAN[k][1]);mute=!!m.mute;if(m.calm!==undefined)calmMotion=!!m.calm;if(m.raw!==undefined)rawMouse=!!m.raw;sameWay=!!m.same;if(m.binds&&typeof m.binds==='object')for(const [a] of ACTS)if(typeof m.binds[a]==='string')binds[a]=m.binds[a]}catch(_){}
 const keepTune=()=>{try{localStorage.setItem('portal-set',JSON.stringify({vol:tune.vol,mood:tune.mood,fov:tune.fov,sens:tune.sens,gfx:tune.gfx,glow:tune.glow,mute,calm:calmMotion,same:sameWay,raw:rawMouse,lang,binds}))}catch(_){}};
 /* the ear hears in ratios, so the sliders are squared; 80 is the loudness the game was made at */
@@ -4099,7 +4103,7 @@ function speak(l){
   document.documentElement.lang=lang;document.title=tx('ประตูคร่อมมิติ','Rift Tag');
   $('unl').textContent=tx('คลิกจอเพื่อเล่นต่อ','Click to keep playing');$('menu').textContent=tx('เมนู','Menu');$('full').textContent=document.fullscreenElement?tx('ออกจากเต็มจอ','Exit full screen'):tx('เต็มจอ','Full screen');$('gear').textContent=tx('ตั้งค่า','Settings');
   for(const [id,th,en] of [['bv','ฟาด','Whip'],['br','Rift','Rift'],['bj','กระโดด','Jump'],['bt','Quick','Quick'],['bu','Mode','Mode'],['b1','A','A'],['b2','B','B'],['bg','Phase','Phase']])$(id).textContent=tx(th,en);
-  [['คุณ','You'],['ขาว','White'],['ม่วง','Violet'],['คราม','Indigo'],['มะนาว','Lime']].forEach(([th,en],i)=>{if(!NET.on)agents[i].name=tx(th,en)});if(NET.on)seatAll();
+  [['คุณ','You'],['ขาว','White'],['ม่วง','Violet'],['คราม','Indigo'],['มะนาว','Lime']].forEach(([th,en],i)=>{if(!NET.on)agents[i].name=liveCam&&!i?tx('เหลือง','Yellow'):tx(th,en)});if(NET.on)seatAll();
   showHelp();if(['between','end','taught','stages','cleared','build'].includes(mode))showOverlay();
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(!b)return;e.stopPropagation();speak(b.dataset.lang);if(setOpen){const y=$('set').firstChild.scrollTop,r=relock;setOpen=false;openSet();relock=r;$('set').firstChild.scrollTop=y}},true);
@@ -4401,6 +4405,7 @@ function frame(dt){
   const msg=toast.t>0?toast.text:mode!=='free'?'':me.through?tx('คร่อมสองฝั่ง','Straddling'):held&&held.t&&held.t.through?tx('ของคาประตู','Item is halfway through'):'';
   if(msg!==stateEl.was_){stateEl.was_=msg;stateEl.style.display=msg?'block':'none';stateEl.textContent=msg}
 }
+const LIVE=new URLSearchParams(location.search).has('live');
 let auto=true;let last=performance.now(), running=true, lag=.016, drawn=0, sharp=Math.min(devicePixelRatio,1.5), finest=Math.min(devicePixelRatio,1.5);
 /* an even beat looks smoother than a hurried one: at most about 72 pictures a second, on every second or third tick of a fast screen.
    Menus, the settings panel and a window nobody is looking at barely tick at all, so another copy of the game left open costs next to nothing. */
@@ -4419,7 +4424,7 @@ function tuneUp(dt,now){
 function loop(now){
   if(!running)return;
   requestAnimationFrame(loop);if(!READY)return;                                /* asked for first, so one bad frame can never stop the game */
-  const idle=setOpen&&!NET.on||['menu','room','end','taught','stages','cleared','build'].includes(mode), away=!document.hasFocus()&&!document.pointerLockElement;
+  const idle=setOpen&&!NET.on||['menu','room','end','taught','stages','cleared','build'].includes(mode), away=!LIVE&&!document.hasFocus()&&!document.pointerLockElement;
   if(now-tick<(away&&!(NET.on&&inGame())?240:idle&&!$('set').classList.contains('see')?90:6.2))return;
   tick=now;
   const dt=clamp((now-last)/1000,0,.05);last=now;
@@ -4471,6 +4476,40 @@ function boot(){
 }
 document.body.classList.remove('first');document.body.classList.add('loading');boot();
 {const c=new URLSearchParams(location.search).get('room');if(c&&netHere()){mode='room';NET.code=c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);showOverlay()}}
+
+/* ---------- ?live: the bots play one game after another for a camera. P takes the wheel and gives it back ---------- */
+if(LIVE)whenReady(()=>{
+  const SHOW=[[2,false],[3,'last'],[4,false],[2,'last'],[3,false],[4,'last']];let at=0,nextIn=0,mine_=false;
+  const off=Q(),q0=Q(),pos0=V();let had=false,t0=0,open_=false;
+  /* the bots jerk their heads around; the camera follows softly, and keeps its offset through a door */
+  liveCam=()=>{const v=view(),e=eye(),t=clock,dt=clamp(t-t0,0,.1);t0=t;
+    if(mine_&&!pl.dead){had=false;return v}
+    if(!had||e.distanceTo(pos0)>1.6){if(!had)off.set(0,0,0,1)}
+    else off.premultiply(v.clone().invert().multiply(q0));
+    if(!had)had=true;off.slerp(Q(),1-Math.exp(-dt*4.5));
+    /* never look too far away from where the bot looks */
+    const a=2*Math.acos(Math.min(1,Math.abs(off.w)));if(a>1.1)off.slerp(Q(),1-1.1/a);
+    q0.copy(v);pos0.copy(e);return v.clone().multiply(off)};
+  document.body.classList.add('live');life.games=Math.max(9,life.games);trained=true;speak();
+  const bar=document.createElement('div');bar.id='livebar';document.body.append(bar);
+  const go=()=>{const [t,k]=SHOW[at++%SHOW.length];nextIn=0;pickLevel(t);autopilot=!mine_;startGame(k);showOverlay()};
+  const words=()=>[tx('ใครจะชนะ? พิมพ์สีในแชต','Who wins? Type a colour'),lastOne?tx('โดนครั้งที่ 4 = ตาย · เหลือคนสุดท้ายชนะ','4th hit = dead · last one wins'):tx('เป็นผู้ล่าน้อยสุดชนะ','Least time as hunter wins'),tx('ตัวดำเขาแดง = ผู้ล่า','Black with horns = the hunter')];
+  let shown_='';
+  setInterval(()=>{if(!open_)return;
+    document.body.classList.toggle('over_',mode==='end'||mode==='between');
+    if(mode==='end'){if(!nextIn){nextIn=performance.now()+11000;const o=$('over'),w=lastOne?null:ranked()[0];o.innerHTML='<div><h1>'+(w||ranked()[0]).name+tx(' ชนะ',' wins')+'</h1>'+table()+'<p>'+tx('ใครทายถูกบ้าง? เกมต่อไปกำลังเริ่ม','Who called it? Next game starting')+'</p></div>'}if(performance.now()>nextIn)go()}
+    if(!['play','ready','between'].includes(mode)&&mode!=='end'&&!setOpen)go();
+    const who=mine_&&!pl.dead?tx('คนทำเกมกำลังเล่น','The maker is playing'):tx('บอตเล่นเอง · กล้อง','Bots are playing · camera')+' '+(pl.dead&&watch?watch.name:pl.name);
+    const l=words(),h='<b>'+who+'</b><span>'+l[Math.floor(performance.now()/7000)%l.length]+'</span>';if(h!==shown_)bar.innerHTML=shown_=h;
+  },250);
+  addEventListener('keydown',e=>{if(typing(e))return;if(e.code==='KeyP'&&!e.repeat){mine_=!mine_;autopilot=!mine_;had=false;if(mine_)catchMouse();else if(document.exitPointerLock)document.exitPointerLock()}if(e.code==='KeyL'&&!e.repeat){at--;speak(lang==='th'?'en':'th');at++}});
+  /* one click first: browsers keep a page silent until it is touched */
+  const gate=document.createElement('div');gate.id='livegate';
+  gate.innerHTML='<div><h1>'+tx('โหมดไลฟ์','Live mode')+'</h1><p>'+tx('บอตเล่นต่อกันไม่หยุด<br>กด <b>P</b> เล่นเองหรือคืนให้บอต · <b>M</b> ปิดเสียง<br>อย่าย่อหน้าต่างนี้ ไม่งั้นภาพจะหยุด','Bots play without a break<br><b>P</b> take over or hand back · <b>M</b> mute<br>Do not minimise this window or the picture stops')+'</p><button data-l="tall">'+tx('เปิดหน้าต่างแนวตั้ง','Open a tall window')+'</button><button data-l="here">'+tx('เริ่มในหน้าต่างนี้','Start here')+'</button></div>';
+  gate.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;e.stopPropagation();if(b.dataset.l==='tall'){const h=Math.min(960,screen.availHeight-80),w=open(location.pathname+'?live','_blank','popup,width='+Math.round(h*9/16)+',height='+h);if(w){gate.querySelector('p').textContent=tx('เปิดแล้ว ปิดแท็บนี้ได้','Opened. You can close this tab');return}}gate.remove();open_=true;wake();go()});
+  document.body.append(gate);
+  window.liveGo=go;
+});
 last=performance.now();requestAnimationFrame(loop);
 </script>
 <script>
