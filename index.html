@@ -186,7 +186,7 @@ body.turning #cone,body.turning #rage,body.turning #score,body.turning #pairs,bo
 #over .room .join,#over .room .link{display:flex;gap:6px;align-items:end} #over .room .join button,#over .room .link button{margin:0;white-space:nowrap} #over .room #code{text-transform:uppercase;letter-spacing:4px} #over .room #link{font-size:13px;font-weight:400} #over .room>button{display:block;width:100%;margin:8px 0} #over .room ol{margin:14px 0} #over .room li u{color:var(--dim);text-decoration:none} #over .room .two{display:grid;grid-template-columns:1fr 1fr;gap:6px} #over .room .two button{margin:0;font-size:20px} #over .room li{min-height:34px} #over .room .seat{margin:0;padding:5px 12px;font-size:13px;font-weight:400;color:var(--dim);background:none;border-bottom:1px solid var(--line)} #over .room .seat:hover{background:var(--bone);color:#0a0d0d} #over .room .seat.sure{background:var(--blood);color:#fff} #over .warn{color:#f0b9a4!important}
 #splash{display:none;position:fixed;inset:0;z-index:50;background:#0a0d0e;color:#ece8da;align-items:center;justify-content:center;flex-direction:column;gap:14px} body.first #splash{display:flex} #splash b{font:400 clamp(40px,7vw,84px) Trirong,serif} #splash span{color:#8f948b;font-size:15px}
 #load{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;height:3px;background:#1a2020;pointer-events:none} body.loading #load{display:block} #load i{display:block;height:100%;width:3%;background:var(--brass);transition:width .15s} #load span{position:absolute;right:14px;bottom:10px;font-size:13px;color:var(--dim)} #load span:before{content:'เตรียมแมพ · Preparing maps'} body.busy #load{top:0;height:auto;background:rgba(5,8,8,.92);display:flex;align-items:center;justify-content:center} body.busy #load i{position:absolute;left:0;bottom:0;height:4px} body.busy #load span{position:static;font-size:24px;color:var(--bone)}
-#coach{position:fixed;left:50%;top:70%;transform:translateX(-50%);z-index:3;pointer-events:none;font-size:20px;text-align:center;text-shadow:0 0 12px #000,0 1px 3px #000;white-space:nowrap} #coach b{display:inline-block;min-width:26px;padding:1px 8px;margin-right:8px;border:1px solid var(--bone);border-radius:3px;font-weight:600}
+#lesson .plus{font-style:normal;font-size:22px;align-self:center;color:var(--dim)} #lesson .caps+small{font-size:16px} #coach{position:fixed;left:50%;top:70%;transform:translateX(-50%);z-index:3;pointer-events:none;font-size:20px;text-align:center;text-shadow:0 0 12px #000,0 1px 3px #000;white-space:nowrap} #coach b{display:inline-block;min-width:26px;padding:1px 8px;margin-right:8px;border:1px solid var(--bone);border-radius:3px;font-weight:600}
 </style>
 </head>
 <body>
@@ -3765,25 +3765,16 @@ function pupil(x,z,hunter){
 const LESSONS=[
   {demo:'move',keys:['KeyW','KeyA','KeyS','KeyD','ShiftLeft'],get say(){return tx('<b>WASD</b> เดิน · ค้าง <b>Shift</b> วิ่ง · เมาส์หัน','<b>WASD</b> move · hold <b>Shift</b> to sprint · mouse to look')},get touch(){return tx('ลากซ้ายเดิน · ลากขวาหัน','Drag left to move · right to look')},go(){mem.d=0;mem.p=pl.pos.clone()},part(){mem.d+=mem.p.distanceTo(pl.pos)*(touchy()||keys.ShiftLeft||keys.ShiftRight?1:.3);mem.p.copy(pl.pos);return mem.d/18}},
   {demo:'two',keys:['Mouse0','Mouse2'],id:'two',name:'Two Doors',best:[10,20],get say(){return tx('<b>LMB</b> ที่กำแพงหนึ่ง <b>RMB</b> ที่อีกกำแพง แล้วเดินเข้า','<b>LMB</b> one wall, <b>RMB</b> another, then walk in')},get touch(){return tx('<b>A</b> ที่กำแพงหนึ่ง <b>B</b> ที่อีกกำแพง แล้วเดินเข้า','<b>A</b> on one wall, <b>B</b> on another, then walk in')},go(){mem.w=warps},part:()=>warps>mem.w?1:portals.filter(q=>!q.off).length*.3},
-  {get demo(){return mem.at?'flip':'quick'},get keys(){return mem.at?['KeyE','KeyC','Mouse1']:['KeyC','Mouse1']},
-    get say(){return mem.at?tx('2) ค้าง <b>E</b> แล้วกด <b>C</b> โผล่แล้ว<b>ไปต่อทางเดิม</b> ×2','2) Hold <b>E</b>, hit <b>C</b>: you <b>keep going the same way</b> ×2'):plainDoors()?tx('กด <b>C</b> หรือคลิกล้อเมาส์ ประตูเปิดตรงหน้า โผล่ตรงที่เล็ง ×3','Hit <b>C</b> or click the wheel: a door opens ahead, you exit where you aim ×3'):tx('1) เล็งกำแพงแล้วกด <b>C</b> หรือคลิกล้อเมาส์ โผล่ตรงที่เล็ง <b>หันกลับมา</b> ×2','1) Aim at a wall, hit <b>C</b> or click the wheel: you exit where you aim, <b>facing back</b> ×2')},
-    get touch(){return mem.at?tx('2) กด <b>Mode</b> จนขึ้นบานพลิก แล้วกด <b>Quick</b> โผล่แล้วไปต่อทางเดิม ×2','2) <b>Mode</b> until Flip, tap <b>Quick</b>: keep going the same way ×2'):tx('กด <b>Quick</b> ×2','Tap <b>Quick</b> ×2')},
-    go(){mem.at=0;mem.w=warps},part(){if(mem.at)return Math.min(used.flip-mem.s,warps-mem.w)/2;if(plainDoors())return (warps-mem.w)/3;if(warps-mem.w>=2){mem.at=1;mem.s=used.flip;mem.w=warps;sound('charged');return .5}return (warps-mem.w)/4}},
+  {demo:'quick',keys:['Mouse1'],get say(){return tx('เล็งกำแพง แล้ว<b>คลิกล้อเมาส์</b><br>คุณจะโผล่ออกตรงที่เล็ง ×3','Aim at a wall and <b>click the mouse wheel</b><br>You come out where you aimed ×3')+(mem.clock>10&&warps===mem.w?'<br><small>'+tx('ไม่มีล้อให้คลิก? กด C แทนได้','No wheel to click? C does the same')+'</small>':'')},get touch(){return tx('เล็งกำแพง แล้วกด <b>Quick</b> ×3','Aim at a wall, tap <b>Quick</b> ×3')},go(){mem.w=warps},part:()=>(warps-mem.w)/3},
   {demo:'upright',get keys(){return [['Mouse0'],['KeyQ','Mouse0'],['Mouse2']][mem.at||0]},id:'up',name:'Stand Up',best:[9,18],get say(){return [tx('1) คลิกที่พื้น <b>LMB</b> → ประตู<b>นอนราบ</b> เดินผ่านจะร่วงลงไป','1) Click the floor <b>LMB</b> → the door <b>lies flat</b>, a pit'),tx('2) ค้าง <b>Q</b> แล้วคลิกที่พื้น → ประตู<b>ตั้งขึ้น</b> เดินเข้าได้','2) Hold <b>Q</b>, click the floor → the door <b>stands up</b>, walk in'),tx('3) วางอีกบานที่กำแพง <b>RMB</b> แล้วเดินเข้าบานที่ตั้ง','3) <b>RMB</b> on a wall, then walk into the standing one')][mem.at||0]},get touch(){return [tx('1) กด <b>A</b> ที่พื้น → ประตู<b>นอนราบ</b>','1) <b>A</b> on the floor → <b>lies flat</b>'),tx('2) กด <b>Mode</b> แล้วกด <b>A</b> ที่พื้น → <b>ตั้งขึ้น</b>','2) <b>Mode</b>, then <b>A</b> on the floor → <b>stands up</b>'),tx('3) กด <b>B</b> ที่กำแพง แล้วเดินเข้า','3) <b>B</b> on a wall, then walk in')][mem.at||0]},
     go(){mem.at=0;mem.s=used.stand;touchUp=0},part(){if(!mem.at&&portals.some(q=>!q.off&&isFloor(q))){mem.at=1;mem.s=used.stand;sound('charged')}if(mem.at===1&&used.stand>mem.s){mem.at=2;mem.w=warps;sound('charged');touchUp=0}return mem.at===2&&warps>mem.w?1:mem.at*.33}},
   {demo:'flip',keys:['KeyE','Mouse1'],id:'flip',name:'Flip Run',best:[8,15],get say(){return tx('ค้าง <b>E</b> แล้วกด <b>MMB</b> โผล่แล้วไปต่อทางเดิม ×2','Hold <b>E</b>, hit <b>MMB</b>: you come out heading the same way ×2')},get touch(){return tx('กด <b>Mode</b> จนขึ้นบานพลิก วิ่งแล้วกด <b>Quick</b> ×2','<b>Mode</b> until Flip, run, tap <b>Quick</b> ×2')},go(){mem.s=used.flip;mem.w=warps},part:()=>Math.min(used.flip-mem.s,warps-mem.w)/2},
   {demo:'beyond',keys:['Mouse0','Mouse2'],id:'beyond',name:'Through & Through',best:[8,15],get say(){return tx('เปิดหนึ่งคู่ แล้วเล็ง<b>ทะลุประตู</b> วางอีกบานฝั่งโน้น','Open a pair, aim <b>through it</b>, place a door on the far side')},go(){mem.s=used.beyond;touchUp=0},part:()=>used.beyond>mem.s?1:portals.filter(q=>!q.off).length*.3},
   {demo:'hunt',keys:['KeyV'],get say(){return tx('คุณคือผู้ล่า ตาม<b>เส้นสีขาว</b> วงเล็บแดงเมื่อไหร่ กด <b>V</b>',"You're the hunter. Follow the <b>white line</b>, hit <b>V</b> when the brackets turn red")},get touch(){return tx('คุณคือผู้ล่า ตาม<b>เส้นสีขาว</b> วงเล็บแดงแล้วกด <b>Whip</b>','Follow the <b>white line</b>, tap <b>Whip</b> when the brackets turn red')},go(){pupil(9,-13,false);mem.t=tags},part:()=>tags>mem.t?1:0},
-  {demo:'escape',keys:['KeyC','Mouse1','KeyF'],
-    get say(){const t=(ok,a)=>`<span class="todo ${ok?'ok':''}">${ok?'✓':'○'} ${a}</span>`;return tx('ผู้ล่าเร็วกว่าคุณเดิน <b>อย่าวิ่งตรง ๆ</b> เลี้ยวแล้วเปิดประตูหนี','The hunter outruns a walk. <b>Never run straight</b>: turn, then door out')+'<br>'+t(mem.a,tx('วิ่งเลี้ยวตอนมันใกล้','Turn sharply while it is close'))+t(mem.b,tx('<b>C</b> วาปหนีตอนมันอยู่ใน 8 ม.','<b>C</b> out while it is within 8m'))+t(mem.c,tx('<b>F</b> ตอนมันอยู่ใน 5 ม. = อมตะ 1.5 วิ','<b>F</b> within 5m = untouchable 1.5s'))},
-    go(){reset(true);pupil(11,-13,true);bots[0].blind=true;mem.real=true;mem.tag=tags;mem.a=mem.b=mem.c=0;mem.w=warps;mem.y=[]},
-    part(dt){
-      if(hunts(pl)){const k=[mem.a,mem.b,mem.c];say(tx('โดนแล้ว ข้อที่ผ่านแล้วไม่ต้องทำใหม่','Tagged. What you have ticked stays'));this.go();[mem.a,mem.b,mem.c]=k;return (mem.a+mem.b+mem.c)/3}
-      const h=bots[0], d=h.pos.distanceTo(pl.pos), sp=Math.hypot(pl.v.x,pl.v.z);
-      if(sp>3){mem.y.push([clock,Math.atan2(pl.v.x,pl.v.z)]);while(mem.y.length&&clock-mem.y[0][0]>.7)mem.y.shift();const t=mem.y[mem.y.length-1][1]-mem.y[0][1];if(d<7&&Math.abs(Math.atan2(Math.sin(t),Math.cos(t)))>1&&!mem.a){mem.a=1;sound('charged')}}else mem.y.length=0;
-      if(d<8)mem.near=clock;if(warps>mem.w){mem.w=warps;mem.y.length=0;if(clock-(mem.near||-9)<1.2&&!mem.b){mem.b=1;sound('charged')}}
-      if(d<5&&pl.parryT>0&&!mem.c){mem.c=1;sound('charged')}
-      return (mem.a+mem.b+mem.c)/3}},
+  {demo:'doorout',keys:['Mouse1'],get say(){return tx('ผู้ล่ากำลังมา รอให้มัน<b>เข้ามาใกล้</b><br>แล้ว<b>คลิกล้อเมาส์</b>วาปหนี','The hunter is coming. Let it <b>get close</b><br>then <b>click the wheel</b> to warp away')},get touch(){return tx('รอผู้ล่าเข้ามาใกล้ แล้วกด <b>Quick</b> วาปหนี','Let the hunter get close, then tap <b>Quick</b>')},
+    go(){reset(true);pupil(11,-13,true);bots[0].blind=true;mem.real=true;mem.w=warps},
+    part(){if(hunts(pl)){say(tx('โดนแล้ว ลองอีกที','Tagged. Try again'));this.go();return 0}
+      if(bots[0].pos.distanceTo(pl.pos)<9)mem.near=clock;if(warps>mem.w){mem.w=warps;if(clock-(mem.near||-9)<1.4)return 1;say(tx('เร็วไป รอให้มันใกล้กว่านี้','Too early, let it come closer'))}return 0}},
   /* the four that win games */
   {id:'chain',name:'Double Warp',demo:'chain',keys:['Mouse1'],best:[20,34],get say(){return tx('Quick Door คู่ 1 แล้วต่อคู่ 2 ใน 2.5 วิ ×3','Quick Door with pair 1, then pair 2 within 2.5s ×3')},get touch(){return tx('<b>Quick</b> สองครั้งติด ใน 2.5 วิ ×3','<b>Quick</b> twice within 2.5s ×3')},
     go(){mem.n=0;hops.length=0;mem.seen=0},part(){for(let i=1;i<hops.length;i++){const [a,p,m]=hops[i-1],[b,r,k]=hops[i];if(m&&k&&p!==r&&b-a<2.5&&b>mem.seen){mem.n++;mem.seen=b;sound('charged');say('Double Warp '+mem.n+'/3');hops.length=0;break}}return mem.n/3}},
@@ -3795,10 +3786,16 @@ const LESSONS=[
     part(){if(hunts(pl)){say(tx('โดนแล้ว ลองใหม่','Tagged. Try again'));this.again()}return (used.sent-mem.s)/2}},
   {id:'parry',name:'Phase',demo:'parry',keys:['KeyF'],best:[6,14],get say(){return tx('ผู้ล่าใกล้เมื่อไหร่ กด <b>F</b> เลย = <b>อมตะ 1.5 วิ</b><br>ให้แส้ทะลุตัวคุณ 1 ครั้ง','Hunter close? Hit <b>F</b> = <b>untouchable for 1.5s</b><br>Let one whip pass through you')},get touch(){return tx('ผู้ล่าใกล้ กด <b>Phase</b> ให้แส้ทะลุตัว 1 ครั้ง','Hunter close: tap <b>Phase</b>, let one whip pass through')},
     go(){mem.s=stats.parry||0;pl.pos.set(0,0,12);pl.yaw=0;this.again()},again(){pupil(pl.pos.x,clamp(pl.pos.z-6,-13,13),true);bots[0].reel=.6;pl.reel=0;pl.parryCd=0},
-    part(){if(hunts(pl)){say(tx('กดให้เร็วขึ้นอีก','Press it earlier'));this.again()}return (stats.parry||0)-mem.s}}
+    part(){if(hunts(pl)){say(tx('กดให้เร็วขึ้นอีก','Press it earlier'));this.again()}return (stats.parry||0)-mem.s}},
+  /* 12, 13: only in the first lesson */
+  {demo:'flip',hold:1,keys:['KeyE','Mouse1'],skip:()=>plainDoors(),get say(){return tx('<b>ค้าง E ไว้</b> แล้วคลิกล้อเมาส์<br>คราวนี้โผล่แล้ว<b>ไปต่อทางเดิม</b> ไม่หันกลับ ×2','<b>Hold E</b>, then click the wheel<br>Now you <b>keep going the same way</b> ×2')},get touch(){return tx('กด <b>Mode</b> จนขึ้นบานพลิก แล้วกด <b>Quick</b> ×2','<b>Mode</b> until Flip, then <b>Quick</b> ×2')},
+    go(){mem.s=used.flip;mem.w=warps},part(){if(warps-mem.w>used.flip-mem.s){mem.w=warps;mem.s=used.flip-(mem.n||0);say(tx('ลืมค้าง E','Keep E held down'))}mem.n=Math.max(mem.n||0,Math.min(used.flip-mem.s,warps-mem.w));return mem.n/2}},
+  {demo:'parry',keys:['KeyF'],get say(){return tx('หนีไม่ทัน? กด <b>F</b><br><b>อมตะ 1.5 วิ</b> แส้ทะลุตัวคุณไป','No time to run? Press <b>F</b><br><b>Untouchable for 1.5s</b>, the whip goes through you')},get touch(){return tx('หนีไม่ทัน? กด <b>Phase</b> อมตะ 1.5 วิ','No time to run? Tap <b>Phase</b>')},
+    go(){mem.real=true;pl.pos.set(0,0,12);pl.yaw=0;pl.pitch=0;this.again()},again(){pupil(pl.pos.x,clamp(pl.pos.z-8,-13,13),true);bots[0].blind=true;bots[0].reel=1.2;pl.reel=0;pl.parryCd=0},
+    part(){if(hunts(pl)){say(tx('กดก่อนมันถึงตัว','Press it before it reaches you'));this.again()}const d=bots[0].pos.distanceTo(pl.pos);if(pl.parryT>0){if(d<6)return 1;if(!mem.early||clock-mem.early>2){mem.early=clock;say(tx('เร็วไป รอให้มันใกล้กว่านี้','Too early, let it come closer'))}pl.parryCd=0}return 0}}
 ];
 const used={stand:0,beyond:0,flip:0,sent:0};
-const BASIC=[0,2,6,7], FINER=[1,3,4,5,8,9,10,11];let course=BASIC;
+const BASIC=[0,2,12,6,7,13], FINER=[1,3,4,5,8,9,10,11];let course=BASIC;
 function learn(n=0,which=null){
   if(which)course=which;
   if(mode!=='learn'){tidy();sand.dark=false;mode='learn';buildMap(0,false);reset();level=0;plus=false}
@@ -3806,6 +3803,7 @@ function learn(n=0,which=null){
     const l=LESSONS[course[lesson]], k=mem.clock<=l.best[0]?3:mem.clock<=l.best[1]?2:1;cleared={i:lesson,k,t:mem.clock,first:!stars[l.id],better:k>(stars[l.id]||0)};if(cleared.better){xp+=8*(k-(stars[l.id]||0));stars[l.id]=k}
     keep();mode='cleared';if(document.exitPointerLock)document.exitPointerLock();sound('slay');showOverlay();return;
   }
+  if(n<course.length&&LESSONS[course[n]].skip&&LESSONS[course[n]].skip())n++;
   lesson=n;alone();
   if(n>=course.length){trained=true;keep();mode='taught';if(document.exitPointerLock)document.exitPointerLock();showOverlay();return}
   mem={};if(course===FINER){pl.pos.set(0,0,12);pl.v.set(0,0,0);pl.yaw=pl.pitch=0;initDoors();syncDoors()}LESSONS[course[n]].go();mem.clock=0;showOverlay();
@@ -3984,6 +3982,7 @@ const DEMOS={
     D2.door(326,62,RL,SKY,o);D2.door(80,60,RT,ORG,o);D2.who(w?80:x,w?mid(64,150,span(s,3.7,4.8)):y,w?RT:[R0,-1,-.4][i]);
     const hx=mid(10,250,span(s,.2,4)),hy=s>2?mid(150,100,span(s,2,4)):150;D2.who(hx,hy,s>2?-.5:R0,{hunter:true});if(s<1.5)D2.text('✕',150,100,34,'#ff5a4a');else if(s<2.9)D2.text(tx('เลี้ยว!','TURN!'),150,60,24,'#ffd24a');if(w)D2.text('?',hx+20,hy-36,26,'#ff8a80');
     D2.keys([['KeyF',onFor(s,2.2,2.6)],['Mouse1',onFor(s,2.8,3.2)]])}],
+  doorout:[4.4,s=>{const hx=mid(20,250,span(s,.2,2.2)),o=span(s,1.7,1.9),w=s>2.3;D2.door(276,130,RL,SKY,o);D2.door(420,56,RT,ORG,o);if(s<2.3)D2.aim(300,130,412,60);D2.who(w?420:mid(300,276,span(s,1.9,2.3)),w?mid(60,150,span(s,2.3,3.6)):130,w?RT:R0);D2.who(hx,130,R0,{hunter:true});if(w)D2.text('?',hx+18,92,28,'#ff8a80');D2.keys([['Mouse1',onFor(s,1.55,1.95)]])}],
   parry:[4,s=>{const hx=mid(60,196,span(s,0,1.3)),on=onFor(s,1,3);D2.who(250,100,RL,{a:on?.55:1});D2.who(hx,100,R0,{hunter:true});D2.whip(hx,100,R0,span(s,1.7,2.05));
     if(on){DC.strokeStyle='#8ff0ff';DC.lineWidth=5;DC.beginPath();DC.arc(250,100,30,0,7);DC.stroke();DC.fillStyle='#0a1422';DC.fillRect(190,160,120,9);DC.fillStyle='#8ff0ff';DC.fillRect(190,160,120*(1-(s-1)/2),9)}
     D2.boom(250,100,span(s,1.8,2.6),'#8ff0ff');if(on)D2.text(tx('อมตะ!','UNTOUCHABLE'),380,100,22,'#8ff0ff');D2.keys([['KeyF',onFor(s,1,1.4)]])}],
@@ -4129,8 +4128,8 @@ let hudDt=.016;
 function coach(){
   let t='';const k=x=>'<b>'+keyName(x)+'</b>';
   if(mode==='play'&&!NET.on&&!pl.dead&&!autopilot&&!touchy()&&(life.games<3||level===0)){
-    if(hunts(pl)){const p=scent.target,d=p?p.pos.distanceTo(pl.pos):99;t=pl.reel>0?'':d<3.4?k('KeyV')+tx('ฟาดเลย!','Whip now!'):pl.stint<9?tx('ตามเส้นสีขาวไปหาเหยื่อ','Follow the white line to your prey'):d>9&&ready()?k('KeyC')+tx('วาปย่นระยะ','Warp to close in'):''}
-    else{const h=hunters.filter(h=>!spared(h,pl)).sort((a,b)=>a.pos.distanceTo(pl.pos)-b.pos.distanceTo(pl.pos))[0],d=h?h.pos.distanceTo(pl.pos):99;t=pl.parryT>0?'':d<4.2&&pl.parryCd<=0?k('KeyF')+tx('อมตะ 1.5 วิ','Untouchable 1.5s'):d<10&&lockT[active]<=0&&coolT[active]<=0?k('KeyC')+tx('เปิดประตูหนี ไปที่เล็ง','Door out to where you aim'):left>80?tx('อย่าให้โดนฟาด · เป็นผู้ล่าน้อยสุดชนะ','Don\'t get hit · least time as hunter wins'):''}
+    const wheel='<b>'+(keyFor('Mouse1')==='Mouse1'?tx('คลิกล้อเมาส์','Wheel click'):keyName('Mouse1'))+'</b>';if(hunts(pl)){const p=scent.target,d=p?p.pos.distanceTo(pl.pos):99;t=pl.reel>0?'':d<3.4?k('KeyV')+tx('ฟาดเลย!','Whip now!'):pl.stint<9?tx('ตามเส้นสีขาวไปหาเหยื่อ','Follow the white line to your prey'):d>9&&ready()?wheel+tx('วาปย่นระยะ','Warp to close in'):''}
+    else{const h=hunters.filter(h=>!spared(h,pl)).sort((a,b)=>a.pos.distanceTo(pl.pos)-b.pos.distanceTo(pl.pos))[0],d=h?h.pos.distanceTo(pl.pos):99;t=pl.parryT>0?'':d<4.2&&pl.parryCd<=0?k('KeyF')+tx('อมตะ 1.5 วิ','Untouchable 1.5s'):d<10&&lockT[active]<=0&&coolT[active]<=0?wheel+tx('วาปหนีไปที่เล็ง','Warp to where you aim'):left>80?tx('อย่าให้โดนฟาด · เป็นผู้ล่าน้อยสุดชนะ','Don\'t get hit · least time as hunter wins'):''}
   }
   put_('coach','html',t);
 }
@@ -4140,7 +4139,7 @@ function hud(){
   if(mode==='learn'&&LESSONS[course[lesson]]){
     const l=LESSONS[course[lesson]], fine=course===FINER, cap=a=>{const c=keyFor(a),on=keys[a]?'on':'';if(!/^Mouse[012]$/.test(c))return `<kbd class="${on}">${keyName(a)}</kbd>`;const b=+c[5],k=n=>`class="b ${b===n?'want':''} ${b===n?on:''}"`;
       return `<svg viewBox="0 0 34 50"><rect x="2" y="2" width="30" height="46" rx="14" fill="#1b2540"/><path d="M2 21V16A14 14 0 0 1 16 2V21Z" ${k(0)}/><path d="M32 21V16A14 14 0 0 0 18 2V21Z" ${k(2)}/><rect x="13.5" y="6" width="7" height="13" rx="3.5" stroke="#1b2540" stroke-width="2" ${k(1)}/><rect x="2" y="2" width="30" height="46" rx="14" fill="none" stroke="#dfe7fb" stroke-width="2.4"/></svg>`};
-    put_('lesson','html',`<small>${fine?'Skill Stages':'Tutorial'} ${lesson+1}/${course.length}</small>${fine?`<b class="big">${l.name}</b>`:''}${touchy()?'':`<div class="caps">${l.keys.map(cap).join('')}</div>`}${touchy()&&l.touch||keyed(l.say)}<em><i style="width:${Math.round((mem.part||0)*100)}%"></i></em><small>${fine?`${mem.clock.toFixed(1)}s · ★★★ ≤ ${l.best[0]}s${touchy()?'':tx(' · Backspace เริ่มใหม่',' · Backspace to restart')}`:touchy()?'':tx('N ข้าม','N to skip')}</small>`);veil();return}
+    put_('lesson','html',`<small>${fine?'Skill Stages':'Tutorial'} ${lesson+1}/${course.length}</small>${fine?`<b class="big">${l.name}</b>`:''}${touchy()?'':`<div class="caps">${l.keys.map(cap).join(l.hold||/^Key[EQ]$/.test(l.keys[0])&&l.keys.length===2?'<i class="plus">+</i>':'')}</div>`}${touchy()&&l.touch||keyed(l.say)}<em><i style="width:${Math.round((mem.part||0)*100)}%"></i></em><small>${fine?`${mem.clock.toFixed(1)}s · ★★★ ≤ ${l.best[0]}s${touchy()?'':tx(' · Backspace เริ่มใหม่',' · Backspace to restart')}`:touchy()?'':tx('N ข้าม','N to skip')}</small>`);veil();return}
   coach();const g=inGame();if(!g){put_('fear','opacity',0);put_('rage','display','none');return}
   for(const l of log)l.t-=hudDt;while(log.length&&log[log.length-1].t<=0)log.pop();
   put_('log','html',log.map(l=>`<div class="${l.me?'me':''}">${l.html}</div>`).join(''));
@@ -4204,7 +4203,7 @@ function drawPairs(){
     return `<div class="${coolT[k]>0?'rest':k===active?'on':''}"><b>${tx('คู่','Pair')} ${j+1}</b>${chips}<span>${text}</span><em style="width:${(coolT[k]>0?1-coolT[k]/restOf(k):Math.min(1,lockT[k]/HOLD))*100}%"></em></div>`;
   }).join('');
   const note=flipped()?'<p>'+tx('บานพลิก','Flip')+'</p>':upright()?'<p>'+tx('บานตั้ง','Upright')+'</p>':'';if(playing()&&!hunts(pl))html+=`<div class="pry ${pl.parryCd>0?'off':''}"><b>[${keyName('KeyF')}] Phase</b><span>${pl.parryCd>0?pl.parryCd.toFixed(1):tx('พร้อม','Ready')}</span></div>`;
-  html=note+(inGame()?'':'<nav>'+pockets.map((it,k)=>`<button data-slot="${k}" class="${it?'full':''}"><small>${k+1}</small>${it?it.icon:''}</button>`).join('')+'</nav>')+html;
+  const first_=mode==='learn'&&course===BASIC;if(first_&&lesson<1)html='';html=note+(inGame()||first_?'':'<nav>'+pockets.map((it,k)=>`<button data-slot="${k}" class="${it?'full':''}"><small>${k+1}</small>${it?it.icon:''}</button>`).join('')+'</nav>')+html;
   if(pl.dead&&mode==='play')html='';
   if(html!==pairsShown)pairsEl.innerHTML=pairsShown=html;
   pairsEl.style.bottom=btnsEl.style.display==='flex'?btnsEl.offsetHeight+28+'px':'10px';
