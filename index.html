@@ -1,0 +1,2582 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ประตูคร่อมมิติ</title>
+<meta name="description" content="เกมไล่จับมุมมองบุคคลที่หนึ่ง เปิดประตูมิติหนีหรือดักหน้า เล่นกับบอตได้เลยในเบราว์เซอร์">
+<meta property="og:title" content="ประตูคร่อมมิติ">
+<meta property="og:description" content="เกมไล่จับที่เปิดประตูมิติหนีหรือดักหน้าได้ เล่นฟรีในเบราว์เซอร์">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://salmonslash.github.io/rift-tag/cover.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:system-ui,sans-serif;color:#fff}
+canvas{display:block;touch-action:none}
+#help{position:fixed;left:10px;top:10px;background:#000a;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.6;pointer-events:none;max-width:80vw}
+#state{position:fixed;left:50%;top:24%;transform:translateX(-50%);background:#000b;padding:6px 14px;border-radius:20px;font-size:14px;white-space:nowrap;display:none;pointer-events:none}
+#dot{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 3px #000;pointer-events:none}
+#btns{position:fixed;right:12px;bottom:16px;display:none;gap:10px}
+#btns button{width:64px;height:64px;border-radius:50%;border:0;background:#fffc;font-size:14px}
+#pairs{position:fixed;left:10px;bottom:10px;z-index:3;pointer-events:none;font:13px/1.4 system-ui,sans-serif;color:#fff}
+#pairs div{position:relative;display:flex;align-items:center;gap:8px;margin-top:6px;padding:8px 12px 10px;width:220px;border:2px solid transparent;border-radius:10px;background:rgba(10,14,24,.75);overflow:hidden}
+#pairs div.on{border-color:#fff}
+#pairs i{width:12px;height:22px;border:2px solid;border-radius:3px}
+#pairs span{margin-left:auto}
+#pairs em{position:absolute;left:0;bottom:0;height:3px;background:#fff}
+body.game #help{display:none} body.game.help #help{display:block;z-index:4} body.help:not(.game) #help,body.home #help,body.home #pairs,body.home #menu,body.home #dot{display:none} body:not(.game):not(.learn) #cone,body:not(.game):not(.learn) #prey{display:none!important}
+#fear{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(40,0,0,.75) 78%,#000 100%)}
+#top{position:fixed;left:50%;top:10px;transform:translateX(-50%);text-align:center;pointer-events:none;display:none;text-shadow:0 1px 4px #000}
+#round{font-size:13px} #clock{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+#role{display:inline-block;margin-top:4px;padding:4px 14px;border-radius:16px;background:rgba(10,14,24,.8);font-size:14px;white-space:nowrap}
+#role.hunt{background:#b3120c} #role.hunted{background:#5c0f0c}
+#score{position:fixed;right:10px;top:52px;width:150px;display:none;pointer-events:none;font-size:13px;background:rgba(10,14,24,.75);border-radius:10px;padding:6px 0}
+#score div{display:flex;align-items:center;gap:8px;padding:3px 12px} #score .it{background:#b3120c} #score span{margin-left:auto;font-variant-numeric:tabular-nums}
+#score i,#over i{width:10px;height:10px;border-radius:50%;flex:none}
+#full{right:78px!important} #gear{right:158px!important} body.home #gear{display:none} body.nofull #gear{right:78px!important} body.home #full{display:none}
+#menu,#full,#gear{position:fixed;right:10px;top:10px;padding:7px 14px;border:0;border-radius:8px;background:rgba(10,14,24,.8);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+body.game #top,body.game #score{display:block}
+#pairs nav{display:flex;gap:6px;margin-top:6px}
+#pairs nav button{position:relative;width:46px;height:42px;padding:0;border:2px solid rgba(255,255,255,.18);border-radius:9px;background:rgba(10,14,24,.75);color:#aab3c9;pointer-events:auto;display:flex;align-items:center;justify-content:center;font:inherit}
+#pairs nav button.full{border-color:#ffc53d;color:#fff} #pairs nav small{position:absolute;left:5px;top:1px;font-size:11px} #pairs nav i{border:0;border-radius:3px}
+#pairs p{margin:0;display:inline-block;padding:4px 12px;border-radius:14px;background:#fff;color:#141a28;font-weight:600}
+#lesson{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(440px,72vw);display:none;padding:12px 18px;border-radius:12px;background:rgba(10,14,24,.88);text-align:center;font-size:15px;line-height:1.55;pointer-events:none}
+#lesson small{display:block;color:#aab3c9;font-size:12px} #lesson em{display:block;height:4px;margin-top:9px;border-radius:2px;background:#2d3850;overflow:hidden} #lesson em i{display:block;height:100%;background:#ffc53d}
+#card{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;text-shadow:0 2px 12px #000;transition:opacity .25s}
+#card b{display:block;font-size:40px;line-height:1.25} #card span{font-size:17px}
+#over .levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+#over .levels button{margin:0;padding:9px 10px;background:#232c42;font-size:15px;line-height:1.35;border:2px solid transparent} #over .levels small{display:block;font-size:12px;font-weight:400;color:#aab3c9}
+#over .levels button.pick{border-color:#ffc53d} #over .levels button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+#over .facts{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:0 0 14px;font-size:14px;text-align:left} #over .facts span{display:flex;justify-content:space-between;color:#aab3c9} #over .facts b{color:#fff}
+body.learn #help{display:none} body.learn.help #help{display:block;top:130px}
+#feed{position:fixed;left:50%;top:62%;transform:translateX(-50%);text-align:center;pointer-events:none;font-size:16px;text-shadow:0 1px 5px #000} #feed div{animation:pop .18s ease-out} #feed b{color:#ffd873} #feed span{color:#8ff0c4}
+@keyframes pop{from{transform:scale(1.35);opacity:.2}}
+#rage{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(280px,44vw);display:none;text-align:center;font-size:13px;pointer-events:none;text-shadow:0 1px 4px #000}
+#rage em{display:block;height:8px;margin-top:5px;border-radius:4px;background:rgba(10,14,24,.8);overflow:hidden} #rage i{display:block;height:100%;width:0;background:#b3120c} #rage.full i{background:#ff4a2a} #rage.full{font-size:15px}
+#over .rank{display:flex;gap:12px;align-items:center;margin:0 0 10px;font-size:14px;text-align:left} #over .rank section{flex:1} #over .rank section div{display:flex;justify-content:space-between;gap:8px} #over .rank span{color:#aab3c9;font-size:13px}
+#over .rank .badge{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:19px;color:#141a28;border:3px solid #fff}
+#over .rank em{display:block;height:8px;margin:4px 0;border-radius:4px;background:#2d3850;overflow:hidden} #over .rank .fill{display:block;height:100%;border-radius:0;background:#ffc53d;transition:width 1.1s ease-out}
+#over .gain .lvl{font-size:20px;font-weight:700;color:#8ff0c4}
+#over .robes{display:flex;gap:8px;justify-content:center;margin:0 0 6px} #over .robes button{width:30px;height:30px;margin:0;padding:0;border-radius:50%;border:3px solid transparent} #over .robes button.pick{border-color:#fff} #over .robes button:disabled{opacity:.22;cursor:not-allowed;filter:none}
+#over .gain{margin:0 0 10px;font-size:14px} #over .gain>b{font-size:19px;color:#ffd873} #over .gain p{margin:2px 0;font-size:14px}
+@media (max-width:700px){#rage{bottom:auto;top:250px}}
+#mark{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none}
+#mark i{position:absolute;width:20px;height:4px;margin:-2px -10px;background:#fff;box-shadow:0 0 5px #000;opacity:0;--r:45deg} #mark i:nth-child(2){--r:135deg} #mark i:nth-child(3){--r:225deg} #mark i:nth-child(4){--r:315deg}
+#mark.go i{animation:mark .4s cubic-bezier(.1,.8,.3,1)} #mark.big i{background:#ffd24a;height:6px;width:32px;margin:-3px -16px;animation-duration:.65s}
+@keyframes mark{0%{opacity:1;transform:rotate(var(--r)) translateX(52px) scaleX(1.7)}35%{opacity:1;transform:rotate(var(--r)) translateX(21px)}100%{opacity:0;transform:rotate(var(--r)) translateX(27px)}}
+#kill{position:fixed;left:50%;top:79%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;text-shadow:0 2px 10px #000;white-space:nowrap;line-height:1.2}
+#kill.show{animation:slam 1.6s both} #kill.big{animation-duration:2.3s}
+#kill small{display:block;font-size:17px;font-weight:700} #kill b{display:block;font-size:42px;font-weight:800} #kill span{font-size:15px;color:#8ff0c4}
+#kill i{display:inline-block;margin:4px 3px 6px;padding:2px 11px;border-radius:12px;background:rgba(10,14,24,.85);font-style:normal;font-size:13px;color:#ffd873}
+#kill.big small{font-size:32px;font-weight:800;color:#ffd24a} #kill.big b{font-size:50px}
+@keyframes slam{0%{opacity:0;transform:translate(-50%,-50%) scale(2.3)}9%{opacity:1;transform:translate(-50%,-50%) scale(.93)}14%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+#log{position:fixed;right:10px;top:212px;text-align:right;font-size:13px;pointer-events:none;text-shadow:0 1px 4px #000} body:not(.game) #log{display:none}
+#log div{margin-top:4px;padding:3px 10px;border-radius:7px;background:rgba(10,14,24,.6);width:max-content;margin-left:auto} #log div.me{background:rgba(120,16,12,.85)} #log em{margin:0 7px;font-style:normal;color:#cfd6e6} #log em.big{color:#ffd24a;font-weight:700}
+@media (max-width:700px){#log{top:266px}} @media (prefers-reduced-motion:reduce){#kill.show{animation-name:fadeonly}} @keyframes fadeonly{0%,100%{opacity:0}10%,80%{opacity:1}}
+#way{position:fixed;left:50%;top:50%;width:150px;height:150px;margin:-75px;pointer-events:none;opacity:0;transition:opacity .15s}
+#way:before{content:"";position:absolute;left:50%;top:0;margin-left:-15px;border:15px solid transparent;border-top:0;border-bottom:22px solid #ff3b30;filter:drop-shadow(0 0 4px #000)}
+#pairs div.rest{opacity:.62} #pairs div.rest em{background:#8fd3ff}
+#dot.numb{width:22px;height:22px;margin:-14px;background:none;border:3px dashed #8fd3ff}
+#set{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(5,7,14,.6)} #set.see{background:none}
+#set>div{box-sizing:border-box;width:min(420px,94vw);max-height:94vh;overflow:auto;padding:22px 24px;border-radius:14px;background:#141a29;color:#fff;font-size:15px;line-height:1.45}
+#set h2{margin:0 0 14px;font-size:22px} #set label{display:block;padding:11px 0;border-top:1px solid #2a3348;cursor:pointer} #set label>span{display:flex;justify-content:space-between;align-items:center;gap:14px;font-weight:600} #set label b{color:#ffc53d;font-variant-numeric:tabular-nums} #set small{display:block;margin-top:3px;font-size:13px;color:#aab4c8}
+#set input[type=range]{width:100%;height:26px;margin:4px 0 0;accent-color:#ffc53d;cursor:pointer}
+#set input[type=checkbox]{flex:none;appearance:none;-webkit-appearance:none;width:46px;height:26px;margin:0;border-radius:13px;background:#3a455f;position:relative;cursor:pointer;transition:background .15s} #set input[type=checkbox]:before{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s} #set input[type=checkbox]:checked{background:#2fb673} #set input[type=checkbox]:checked:before{transform:translateX(20px)}
+#set input:focus-visible,#set button:focus-visible{outline:2px solid #ffc53d;outline-offset:2px}
+#set button{width:100%;margin-top:14px;padding:12px;border:0;border-radius:9px;background:#e0281e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+@media (max-width:700px){#gear{right:auto!important;left:10px}}
+#dot.hunt{width:4px;height:4px;margin:-2px;opacity:.75} #dot.reach{width:4px;height:4px;margin:-2px;background:#ff3b30}
+#cone{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none;display:none}
+#cone i{position:absolute;left:-50vmin;top:-50vmin;width:100vmin;height:100vmin;box-sizing:border-box;border-radius:50%;border:4px solid rgba(255,255,255,.55);filter:drop-shadow(0 0 3px #000);transition:border-width .08s;
+ -webkit-mask:conic-gradient(from 62deg,#000 56deg,transparent 0 180deg,#000 0 236deg,transparent 0);mask:conic-gradient(from 62deg,#000 56deg,transparent 0 180deg,#000 0 236deg,transparent 0)}
+#cone.reach i{border:11px solid #ff3b30} #cone.wait i{border-color:rgba(255,255,255,.2)} #cone.numb i{border:4px dashed #8fd3ff}
+#prey{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;display:none}
+#prey i{position:absolute;width:15px;height:15px;border:solid #ff3b30;border-width:4px 0 0 4px;filter:drop-shadow(0 0 2px #000)}
+#prey i:nth-child(1){left:-38px;top:-38px} #prey i:nth-child(2){left:23px;top:-38px;transform:rotate(90deg)} #prey i:nth-child(3){left:23px;top:23px;transform:rotate(180deg)} #prey i:nth-child(4){left:-38px;top:23px;transform:rotate(270deg)}
+#bv,#br{display:none} body.game #bv,body.game #br{display:block}
+#over{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(6,8,14,.72);overflow:auto}
+#over>div{margin:auto;width:min(430px,86vw);padding:22px 24px;border-radius:14px;background:#141a28;text-align:center;line-height:1.6}
+#over h1{margin:0 0 6px;font-size:28px;line-height:1.3} #over h2{margin:0 0 4px;font-size:21px} #over p{margin:6px 0 14px;font-size:15px;color:#d5daea}
+#over .keys{font-size:13px;margin:14px 0 0;color:#aab3c9}
+#over button{margin:4px;padding:11px 24px;border:0;border-radius:9px;background:#d8241b;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+#over button.soft{background:#2d3850} #over button:hover{filter:brightness(1.15)} button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#over ol{list-style:none;margin:0 0 12px;padding:0;text-align:left;font-size:15px} #over li{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:7px} #over li.you{background:#2d3850} #over li b{width:14px} #over li span{margin-left:auto;font-variant-numeric:tabular-nums}
+@media (max-width:700px){#score{top:112px;width:120px}}
+#btns{flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
+</style>
+</head>
+<body>
+<div id="help"><b>ประตูคร่อมมิติ</b><br>คลิกจอเพื่อหันมอง (หรือลากเมาส์)<br>WASD เดิน · Shift วิ่ง · Space กระโดด<br><b>คลิกซ้าย</b> แปะประตูฟ้า · <b>คลิกขวา</b> แปะประตูส้ม<br><b>F</b> หยิบของเข้าช่อง · <b>1–4</b> ขว้างของในช่อง · R เริ่มใหม่ (โหมดอิสระ)<br><b>V</b> ฟาดแส้ · <b>R</b> ฉีกมิติ · <b>T</b> เปิด/ปิดกล้องหันตามกลิ่น ตอนเป็นผู้ล่า · H ซ่อน/แสดงปุ่ม · M ปิดเสียง · O ตั้งค่า<br>แปะได้: พื้น · เพดาน · ผนัง · แผ่นป้ายม่วง (หยิบได้) · ป้ายเหลืองที่เลื่อน<br>เล็งทะลุประตู = แปะไปอีกฝั่ง<br><b>คลิกกลาง</b> ประตูด่วน (ตามทิศที่เดิน ยืนนิ่งเปิดตรงหน้า → จุดที่เล็ง)<br>ครบคู่แล้วเปิดค้าง 3 วิ แล้วสลับไปใช้อีกคู่ (ดูมุมซ้ายล่าง)<br><b>Q ค้าง</b> บานตั้งตรงหันหาเรา · <b>E ค้าง</b> บานพลิกหันไปทางที่เล็ง โผล่แล้ววิ่งต่อได้ · <b>C</b> เรียกคืน</div>
+<div id="state"></div><div id="dot"></div><div id="cone"><i></i></div><div id="prey"><i></i><i></i><i></i><i></i></div>
+<div id="fear"></div>
+<div id="top"><div id="round"></div><div id="clock"></div><div id="role"></div></div>
+<div id="score"></div><button id="menu">เมนู</button><button id="full">เต็มจอ</button><button id="gear" aria-label="ตั้งค่า" title="ตั้งค่า (O)">ตั้งค่า</button>
+<div id="set" role="dialog" aria-label="ตั้งค่า"></div>
+<div id="way"></div><div id="mark"><i></i><i></i><i></i><i></i></div><div id="kill"></div><div id="log"></div><div id="feed"></div><div id="rage"><span id="ragetext"></span><em><i id="ragebar"></i></em></div><div id="lesson"></div><div id="card"></div>
+<div id="over"></div>
+<div id="pairs"></div>
+<div id="btns"><button id="bv" style="background:#ff4438;color:#fff">ฟาด</button><button id="br" style="background:#7a0f0a;color:#fff">ฉีก</button><button id="bj">กระโดด</button><button id="bt">ด่วน</button><button id="bu">ตั้ง</button><button id="bc">เก็บ</button><button id="b1" style="background:#2aa8ff">ฟ้า</button><button id="b2" style="background:#ff8a1f">ส้ม</button><button id="bg">หยิบ</button></div>
+<script src="three.min.js"></script>
+<script>
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), Y=V(0,1,0), Q=()=>new THREE.Quaternion();
+const R=16, H=13.5, PW=1.8, PH=2.7, EYE=1.6, G=14;
+const FLIP=Q().setFromAxisAngle(Y,Math.PI);
+const yawQ=y=>Q().setFromAxisAngle(Y,y);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.localClippingEnabled=true;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b0d12);
+const camera=new THREE.PerspectiveCamera(75,1,0.05,200);
+const sky=new THREE.HemisphereLight(0xffffff,0x445066,0.85);scene.add(sky);
+scene.fog=new THREE.Fog(0x05060a,100,300);
+const embers=[0,1].map(()=>{const l=new THREE.PointLight(0xff2010,0,9);scene.add(l);return l}); /* the hunter's glow */
+const sun=new THREE.DirectionalLight(0xffffff,0.45); sun.position.set(3,8,5); scene.add(sun);
+const mat=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+function box(w,h,d,c,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);parent.add(m);return m}
+
+/* a flat frame of reference: centre p, right t, up u, facing n */
+function frame3(o,p,u,n){
+  o.p=p;o.u=u.clone();o.n=n.clone();o.t=V().crossVectors(u,n);
+  o.quat=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(o.t,o.u,o.n));return o;
+}
+/* where a ray meets such a rectangle from its front */
+function hitRect(o,d,f,hw,hh){
+  const dn=d.dot(f.n);if(dn>-1e-4)return null;
+  const s=f.p.clone().sub(o).dot(f.n)/dn;if(s<0)return null;
+  const h=o.clone().addScaledVector(d,s), r=h.clone().sub(f.p), x=r.dot(f.t), y=r.dot(f.u);
+  return Math.abs(x)<=hw&&Math.abs(y)<=hh?{s,h,x,y}:null;
+}
+const local=(f,P)=>{const r=P.clone().sub(f.p);return {x:r.dot(f.t),y:r.dot(f.u),d:r.dot(f.n)}};
+
+/* ---------- doors ---------- */
+const portals=[{color:0x2aa8ff},{color:0xff8a1f},{color:0x2fd67b},{color:0xff4fa3},
+  ...[0xf2f2f2,0xa56bff,0x4763ff,0xb6e03a,0xff2410].flatMap(c=>[{color:c},{color:c},{color:c},{color:c}])]; /* 0-3 yours, two pairs per bot, and last the hunter's rift */
+portals.forEach((q,i)=>{q.other=portals[i^1];q.pair=i>>1;q.i=i;q.host=null;q.off=false;q.free=false});
+const flat=q=>Math.abs(q.n.y)<.5;            /* standing upright */
+const isFloor=q=>q.n.y>.5, isCeil=q=>q.n.y<-.5;
+const SIGNAL=.1, OPEN=.1, CLOSE=.1;
+const paired=q=>!q.off&&!q.other.off, linked=q=>paired(q)&&!(q.sig>0)&&!(q.other.sig>0);
+/* a door just put up: its outline flashes for a moment before the way opens */
+const CAST=.42, TRAP=.6; /* a hole opened right under somebody else warns them this long first */
+function raise(q,by=pl){q.off=false;q.flip=false;q.sig=SIGNAL;q.open=0;q.was=q.plate=q.trap=q.warned=false;q.by=by;q.hot=0;q.kind='';q.born=clock+Math.random()*1e-4;by[q.i&1?'castR':'castL']=CAST;by[q.i&1?'runeR':'runeL']=q.color}
+/* pair rules: finish one pair, it stays open for HOLD seconds then closes; meanwhile you use the other */
+const HOLD=3, RECHARGE=3.5, lockT=Array(12).fill(0), coolT=Array(12).fill(0); /* in a real game a pair that has closed rests before it can be used again: the same for everybody */
+let active=0;
+const yawOf=q=>Math.atan2(q.n.x,q.n.z);
+function setDoor(q,p,u,n){frame3(q,p,u,n);}
+function initDoors(){
+  portals.forEach(q=>Object.assign(q,{host:null,off:true,free:false,sig:0,open:0,was:false,plate:false}));
+  portals.forEach((q,i)=>setDoor(q,V(i&1?R:-2,PH/2,i&1?-2:-R),Y,i&1?V(-1,0,0):V(0,0,1)));
+  lockT.fill(0);coolT.fill(0);active=0;
+  portals.forEach(q=>q.prevP=q.p.clone());
+}
+initDoors();
+function relink(){
+  for(const a of portals){
+    const b=a.other;
+    a.rot=b.quat.clone().multiply(FLIP).multiply(a.quat.clone().invert());
+    a.M=new THREE.Matrix4().makeTranslation(b.p.x,b.p.y,b.p.z)
+      .multiply(new THREE.Matrix4().makeRotationFromQuaternion(a.rot))
+      .multiply(new THREE.Matrix4().makeTranslation(-a.p.x,-a.p.y,-a.p.z));
+  }
+}
+relink();
+
+/* ---------- room: floor, ceiling and walls, all with real holes ---------- */
+function grid(color,line){
+  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  g.fillStyle=color;g.fillRect(0,0,128,128);g.strokeStyle=line;g.lineWidth=4;g.strokeRect(0,0,128,128);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.5,.5);return t;
+}
+const surf=(p,u,n,hw,hh,tex)=>frame3({hw,hh,tex},p,u,n);
+const surfaces=[
+  surf(V(0,0,0),V(0,0,-1),V(0,1,0),R,R,grid('#8b8f99','#70747e')),
+  surf(V(0,H,0),V(0,0,1),V(0,-1,0),R,R,grid('#3a4050','#525a6e')),
+  surf(V(0,H/2,-R),Y,V(0,0,1),R,H/2,grid('#a9c7e8','#86a6cb')),
+  surf(V(0,H/2,R),Y,V(0,0,-1),R,H/2,grid('#c4e3b5','#9fc08f')),
+  surf(V(-R,H/2,0),Y,V(1,0,0),R,H/2,grid('#d9c2e6','#b59fc4')),
+  surf(V(R,H/2,0),Y,V(-1,0,0),R,H/2,grid('#f0d0a8','#cfae86'))
+];
+const onSurface=(q,s)=>!q.off&&!q.host&&!q.free&&q.n.dot(s.n)>.99&&Math.abs(local(s,q.p).d)<.01;
+let meshes=[], roomKey='';
+const PLAIN=surfaces.map(s=>new THREE.MeshLambertMaterial({map:s.tex,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4})); /* room sits just behind the things resting on it */
+function buildRoom(){
+  /* doors standing free leave the walls as they are */
+  const key=mapNow+':'+portals.map(q=>surfaces.some(s=>onSurface(q,s))?[q.i,...q.p.toArray(),...q.u.toArray()].map(v=>v.toFixed(3)).join():'').join(';');if(key===roomKey)return;roomKey=key;
+  meshes.forEach(m=>{scene.remove(m);m.geometry.dispose()});meshes=[];
+  surfaces.forEach((s,k)=>{
+    const shape=new THREE.Shape();
+    shape.moveTo(-s.hw,-s.hh);shape.lineTo(s.hw,-s.hh);shape.lineTo(s.hw,s.hh);shape.lineTo(-s.hw,s.hh);shape.lineTo(-s.hw,-s.hh);
+    for(const q of portals)if(onSurface(q,s)){
+      const path=new THREE.Path();
+      [[-1,-1],[-1,1],[1,1],[1,-1],[-1,-1]].forEach(([i,j],k)=>{
+        const l=local(s,q.p.clone().addScaledVector(q.t,i*(PW/2-.002)).addScaledVector(q.u,j*(PH/2-.002)));
+        k?path.lineTo(l.x,l.y):path.moveTo(l.x,l.y);
+      });
+      shape.holes.push(path);
+    }
+    const N=mapNow>=0&&MAPS[mapNow].neon, geo=new THREE.ShapeGeometry(shape);if(N)lightRoom(geo,sheet.room[k],s);
+    const m=new THREE.Mesh(geo,N?ROOM[k]:PLAIN[k]);
+    m.position.copy(s.p);m.quaternion.copy(s.quat);scene.add(m);meshes.push(m);
+  });
+}
+let props=[], mapNow=-1;
+/* landmarks */
+/* width, height, depth, colour, x, z, height off the floor */
+const MAPS=[
+  {name:'ห้องทดลอง',boxes:[[1,2,1,0xe5484d,-5,3],[.8,.8,.8,0xf5d90a,4,4],[1.4,4.5,1.4,0x5b8def,-11,-9],[2,1.2,2,0xf76b15,11,-10],[3,.9,3,0x12a594,-10,10],[1.2,3,1.2,0xe54666,10,11],[.9,2.2,.9,0x8d8d8d,0,-10],[1,4.5,1,0xffba18,12,3],[1.6,1.6,1.6,0xab4aba,-13,0]],shapes:true,sky:0xffffff},
+  {name:'แนวกำแพง',boxes:[[9,3,.5,0x5b8def,-8,-7],[.5,3,6,0x3e63dd,6,-10],[8,3,.5,0x5b8def,9.5,-4],[.5,3,7,0x12a594,-9,3.5],[.5,3,6,0x0d9b8a,8,4],[9,3,.5,0x12a594,0,9],[.5,3,4,0x5b8def,-5,12.5],[.5,3,4,0x3e63dd,12,10],[3,3,.5,0x12a594,-13,9],[2,1,2,0xf5d90a,1,-12],[1.2,1.2,1.2,0xf76b15,-13,-12]],sky:0xdce8ff},
+  {name:'หอคอย',boxes:[[4,.8,4,0xb8763e,-10,-10],[2.6,1.6,2.6,0xcf8d4d,-10,-10],[1.4,2.4,1.4,0xe7a862,-10,-10],[4,.8,4,0xb8763e,10,9],[2.6,1.6,2.6,0xcf8d4d,10,9],[1.4,2.4,1.4,0xe7a862,10,9],[2,6,2,0x8d6e63,9,-9],[2,8,2,0x8d6e63,-9,9],[5,.4,5,0xe5484d,0,-10,4],[.6,4,.6,0x6d4c41,0,-10],[4,.4,4,0xf5d90a,0,11,6],[.6,6,.6,0x6d4c41,0,11]],sky:0xffe6c8},
+  /* back rooms: full walls and half walls round a glowing core, blocks hanging from the ceiling with a ledge at their foot.
+     Each corner has its own colour, and strong hiding places alternate with weak ones as you go round. (last number = how it is papered) */
+  {name:'แบ็กรูมนีออน',neon:true,sky:0xb9b4ff,boxes:[
+    [1.8,13.5,1.8,0x8f86c9,0,0,0,3],[6.6,.4,6.6,0x6f68a8,0,0,4.4,2],                                                     /* the core and its balcony */
+    [3.4,13.5,.6,0xa9a08c,4.1,-5.5,0,0],[.6,13.5,2.8,0xa9a08c,5.5,-3.8,0,0],[3.4,13.5,.6,0xa9a08c,-4.1,5.5,0,0],[.6,13.5,2.8,0xa9a08c,-5.5,3.8,0,0],
+    [3.4,3.4,.6,0xa9a08c,-4.1,-5.5,0,0],[.6,3.4,2.8,0xa9a08c,-5.5,-3.8,0,0],[3.4,3.4,.6,0xa9a08c,4.1,5.5,0,0],[.6,3.4,2.8,0xa9a08c,5.5,3.8,0,0],
+    [6,13.5,.6,0xa9a08c,10,-10.6,0,0],[.6,3.4,3.8,0xa9a08c,10,-8.4,0,0],[2.6,.95,1,0x5f7f86,13,-6.6,0,2],                    /* cyan corner, strong: a T you can turn either way */
+    [3.8,2.9,.9,0x6b4a35,9.6,6.8,0,4],[3.8,2.9,.9,0x6b4a35,12,10,0,4],[3.8,2.9,.9,0x6b4a35,8.8,13,0,4],                    /* pink corner, weak: three bookcases, staggered */
+    [.6,13.5,6.6,0xa9a08c,-13,10,0,0],[3.1,3.4,.6,0xa9a08c,-11.15,7,0,0],[3.1,3.4,.6,0xa9a08c,-8.85,13,0,0],[.6,13.5,3.2,0xa9a08c,-7.3,11.1,0,0],[1.6,.95,1.6,0x86664a,-10.2,10,0,2], /* amber corner, strong: a room with two ways out */
+    [2.4,.95,2.4,0x4f7a5a,-11.4,-11,0,2],[2,.95,2,0x4f7a5a,-7.6,-8.4,0,2],                                                   /* green corner, weak: low blocks under a wide ledge */
+    [1.6,13.5,1.6,0x8f86c9,11,.4,0,3],[.6,3.4,4.4,0xa9a08c,-11.2,-.6,0,0],
+    [5.4,.4,5.4,0x4f7a5a,-10.4,-10.4,3.7,2],[1.8,9.4,1.8,0x8f86c9,-10.4,-10.4,4.1,3],
+    [5,.4,5,0x8a4a72,11,9.6,5.6,2],[1.8,7.5,1.8,0x8f86c9,11,9.6,6,3],
+    [6.4,.4,5,0x4a6f8a,.2,-11.4,5,2],[3,8.1,2,0x8f86c9,.2,-11.4,5.4,3],
+    [3.4,9.6,3.4,0x8f86c9,.4,11.2,3.9,3],[3,7,3,0x8f86c9,10.6,-3.9,6.5,3],[3.6,6,3.6,0x8f86c9,-10.4,3,7.5,3]],
+   /* neon tubes: from, to, colour, strength */
+   tubes:[[[-3.36,4.6,3.36],[3.36,4.6,3.36],0xb06bff,1.2],[[3.36,4.6,-3.36],[-3.36,4.6,-3.36],0xb06bff,1.2],[[.95,1,.95],[.95,12.6,.95],0xe9dcff,.7],[[-.95,1,-.95],[-.95,12.6,-.95],0xe9dcff,.7],
+     [[7.2,3.2,-10.24],[12.8,3.2,-10.24],0x25e4ff,1.7],[[15.9,2.6,-12],[15.9,2.6,-2],0x25e4ff,1.3],
+     [[15.9,3.6,4],[15.9,3.6,14],0xff3fae,1.5],[[7.75,2.96,6.8],[11.45,2.96,6.8],0xff3fae,1.1],
+     [[-12.64,3.1,7.4],[-12.64,3.1,12.6],0xffa21f,1.6],[[-15.9,2.6,3],[-15.9,2.6,13],0xffa21f,1.1],
+     [[-13.14,3.9,-7.66],[-7.66,3.9,-7.66],0x3dff8c,1.3],[[-14,2.6,-15.9],[-6,2.6,-15.9],0x3dff8c,1.3],
+     [[-3,5.2,-8.86],[3.4,5.2,-8.86],0x4f8dff,1.2],[[-1.26,3.96,9.46],[2.06,3.96,9.46],0xff4a5e,1.3]]}
+];
+/* one material for everything in there: paper, tiles and carpet are drawn from where the point is, and every tube lights it */
+const neon={power:{value:1},bake:{value:null},E:{value:[V(),V()]},K:{value:[0,0]},amb:{value:new THREE.Color(0x232036)}};
+const neonMat=(color,kind,o={})=>new THREE.ShaderMaterial(Object.assign({side:THREE.DoubleSide,uniforms:Object.assign({base:{value:new THREE.Color(color)},kind:{value:kind}},neon),
+  vertexShader:'attribute vec2 luv;varying vec2 lv;varying vec3 w,nn;void main(){lv=luv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;nn=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader:`uniform vec3 base,amb,E[2];uniform float kind,power,K[2];uniform sampler2D bake;varying vec2 lv;varying vec3 w,nn;
+  float line(float x,float t){float f=abs(fract(x)-.5),a=fwidth(x);return 1.-smoothstep(.5-t-a,.5-t+a,f);} /* 1 in the panel, 0 on the joint */
+  void main(){
+    if(!gl_FrontFacing){float k=step(.5,fract((gl_FragCoord.x+gl_FragCoord.y)/16.));gl_FragColor=vec4(mix(base*.3,base*.8+.12,k),1.);return;}
+    vec3 n=normalize(nn),a=abs(n),c=base;vec2 p=a.y>.5?w.xz:a.x>.5?w.zy:w.xy;
+    if(kind<.5){                                    /* wallpaper, with a skirting board */
+      float s=fract(p.x*1.25);c*=.88+.12*step(.5,s);c*=1.-.1*step(.86,fract(p.x*2.5+.5*step(.5,fract(p.y*.8))))*step(.5,fract(p.y*1.6));if(w.y<.22)c*=.4;
+    }else if(kind<1.5){c*=.86+.14*step(.5,fract(p.x*.5+.5*step(.5,fract(p.y*.5))));c*=.72+.28*line(p.x,.012)*line(p.y,.012);}     /* carpet squares */
+    else if(kind<2.5){c*=.7+.3*line(p.x*.5,.014)*line(p.y*.5,.014);}                                                        /* panels */
+    else if(kind<3.5){c*=.7+.3*line(p.x/1.8,.01)*line(p.y/2.7,.01);}                                                         /* hanging blocks: one panel is one door */
+    else{float r=fract(p.y*1.38),b=floor(p.x*7.),h=fract(sin(b*12.9+floor(p.y*1.38)*78.2+floor(w.z)*3.1)*43758.5);if(a.y<.5&&r>.1&&r<.62+.3*h)c=mix(vec3(.55,.22,.2),mix(vec3(.2,.32,.55),vec3(.62,.5,.24),step(.6,h)),step(.33,h))*(.5+.6*step(.12,fract(p.x*7.)));else c*=a.y>.5?1.:.55;}
+    vec3 l=amb;
+    vec3 e=texture2D(bake,lv).rgb;l+=e*e*8.*power;
+    for(int i=0;i<2;i++){vec3 d=E[i]-w;float q=dot(d,d);l+=vec3(1.,.07,.03)*K[i]*(.35+.65*max(0.,dot(n,d)/sqrt(q+.01)))*2.6/(1.+.3*q);}
+    c*=l;c=1.-exp(-c*1.35);
+    float z=1./gl_FragCoord.w;gl_FragColor=vec4(mix(c,vec3(.03,.022,.06),smoothstep(10.,46.,z)*.75),1.);
+  }`,extensions:{derivatives:true}},o));
+const ROOM=[[0x6d6488,1],[0x5a567e,2],[0xa9a08c,0],[0xa9a08c,0],[0xa9a08c,0],[0xa9a08c,0]].map(([c,k])=>neonMat(c,k,{side:THREE.FrontSide,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}));
+let tubes=null;
+/* every flat face gets its own patch of one sheet, 8 dots to the metre */
+let sheet=null;
+function bakeLight(map){
+  const S=8, W=1024, jobs=[];
+  const face=(o,du,dv,n)=>{const w=Math.max(2,Math.ceil(du.length()*S)+1),h=Math.max(2,Math.ceil(dv.length()*S)+1);const f={o,du,dv,n,w,h};jobs.push(f);return f};
+  const room=surfaces.map(f=>face(f.p.clone().addScaledVector(f.t,-f.hw).addScaledVector(f.u,-f.hh),f.t.clone().multiplyScalar(2*f.hw),f.u.clone().multiplyScalar(2*f.hh),f.n));
+  const boxes=map.boxes.map(([w,h,d,c,x,z,y=0])=>{
+    const g=new THREE.BoxGeometry(w,h,d),p=g.attributes.position,n=g.attributes.normal,at=i=>V(p.getX(i)+x,p.getY(i)+y+h/2,p.getZ(i)+z),out=[];
+    for(let k=0;k<24;k+=4){const o=at(k+2);out.push(face(o,at(k+3).sub(o),at(k).sub(o),V(n.getX(k),n.getY(k),n.getZ(k))))}g.dispose();return out});
+  let x=0,y=0,row=0;for(const f of jobs.slice().sort((a,b)=>b.h-a.h)){if(x+f.w>W){x=0;y+=row;row=0}f.x=x;f.y=y;x+=f.w;row=Math.max(row,f.h)}
+  let H_=256;while(H_<y+row)H_*=2;
+  const px=new Uint8Array(W*H_*4), T=map.tubes.map(([a,b,c,k])=>{const A=V(...a),B=V(...b),q=new THREE.Color(c);return {a:A,d:B.clone().sub(A),l:B.distanceToSquared(A),r:q.r*k,g:q.g*k,b:q.b*k}});
+  for(const f of jobs)for(let j=0;j<f.h;j++)for(let i=0;i<f.w;i++){
+    const u=i/(f.w-1),v=j/(f.h-1),X=f.o.x+f.du.x*u+f.dv.x*v,Yy=f.o.y+f.du.y*u+f.dv.y*v,Z=f.o.z+f.du.z*u+f.dv.z*v;let r=0,g=0,b=0;
+    for(const t of T){
+      const m=Math.max(0,Math.min(1,((X-t.a.x)*t.d.x+(Yy-t.a.y)*t.d.y+(Z-t.a.z)*t.d.z)/t.l)),dx=t.a.x+t.d.x*m-X,dy=t.a.y+t.d.y*m-Yy,dz=t.a.z+t.d.z*m-Z,q=dx*dx+dy*dy+dz*dz;
+      const k=(.3+.7*Math.max(0,(f.n.x*dx+f.n.y*dy+f.n.z*dz)/Math.sqrt(q+.01)))*3.2/(1+.42*q);r+=t.r*k;g+=t.g*k;b+=t.b*k;
+    }
+    const o=((f.y+j)*W+f.x+i)*4;px[o]=Math.min(255,Math.sqrt(r/8)*255+.5);px[o+1]=Math.min(255,Math.sqrt(g/8)*255+.5);px[o+2]=Math.min(255,Math.sqrt(b/8)*255+.5);px[o+3]=255;
+  }
+  const tex=new THREE.DataTexture(px,W,H_,THREE.RGBAFormat);tex.magFilter=tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;tex.needsUpdate=true;neon.bake.value=tex;
+  const uv=(f,u,v)=>[(f.x+.5+u*(f.w-1))/W,(f.y+.5+v*(f.h-1))/H_];
+  return {room,boxes,uv};
+}
+/* where each corner of a mesh finds its light */
+function lightBox(g,faces){const l=new Float32Array(48);faces.forEach((f,k)=>[[0,1],[1,1],[0,0],[1,0]].forEach(([u,v],i)=>l.set(sheet.uv(f,u,v),(k*4+i)*2)));g.setAttribute('luv',new THREE.BufferAttribute(l,2))}
+function lightRoom(g,f,s){const p=g.attributes.position,l=new Float32Array(p.count*2);for(let i=0;i<p.count;i++)l.set(sheet.uv(f,(p.getX(i)+s.hw)/2/s.hw,(p.getY(i)+s.hh)/2/s.hh),i*2);g.setAttribute('luv',new THREE.BufferAttribute(l,2))}
+function hangTubes(list){
+  if(tubes){scene.remove(tubes);tubes.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});tubes=null}
+  if(!list)return;
+  tubes=new THREE.Group();scene.add(tubes);
+  for(const [size,op] of [[.075,1],[.3,.16]]){
+    const pos=[],col=[],ix=[];
+    list.forEach(([a,b,c])=>{const A=V(...a),B=V(...b),d=B.clone().sub(A),g=new THREE.BoxGeometry(Math.abs(d.x)+size,Math.abs(d.y)+size,Math.abs(d.z)+size),m=A.add(B).multiplyScalar(.5),k=new THREE.Color(c);if(op===1)k.lerp(new THREE.Color(0xffffff),.45);
+      const n=pos.length/3,p=g.attributes.position;for(let i=0;i<p.count;i++){pos.push(p.getX(i)+m.x,p.getY(i)+m.y,p.getZ(i)+m.z);col.push(k.r,k.g,k.b)}for(const i of g.index.array)ix.push(n+i);g.dispose()});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);
+    tubes.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,transparent:op<1,opacity:op,depthWrite:op===1,blending:op<1?THREE.AdditiveBlending:THREE.NormalBlending})));
+  }
+}
+function buildMap(i,darkness){
+  if(i!==mapNow){
+    props.forEach(m=>{scene.remove(m);m.geometry.dispose()});mapNow=i;const N=MAPS[i].neon;if(N&&!sheet)sheet=bakeLight(MAPS[i]);
+    const add=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);scene.add(m);showCut(m.material);return m};
+    props=MAPS[i].boxes.map(([w,h,d,c,x,z,y=0,k=0],bi)=>{const g=new THREE.BoxGeometry(w,h,d);if(!N)return add(g,c,x,y+h/2,z);lightBox(g,sheet.boxes[bi]);const m=new THREE.Mesh(g,neonMat(c,k));m.position.set(x,y+h/2,z);scene.add(m);return m});
+    hangTubes(MAPS[i].tubes);buildRoom();
+    if(MAPS[i].shapes){
+      const ball=add(new THREE.SphereGeometry(.7,24,16),0x30a46c,3,.7,-5);ball.userData.round=true;
+      props.push(ball,add(new THREE.TorusKnotGeometry(.6,.18,90,12),0xd6409f,-4,2.6,-3));
+    }
+  }
+  sky.color.setHex(darkness?0x8fa0d8:MAPS[i].sky);sky.intensity=darkness?.2:.85;sun.intensity=darkness?.04:.45;
+  scene.fog.near=darkness?3:100;scene.fog.far=darkness?21:300;
+  if(MAPS[i].neon){sky.intensity=darkness?.34:.62;sun.intensity=.12;scene.fog.near=12;scene.fog.far=darkness?42:60;neon.amb.value.setHex(darkness?0x100d1c:0x232036);neon.dim=darkness}
+}
+buildMap(0,false);
+
+/* door frames (flat) and see-through screens */
+const res=new THREE.Vector2();
+for(const q of portals){
+  const g=new THREE.Group();scene.add(g);q.g=g;q.frame=new THREE.Group();g.add(q.frame);
+  const glow=q.glow=new THREE.MeshBasicMaterial({color:q.color,fog:false,side:THREE.DoubleSide});q.tone=new THREE.Color(q.color);
+  for(const [w,h,x,y] of [[.05,PH+.1,-PW/2-.025,0],[.05,PH+.1,PW/2+.025,0],[PW,.05,0,PH/2+.025],[PW,.05,0,-PH/2-.025]]){
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),glow);m.position.set(x,y,.004);q.frame.add(m);
+  }
+  q.screenMat=new THREE.ShaderMaterial({
+    side:THREE.DoubleSide,
+    uniforms:{map:{value:null},res:{value:res},tint:{value:new THREE.Color(q.color)},live:{value:0},open:{value:1},see:{value:0}},
+    vertexShader:'varying vec2 at;void main(){at=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform sampler2D map;uniform vec2 res;uniform vec3 tint;uniform float live,open,see;varying vec2 at;void main(){float d=length(at/vec2(.9,1.35))/1.4143;if(open<.999&&d>open){if(see>.5)discard;gl_FragColor=vec4(tint*.35,1.);return;}vec4 c=live>.5?texture2D(map,gl_FragCoord.xy/res):vec4(tint*.35,1.);float rim=open<.999?smoothstep(open-.22,open,d):0.;gl_FragColor=vec4(mix(c.rgb,mix(tint,vec3(1.),.6),rim),c.a);}'
+  });
+  q.screen=new THREE.Mesh(new THREE.BoxGeometry(PW,PH,1),q.screenMat);g.add(q.screen);
+}
+/* pictures for the four doors that matter most right now */
+const pool=[0,1,2,3,4,5].map(()=>[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{stencilBuffer:true})));
+const deep=[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{stencilBuffer:true}));
+function placeGroups(){for(const q of portals){q.g.position.copy(q.p);q.g.quaternion.copy(q.quat);q.g.visible=!q.off}}
+
+/* ---------- travellers: an original plus a ghost on the other side ---------- */
+const travellers=[];
+function traveller(group,reach){
+  const ghost=group.clone(true);
+  const a=[],b=[],src=[],dst=[];
+  group.traverse(o=>{if(o.isMesh){o.material=o.material.clone();src.push(o)}});
+  ghost.traverse(o=>{if(o.isMesh)dst.push(o)});
+  dst.forEach((o,i)=>{o.material=src[i].material.clone();a.push(src[i].material);b.push(o.material)});
+  scene.add(group,ghost);ghost.visible=false;
+  const t={group,ghost,a,b,reach,through:null};travellers.push(t);return t;
+}
+function updateTraveller(t){
+  t.through=null;
+  if(!t.group.visible){t.ghost.visible=false;return}
+  const person=t.person, pos=t.group.position;
+  const ref=person?pos.clone().setY(pos.y+EYE):pos;
+  const probes=person?[pos.clone().setY(pos.y+.1),pos.clone().setY(pos.y+1),ref]:[pos];
+  for(const q of portals.filter(linked)){
+    if(local(q,ref).d<0)continue;
+    const cut=t.item&&t.item.cut;
+    if(cut&&cut.includes(q)){
+      if(t.item!==held&&slices(q,t.group.children))continue;
+      cut.splice(cut.indexOf(q),1);
+    }
+    if(probes.some(P=>{const l=local(q,P);return l.d<t.reach&&Math.abs(l.x)<PW/2&&Math.abs(l.y)<PH/2})){t.through=q;break}
+  }
+  const q=t.through;
+  t.ghost.visible=!!q;
+  const ca=q?[new THREE.Plane().setFromNormalAndCoplanarPoint(q.n,q.p)]:null;
+  const cb=q?[new THREE.Plane().setFromNormalAndCoplanarPoint(q.other.n,q.other.p)]:null;
+  t.a.forEach(m=>m.clippingPlanes=ca); t.b.forEach(m=>m.clippingPlanes=cb);
+  if(q){t.ghost.position.copy(pos).applyMatrix4(q.M);t.ghost.quaternion.copy(q.rot).multiply(t.group.quaternion)}
+}
+
+/* your own body */
+/* rounded limb hanging down from its joint */
+const shapes={};
+function limb(r0,r1,len){
+  const small=r0<.02, seg=small?7:14, ring=small?2:4;
+  const key=[r0,r1,len].join();if(shapes[key])return shapes[key];
+  const pts=[];
+  for(let i=0;i<=ring;i++){const a=-Math.PI/2*(1-i/ring);pts.push(new THREE.Vector2(Math.max(1e-4,r1*Math.cos(a)),-len+r1*Math.sin(a)))}
+  for(let i=0;i<=ring;i++){const a=Math.PI/2*i/ring;pts.push(new THREE.Vector2(Math.max(1e-4,r0*Math.cos(a)),r0*Math.sin(a)))}
+  return shapes[key]=turned(pts,seg);
+}
+function turned(pts,seg=18){
+  let g=new THREE.LatheGeometry(pts,seg);g.computeVertexNormals();
+  const p=g.attributes.position,n=g.attributes.normal;let s=0;
+  for(let i=0;i<p.count;i++)s+=p.getX(i)*n.getX(i)+p.getZ(i)*n.getZ(i);
+  if(s<0){g=new THREE.LatheGeometry(pts.slice().reverse(),seg);g.computeVertexNormals()}
+  /* close the seam in the shading */
+  const q=g.attributes.normal,m=pts.length,last=seg*m;
+  for(let j=0;j<m;j++){const v=V(q.getX(j)+q.getX(last+j),q.getY(j)+q.getY(last+j),q.getZ(j)+q.getZ(last+j)).normalize();q.setXYZ(j,v.x,v.y,v.z);q.setXYZ(last+j,v.x,v.y,v.z)}
+  return g;
+}
+/* fold each joint's pieces into one mesh with painted vertices: far fewer things to draw */
+function bake(g){
+  const joints=[];g.traverse(o=>{if(!o.isMesh)joints.push(o)});
+  for(const j of joints){
+    const kinds={};
+    j.children.filter(c=>c.isMesh).forEach(m=>{const r=m.userData.role,k=['visor','light','horn'].includes(r)?r:'solid';(kinds[k]=kinds[k]||[]).push(m)});
+    for(const k in kinds){
+      const pos=[],nor=[],col=[],ix=[],spans=[];
+      for(const m of kinds[k]){
+        m.updateMatrix();const geo=m.geometry.clone().applyMatrix4(m.matrix), base=pos.length/3, n=geo.attributes.position.count, c=m.material.color;
+        pos.push(...geo.attributes.position.array);nor.push(...geo.attributes.normal.array);
+        for(let i=0;i<n;i++)col.push(c.r,c.g,c.b);
+        for(const i of geo.index.array)ix.push(base+i);
+        spans.push({role:m.userData.role,from:base,count:n});j.remove(m);
+      }
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(ix);
+      geo.userData.spans=spans;
+      const out=new THREE.Mesh(geo,k==='visor'||k==='light'?new THREE.MeshBasicMaterial({color:0xffffff,fog:false}):mat(0xffffff,{vertexColors:true}));
+      out.userData.role=k;j.add(out);
+    }
+  }
+  return g;
+}
+const orb=(shapes.orb=new THREE.SphereGeometry(1,14,10));
+const spun=(list,seg)=>turned(list.map(([x,y])=>new THREE.Vector2(x,y)),seg);
+/* three overlapping tiers of robe, a brim, and a hat in three soft pieces */
+shapes.chest=spun([[.001,-.16],[.19,-.15],[.2,-.02],[.19,.12],[.2,.24],[.17,.34],[.1,.4],[.001,.41]]);
+shapes.tier1=spun([[.24,-.3],[.262,-.3],[.27,-.27],[.225,-.1],[.17,.04],[.001,.06]]);
+shapes.tier2=spun([[.29,-.36],[.318,-.36],[.33,-.32],[.275,-.12],[.19,.05],[.001,.07]]);
+shapes.collar=spun([[.1,-.03],[.19,-.04],[.225,.03],[.25,.13],[.232,.14],[.19,.06],[.1,.04]]);
+shapes.brim=spun([[.12,-.012],[.27,-.035],[.36,-.012],[.375,.008],[.36,.016],[.26,-.005],[.17,.03],[.001,.04]],26);
+shapes.hat1=spun([[.18,-.02],[.182,.03],[.15,.14],[.118,.2],[.001,.23]]);
+shapes.hat2=spun([[.122,-.03],[.118,.04],[.088,.16],[.001,.2]]);
+shapes.hat3=spun([[.09,-.03],[.082,.05],[.034,.2],[.001,.23]]);
+shapes.ring=new THREE.TorusGeometry(.3,.016,8,40);shapes.ring2=new THREE.TorusGeometry(.183,.02,8,28);
+shapes.spike=new THREE.ConeGeometry(.03,.17,8);shapes.claw=new THREE.ConeGeometry(.0135,.085,7);
+const soft=new THREE.SphereGeometry(1,24,16);
+/* one smooth skin from wrist to fingertips, drooping a little at the end */
+const mitR=z=>Math.pow(Math.max(0,1-Math.pow(Math.min(1,Math.abs((z+.036)/.092)),2.7)),1/2.7), mitDrop=z=>1.5*Math.max(0,-z-.045)**2;
+const MITT=(()=>{const g=new THREE.SphereGeometry(1,30,26).rotateX(Math.PI/2),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const u=p.getZ(i),z=u*.092-.036,q=Math.sqrt(Math.max(1e-9,1-u*u)),r=Math.abs(u)>.9999?0:mitR(z)/q;p.setXYZ(i,p.getX(i)*r*.053,p.getY(i)*r*.036-mitDrop(z),z)}
+  g.computeVertexNormals();return g})();
+function person(shirt){
+  const g=new THREE.Group();
+  const joint=(name,parent,x,y,z)=>{const j=new THREE.Group();j.name=name;j.position.set(x,y,z);parent.add(j);return j};
+  const put=(parent,geo,color,role,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{
+    const m=new THREE.Mesh(geo,mat(color));
+    m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.userData.role=role;parent.add(m);return m;
+  };
+  const rig=joint('rig',g,0,.92,.1);
+  put(rig,shapes.chest,shirt,'shirt',0,.03,0,1,1,.86);
+  put(rig,shapes.collar,shirt,'trim',0,.36,.01,1,1,1);
+  put(rig,orb,0xffffff,'gold',0,.3,-.165,.035,.035,.02);                 /* clasp */
+  const s1=joint('skirt1',rig,0,-.06,0);put(s1,shapes.tier1,shirt,'shirt');
+  for(let i=0;i<9;i++){const a=i/9*6.283;put(s1,orb,0xffffff,'gold',Math.sin(a)*.262,-.285,Math.cos(a)*.262,.016,.016,.016)}
+  const s2=joint('skirt2',s1,0,-.24,0);put(s2,shapes.tier2,shirt,'deep');
+  /* no legs: a wisp of light where they should be */
+  const wisp=joint('wisp',s2,0,-.3,0);put(wisp,orb,shirt,'light',0,-.02,0,.1,.13,.1);put(wisp,orb,shirt,'light',.02,-.17,0,.05,.07,.05);
+  const halo=joint('halo',rig,0,.3,.27);put(halo,shapes.ring,shirt,'light');
+  for(let i=0;i<8;i++){const a=i/8*6.283;const k=put(halo,shapes.spike,0x2a0606,'horn',Math.cos(a)*.38,Math.sin(a)*.38,0);k.rotation.z=a-Math.PI/2}
+  for(let i=0;i<4;i++){const a=i/4*6.283+.4;put(halo,orb,shirt,'light',Math.cos(a)*.3,Math.sin(a)*.3,0,.033,.033,.033)}
+  /* under the hat there is only dark, and two eyes */
+  const face=joint('head',rig,0,.57,-.01);
+  put(face,orb,0x07080f,'void',0,.02,0,.172,.18,.168);
+  for(const x of [-1,1]){const e=put(face,orb,shirt,'visor',x*.062,.03,-.152,.026,.043,.018);e.rotation.z=x*-.12}
+  put(face,shapes.brim,shirt,'shirt',0,.12,0,1,1,1);
+  const h1=joint('hat1',face,0,.14,0);put(h1,shapes.hat1,shirt,'shirt');put(h1,shapes.ring2,0xffffff,'gold',0,.02,0).rotation.x=Math.PI/2;
+  const h2=joint('hat2',h1,0,.18,0);put(h2,shapes.hat2,shirt,'shirt');
+  const h3=joint('hat3',h2,0,.16,0);put(h3,shapes.hat3,shirt,'trim');put(h3,orb,shirt,'light',0,.225,0,.028,.034,.028);
+  for(const x of [-1,1]){
+    let y=.13,px=x*.2,tilt=1.15;                                          /* the hunter's horns, curling up through the brim */
+    for(let i=0;i<5;i++){const r=.046-.008*i,h=put(face,limb(r,r-.008,.085),0x1c0606,'horn',px,y,-.03);h.rotation.z=x*(Math.PI-tilt)*1;px+=x*Math.sin(tilt)*.08;y+=Math.cos(tilt)*.08;tilt-=.33}
+  }
+  for(const [k,x] of [['L',-1],['R',1]]){
+    /* floating gloves: fingers point ahead (-z), palm down */
+    const hand=joint('hand'+k,rig,x*.34,0,-.1);
+    /* mittens: a round palm, four fingers in one soft paddle, and a stubby thumb */
+    put(hand,MITT,0xf4f1e8,'glove');
+    const cuff=put(hand,shapes.ring2,shirt,'trim',0,0,.05,.29,.29,.95);
+    for(let i=0;i<3;i++){const c=put(hand,shapes.claw,0x1c0606,'horn',(i-1)*.03,-.02,-.142+Math.abs(i-1)*.014);c.rotation.x=-Math.PI/2-.35}
+    const th=put(hand,soft,0xf4f1e8,'glove',-x*.058,-.004,-.026,.021,.021,.039);th.rotation.y=x*.62;
+    const tc=put(hand,shapes.claw,0x1c0606,'horn',-x*.075,-.016,-.075);tc.rotation.set(-Math.PI/2-.35,0,x*.6);
+  }
+  return bake(g);
+}
+const JOINTS=['rig','skirt1','skirt2','wisp','halo','head','hat1','hat2','hat3','handL','handR'];
+const rigOf=g=>{const r={};g.traverse(o=>{if(JOINTS.includes(o.name))r[o.name]=o});return r};
+const meshesIn=g=>{const l=[];g.traverse(o=>{if(o.isMesh)l.push(o)});return l};
+const body=person(0xffc53d);
+const me=traveller(body,.6);me.person=true;
+/* your own head and chest stay out of your eyes, but show in the doors */
+meshesIn(rigOf(body).rig).filter(m=>!/^(hand|skirt|wisp)/.test(m.parent.name)).forEach(m=>m.layers.set(1));
+const faces=[...meshesIn(rigOf(body).head),...meshesIn(rigOf(me.ghost).head)].filter(m=>m.userData.role!=='horn');
+
+/* ---------- things to carry ---------- */
+const items=[];
+function item(w,h,d,color,x,y,z,hold){
+  const g=new THREE.Group();box(w,h,d,color,0,0,0,g);
+  if(d>1){box(w+.02,h+.02,.3,0xffffff,0,0,-d/2+.15,g);box(w+.02,h+.02,.3,0x111111,0,0,d/2-.15,g)}
+  g.position.set(x,y,z);
+  const t=traveller(g,Math.max(w,d)/2);
+  const it={t,g,cut:[],size:V(w/2,h/2,d/2),v:V(),hold,home:V(x,y,z)};g.children.concat(t.ghost.children).forEach(m=>m.userData.item=it);t.item=it;items.push(it);
+}
+item(.18,.18,2.4,0xe5484d,-2,.09,1,1.8);
+item(.6,.6,.6,0x8e4ec6,1,.3,1,1.4);
+item(.4,.4,.4,0x00a2c7,2,.2,0,1.2);
+/* half height of a tilted box */
+function halfH(it){
+  if(it.board)return it.h;
+  const e=new THREE.Matrix4().makeRotationFromQuaternion(it.g.quaternion).elements;
+  return Math.abs(e[1])*it.size.x+Math.abs(e[5])*it.size.y+Math.abs(e[9])*it.size.z;
+}
+
+/* boards a door can be stuck on */
+const BH=PH+.15, boards=[];
+function board(color,x,z,yaw,w=2.1){
+  const g=new THREE.Group();
+  const face=(fw,h,fx,fy,fz,ry,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(fw,h),mat(c));m.position.set(fx,fy,fz);m.rotation.y=ry;g.add(m);return m};
+  const front=face(w,BH,0,0,.05,0,color), edge=w/2-.9;
+  const rim=[face(edge,BH,-.9-edge/2,0,.05,0,color),face(edge,BH,.9+edge/2,0,.05,0,color),face(1.8,.15,0,PH/2,.05,0,color)];
+  face(w,BH,0,0,-.05,Math.PI,0x555a66);
+  g.position.set(x,BH/2,z);g.rotation.y=yaw;scene.add(g);
+  const b={g,front,rim,w,h:BH/2};rim.forEach(m=>m.visible=false);boards.push(b);return b;
+}
+const carry=board(0x8e4ec6,1.5,-1,0);
+const cart=board(0xf5c518,0,4.5,Math.PI);
+const carryItem={t:null,g:carry.g,h:BH/2,v:V(),hold:2.3,home:carry.g.position.clone(),board:carry};
+carry.g.children.forEach(m=>m.userData.item=carryItem);items.push(carryItem);
+carry.item=carryItem;
+[['แท่งแดง','#e5484d',24,7],['กล่องม่วง','#8e4ec6',18,18],['กล่องฟ้า','#00a2c7',13,13],['แผ่นป้าย','#8e4ec6',15,24]].forEach(([name,c,w,h],i)=>items[i].icon=`<i title="${name}" style="background:${c};width:${w}px;height:${h}px"></i>`);
+
+/* ---------- player and controls ---------- */
+const pl={pos:V(-2,0,2),v:V(),yaw:0,pitch:0,tilt:Q(),ground:true,walk:null};
+let held=null, warps=0;
+const keys={}, move={x:0,y:0};
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;
+  if(e.code==='KeyF')grab();if(/^Digit[1-4]$/.test(e.code))toss(+e.code[5]-1);
+  if(e.code==='KeyC')recall();if(e.code==='KeyR'&&mode==='free')reset();if(e.code==='Space')e.preventDefault()});
+addEventListener('keyup',e=>keys[e.code]=0);
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+const cv=renderer.domElement;
+function look(dx,dy,s){pl.yaw-=dx*s;pl.pitch=clamp(pl.pitch-dy*s,-1.5,1.5)}
+const ptr={};
+cv.addEventListener('pointerdown',e=>{
+  const touch=e.pointerType==='touch';
+  ptr[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,stick:touch&&e.clientX<innerWidth/2};
+  if(touch)document.getElementById('btns').style.display='flex';
+  else if(document.pointerLockElement===cv){if(e.button===1)quick(upright());else put(e.button===2?1:0)}
+  else{try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+});
+addEventListener('pointermove',e=>{
+  if(document.pointerLockElement===cv){look(e.movementX,e.movementY,.0023);return}
+  const p=ptr[e.pointerId];if(!p)return;
+  if(p.stick){move.x=clamp((e.clientX-p.sx)/50,-1,1);move.y=clamp((e.clientY-p.sy)/50,-1,1)}
+  else look(e.clientX-p.x,e.clientY-p.y,.005);
+  p.x=e.clientX;p.y=e.clientY;
+});
+const up=e=>{const p=ptr[e.pointerId];if(p&&p.stick)move.x=move.y=0;delete ptr[e.pointerId]};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+const tap=(id,f)=>document.getElementById(id).addEventListener('pointerdown',e=>{e.preventDefault();f()});
+let jumpNow=false;cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});cv.addEventListener('contextmenu',e=>e.preventDefault());
+tap('bj',()=>jumpNow=true);tap('bg',grab);tap('bt',()=>quick(upright()));tap('bu',lockTurn);tap('bc',recall);tap('b1',()=>put(0));tap('b2',()=>put(1));
+
+const eye=()=>pl.pos.clone().add(V(0,EYE,0));
+const view=()=>pl.tilt.clone().multiply(Q().setFromEuler(new THREE.Euler(pl.pitch,pl.yaw,0,'YXZ')));
+const forward=()=>V(0,0,-1).applyQuaternion(view());
+const heading=()=>V(-Math.sin(pl.yaw),0,-Math.cos(pl.yaw));
+/* keep the picture continuous through any door, then stand upright again */
+function turnView(rot){
+  const full=rot.clone().multiply(view()), f=V(0,0,-1).applyQuaternion(full);
+  let h=f;
+  const was=pl.pitch;
+  if(Math.abs(f.y)>.65&&Math.abs(Math.asin(clamp(f.y,-1,1))-was)>.4){h=V(0,1,0).applyQuaternion(full);if(f.y>0)h.negate()}
+  pl.yaw=Math.atan2(-h.x,-h.z);pl.pitch=clamp(Math.asin(clamp(f.y,-1,1)),-1.5,1.5);
+  pl.tilt=full.multiply(Q().setFromEuler(new THREE.Euler(pl.pitch,pl.yaw,0,'YXZ')).invert());
+  pl.settle=Math.abs(pl.pitch-was)>.5?.8:0; /* left staring at the sky or the floor: bring the view level by itself */
+}
+/* which door does the move a -> b go into? */
+function crossing(a,b,moving){
+  for(const q of portals.filter(linked)){
+    if(q.host&&held&&held.board===q.host)continue;
+    const da=a.clone().sub(moving?q.prevP:q.p).dot(q.n), db=b.clone().sub(q.p).dot(q.n);
+    if(da>=0&&db<0){
+      const h=a.clone().lerp(b,da/(da-db)), l=local(q,h);
+      if(Math.abs(l.x)<PW/2+.02&&Math.abs(l.y)<PH/2+.02)return {q,h};
+    }
+  }
+  return null;
+}
+const nearest=list=>list.filter(x=>x).sort((a,b)=>a.s-b.s)[0];
+const boardFace=b=>{const y=b.g.rotation.y,n=V(Math.sin(y),0,Math.cos(y));return frame3({board:b},b.g.position.clone().addScaledVector(n,.05),Y,n)};
+/* the flat faces of big things: a wall anywhere takes a door; aim at a hanging ledge and the door stands on top of it */
+const ledge=b=>b.min.y>2&&b.max.y<H-2&&b.max.y-b.min.y<1&&Math.min(b.max.x-b.min.x,b.max.z-b.min.z)>=2;
+function hitBox(o,d,b){
+  if(!props.includes(b.obj)||b.obj.userData.round)return null;
+  const c=b.getCenter(V()), e=b.getSize(V()).multiplyScalar(.5), up=ledge(b);let best=null;
+  for(const [n,u,hw,hh] of [[V(1,0,0),Y,e.z,e.y],[V(-1,0,0),Y,e.z,e.y],[V(0,0,1),Y,e.x,e.y],[V(0,0,-1),Y,e.x,e.y],[V(0,1,0),V(0,0,-1),e.x,e.z],[V(0,-1,0),V(0,0,1),e.x,e.z]]){
+    if(d.dot(n)>=0)continue;
+    const side=Math.abs(n.y)<.5, f=frame3({hw,hh,box:b},c.clone().add(V(n.x*e.x,n.y*e.y,n.z*e.z)),u,n), r=hitRect(o,d,f,hw,hh);
+    if(r&&(!best||r.s<best.s))best=Object.assign(r,{surface:f,takes:up?'ledge':side&&hw>=PW/2+.05&&hh>=PH/2+.05?'wall':!side&&n.y>0&&Math.min(e.x,e.z)>=.9?'top':''});
+  }
+  return best&&best.takes?best:null;                       /* smaller things are looked past, as before */
+}
+/* put door i against such a face, or standing on such a top */
+function mount(i,hit){
+  const q=portals[i], s=hit.surface, b=s.box, way=hit.way||heading();let p,n;
+  if(hit.takes==='wall'){
+    n=s.n.clone();p=s.p.clone().addScaledVector(s.t,clamp(hit.x,-s.hw+PW/2,s.hw-PW/2)).addScaledVector(n,.06);
+    let y=clamp(hit.h.y,b.min.y+PH/2,b.max.y-PH/2);if(b.min.y<.1&&y<PH/2+.7)y=PH/2;p.y=y;
+  }else{
+    const c=b.getCenter(V());n=way.clone().negate();if(flipped())n.negate();
+    p=hit.h.clone().setY(b.max.y+PH/2);for(const k of ['x','z'])p[k]=clamp(p[k],b.min[k]+.7,b.max[k]-.7);
+  }
+  if(hit.takes!=='wall'){                                       /* never let anyone out into the pillar, or straight over the edge */
+    const posts=pillarOn(b), free=v=>[.5,1.1].every(k=>{const x=p.x+v.x*k,z=p.z+v.z*k;return x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z&&!posts.some(o=>x>o.min.x-.35&&x<o.max.x+.35&&z>o.min.z-.35&&z<o.max.z+.35)});
+    n=[n,...faces4.slice().sort((x,y)=>y.dot(n)-x.dot(n))].find(free)||n;
+  }
+  const at=fit(p,Y,n,true,c=>apart(q)(c)&&(hit.takes==='wall'||(c.x>b.min.x&&c.x<b.max.x&&c.z>b.min.z&&c.z<b.max.z&&Math.abs(c.y-p.y)<.3)));
+  if(!at){say('ตรงนั้นไม่มีที่ว่างพอ');return false}
+  if(held&&held.board&&q.host===held.board)held=null;
+  q.host=null;raise(q);q.free=true;setDoor(q,at,Y,n);q.prevP.copy(at);syncDoors();return true;
+}
+/* follow the aim, passing through doors */
+function trace(){
+  let o=eye(), d=forward();
+  for(let hop=0;hop<4;hop++){
+    const door=nearest(portals.filter(linked).map(q=>{if(q.host&&held&&held.board===q.host)return;const r=hitRect(o,d,q,PW/2,PH/2);if(r)return Object.assign(r,{q})}));
+    const hit=nearest([
+      ...surfaces.map(s=>{const r=hitRect(o,d,s,s.hw,s.hh);if(r)return Object.assign(r,{surface:s})}),
+      ...obstacles().map(b=>hitBox(o,d,b)),
+      ...boards.map(b=>{const r=hitRect(o,d,boardFace(b),b.w/2,b.h);if(r)return Object.assign(r,{board:b})})]);
+    if(!door||(hit&&hit.s<door.s-.08)){if(hit){hit.hops=hop;const f=V(d.x,0,d.z);hit.way=f.length()>.15?f.normalize():heading()}return {hit,o,d}}
+    o=door.h.clone().applyMatrix4(door.q.M);d=d.clone().applyQuaternion(door.q.rot);o.addScaledVector(d,.01);
+  }
+  return {hit:null,o,d};
+}
+const QUICK=1.8;
+const toast={text:'',t:0};
+const say=text=>{toast.text=text;toast.t=1.8};
+function syncDoors(){
+  for(const b of boards){
+    const used=portals.some(q=>q.host===b);
+    b.front.visible=!used;b.rim.forEach(m=>m.visible=used);
+  }
+  placeGroups();relink();buildRoom();
+  for(const it of items)if(it.t)it.cut=it===held?[]:portals.filter(q=>!q.off&&slices(q,it.g.children));
+}
+function follow(q){
+  const g=q.host.g, y=g.rotation.y, n=V(Math.sin(y),0,Math.cos(y));
+  const p=g.position.clone().addScaledVector(n,.06);p.y+=PH/2-q.host.h;
+  setDoor(q,p,Y,n);
+}
+/* doors never cut into walls or things: find the nearest clear spot to the one asked for */
+const AXES=[V(1,0,0),V(0,1,0),V(0,0,1)];
+let solidNow=null; /* measured once per simulation step */
+function obstacles(){
+  if(solidNow)return solidNow;
+  return [...scene.children.filter(o=>o.isMesh&&!meshes.includes(o)),...items.filter(i=>i!==held).map(i=>i.g),...boards.map(b=>b.g).filter(g=>!items.some(i=>i.g===g))].map(o=>{
+    o.updateWorldMatrix(true,true);
+    const box=new THREE.Box3();
+    o.traverse(m=>{if(!m.isMesh||!m.visible)return;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();box.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))});
+    return Object.assign(box,{obj:o});
+  });
+}
+function touches(p,t,u,n,box){
+  const d=box.getCenter(V()).sub(p), e=box.getSize(V()).multiplyScalar(.5), door=[t,u,n], half=[PW/2,PH/2,.05];
+  return [...AXES,...door,...AXES.flatMap(a=>door.map(b=>V().crossVectors(a,b)))].every(a=>
+    a.lengthSq()<1e-6||Math.abs(d.dot(a))<door.reduce((r,v,k)=>r+half[k]*Math.abs(v.dot(a)),0)+e.x*Math.abs(a.x)+e.y*Math.abs(a.y)+e.z*Math.abs(a.z)-.005*a.length());
+}
+function fit(want,u,n,free,ok=()=>true,reach=5){
+  const t=V().crossVectors(u,n), boxes=obstacles(), flat=Math.abs(n.y)>.5;
+  const a=free||flat?AXES[0]:t, b=free||flat?AXES[2]:AXES[1];
+  const inside=p=>{
+    ['x','y','z'].forEach(k=>{
+      const e=Math.abs(t[k])*PW/2+Math.abs(u[k])*PH/2, lo=k==='y'?0:-R+.03, hi=k==='y'?H:R-.03;
+      if(e>1e-6)p[k]=clamp(p[k],lo+e,hi-e);else if(free&&k!=='y')p[k]=clamp(p[k],-R+.06,R-.06);
+    });
+    return p;
+  };
+  for(let r=0;r<=reach;r+=reach<3?.3:.15)for(let k=0;k<(r?(reach<3?12:24):1);k++){
+    const p=inside(want.clone().addScaledVector(a,r*Math.cos(k*Math.PI/12)).addScaledVector(b,r*Math.sin(k*Math.PI/12)));
+    if(ok(p)&&!boxes.some(x=>touches(p,t,u,n,x)))return p;
+  }
+  return null;
+}
+function place(i,hit=trace().hit){
+  const q=portals[i], o=q.other;
+  if(!hit){say('แปะตรงนี้ไม่ได้');return false}
+  if(hit.takes)return mount(i,hit);
+  if(hit.board){
+    if(portals.some(x=>x!==q&&!x.off&&x.host===hit.board)){say('ป้ายนี้มีประตูอยู่แล้ว');return false}
+    q.host=hit.board;follow(q);
+  }else{
+    const s=hit.surface;let p,u;
+    if(Math.abs(s.n.y)<.5){
+      u=Y;
+      p=s.p.clone().addScaledVector(s.t,clamp(hit.x,-s.hw+PW/2+.03,s.hw-PW/2-.03));
+      let y=clamp(hit.h.y,PH/2,H-PH/2-.1);if(y<PH/2+.7)y=PH/2;p.y=y;
+    }else{
+      /* lies flat: its top points the way you are facing */
+      u=hit.way||heading();
+      p=V(hit.h.x,s.p.y,hit.h.z);
+      /* floor under ceiling door (or the other way): line them up for an endless fall */
+      if(!o.off&&!o.host&&o.n.dot(s.n)<-.99&&Math.hypot(o.p.x-p.x,o.p.z-p.z)<1.8){p.x=o.p.x;p.z=o.p.z;u=o.u.clone();say('ประตูตรงกันแล้ว ตกไม่รู้จบ')}
+    }
+    const clear=c=>portals.every(x=>{
+      if(x===q||!onSurface(x,s))return true;
+      const d=c.clone().sub(x.p), t=V().crossVectors(u,s.n);
+      return Math.abs(s.n.y)<.5?Math.abs(d.dot(t))>=PW+.05||Math.abs(d.y)>=PH:d.length()>=3;
+    });
+    p=fit(p,u,s.n,false,clear);
+    if(!p){say('ตรงนั้นไม่มีที่ว่างพอ');return false}
+    q.host=null;setDoor(q,p,u,s.n);
+  }
+  raise(q);q.free=false;q.prevP.copy(q.p);syncDoors();return true;
+}
+/* one door that stays upright wherever you point, instead of lying along the surface */
+function stand(i,hit=trace().hit){
+  const q=portals[i];
+  if(!hit){say('แปะตรงนี้ไม่ได้');return false}
+  if(hit.takes&&(hit.takes!=='wall'||!flipped())){const ok=mount(i,hit);if(ok)used.stand++;return ok}
+  let wall=hit.surface&&Math.abs(hit.surface.n.y)<.5?hit.surface:null;
+  const p=hit.h.clone(), way=hit.way||heading();
+  /* turned away from you: aimed at a wall, it stands a few steps short of it so there is room to run on */
+  const flip=flipped()&&!(wall&&hit.s<1.6);
+  if(flip&&wall){p.addScaledVector(way,-Math.min(3,hit.s*.5));if(p.y<PH/2+.7)p.y=PH/2;wall=null}
+  if(wall)p.addScaledVector(wall.n,.06);
+  p.x=clamp(p.x,-R+.06,R-.06);p.z=clamp(p.z,-R+.06,R-.06);p.y=clamp(p.y,PH/2,H-PH/2);
+  if(!hit.hops&&!wall&&Math.hypot(p.x-pl.pos.x,p.z-pl.pos.z)<.8){say('ใกล้ตัวเกินไป เล็งไกลอีกหน่อย');return false}
+  if(held&&held.board&&q.host===held.board)held=null;
+  const n=wall?wall.n.clone():way.clone().multiplyScalar(flip?1:-1), at=fit(p,Y,n,true,c=>(Math.hypot(c.x-pl.pos.x,c.z-pl.pos.z)>=.8||!!wall)&&apart(q)(c));
+  if(!at){say('ตรงนั้นไม่มีที่ว่างพอ');return false}
+  q.host=null;raise(q);q.free=true;setDoor(q,at,Y,n);q.prevP.copy(at);q.flip=flip;syncDoors();used.stand++;if(flip)used.flip++;return true;
+}
+let touchUp=0; /* held keys: Q = the door stands upright, E = upright and turned to face the way you aim (touch: a switch) */
+const flipped=()=>!!keys.KeyE||touchUp===2, upright=()=>!!keys.KeyQ||touchUp>0||flipped();
+const apart=q=>c=>portals.every(x=>x===q||x.off||x.host||c.distanceTo(x.p)>=1.2);
+function ready(){
+  if(lockT[active]<=0&&coolT[active]<=0)return true;
+  const w=k=>lockT[k]+(lockT[k]>0&&mode==='play'?RECHARGE:0)+coolT[k];say('ประตูกำลังชาร์จ อีก '+Math.min(w(0),w(1)).toFixed(1)+' วิ');return false;
+}
+/* both doors of the pair in hand are up: start its clock and pass to the other pair */
+function done(){
+  if(paired(portals[2*active])){lockT[active]=HOLD;active^=1;sound('door')}
+}
+function put(i){
+  if(!ready())return;
+  const k=2*active+i;
+  const hit=trace().hit;
+  if(upright()?stand(k,hit):place(k,hit)){if(hit.hops)used.beyond++;done()}
+}
+/* sweep the whole door outward from you: it stops before the first thing in the way.
+   This never fails: with no room for a whole door it opens in whatever gap there is between you and the obstacle. */
+function launch(dir,q,a=pl){
+  const n=dir.clone().negate(), side=V().crossVectors(Y,n), boxes=obstacles(), feet=clamp(a.pos.y,0,H-PH)+PH/2;
+  const others=portals.filter(x=>x!==q&&!x.off);
+  const free=p=>others.every(x=>p.distanceTo(x.p)>=1.2||(Math.abs(n.dot(x.n))>.8&&Math.abs(p.clone().sub(x.p).dot(n))>=.2));
+  let best=null;
+  for(const off of [0,.15,-.15,.3,-.3,.45,-.45,.6,-.6]){
+    let last=null;
+    for(let d=.12;d<=QUICK+.001;d+=.05){
+      const p=a.pos.clone().addScaledVector(dir,d).addScaledVector(side,off);p.y=feet;
+      ['x','z'].forEach(k=>{const e=Math.max(Math.abs(side[k])*PW/2+.03,.06);p[k]=clamp(p[k],-R+e,R-e)});
+      const r=p.clone().sub(a.pos), ahead=r.dot(dir);
+      if(ahead<.1||Math.abs(r.dot(side))>.65){if(last)break;continue}
+      if(boxes.some(b=>touches(p,side,Y,n,b)))break;
+      if(!free(p))continue;
+      if(!last||ahead>last.d)last={p,d:ahead};
+    }
+    if(last&&(!best||last.d>best.d+.001))best=last;
+    if(best&&best.d>QUICK-.06)break;
+  }
+  if(best)return best.p;
+  /* squeezed: straight ahead, as far as you could reach, even if its edges sink into something */
+  let d=.12;
+  for(let k=.12;k<=QUICK;k+=.04){
+    const p=a.pos.clone().addScaledVector(dir,k);p.y=a.pos.y+.9;
+    if(Math.abs(p.x)>R-.08||Math.abs(p.z)>R-.08||boxes.some(b=>b.max.y>a.pos.y+.3&&b.distanceToPoint(p)<.06))break;
+    d=k;
+  }
+  const p=a.pos.clone().addScaledVector(dir,d);p.y=feet;
+  for(let t=0;t<6&&others.some(x=>Math.abs(n.dot(x.n))>.8&&p.distanceTo(x.p)<1.8&&Math.abs(p.clone().sub(x.p).dot(n))<.05)&&d>.12;t++){d-=.06;p.addScaledVector(dir,-.06)}
+  return p;
+}
+function lockTurn(){touchUp=(touchUp+1)%3;say(['แปะตามพื้นผิว','บานตั้งตรง หันหาเรา','บานพลิก หันไปทางที่เล็ง'][touchUp])}
+/* quick door: one on your left, turned 90 degrees, opening onto the spot you aim at */
+function quick(stood){
+  if(!ready())return;
+  const aim=trace().hit, flatAim=heading(), hit=aim||{h:pl.pos.clone().addScaledVector(flatAim,6).setY(0),surface:surfaces[0],hops:0,way:flatAim,x:0};
+  /* placed along the way you are walking (not where you look) */
+  const dir=(pl.moving&&pl.walk?pl.walk:heading()).clone(); /* standing still: straight ahead of you */
+  const near=portals[2*active], far=2*active+1;
+  if(held&&held.board&&portals.some(q=>q.host===held.board))held=null;
+  const was=near.off;near.off=true;
+  const quiet=[toast.text,toast.t];
+  const landed=stood?stand(far,hit):place(far,hit);
+  if(!landed&&!(stood?place(far,hit):stand(far,hit))){
+    /* nowhere near the aim: the closest clear spot toward the middle of the room */
+    const q=portals[far], face=heading().negate(), at=fit(V(hit.h.x*.5,PH/2,hit.h.z*.5),Y,face,true,()=>true)||V(0,PH/2,0);
+    q.host=null;raise(q);q.free=true;setDoor(q,at,Y,face);q.prevP.copy(at);
+  }
+  if(!landed)[toast.text,toast.t]=quiet;
+  near.off=was;
+  const n=dir.clone().negate(), at=launch(dir,near);
+  near.host=null;raise(near);near.free=true;setDoor(near,at,Y,n);near.prevP.copy(at);syncDoors();done();
+}
+function recall(){
+  const waiting=lockT.slice(0,2).some(t=>t>0);
+  for(const q of portals)if(q.pair<2&&!q.off&&lockT[q.pair]<=0)lockT[q.pair]=CLOSE;
+  say(waiting?'คู่ที่เปิดค้างอยู่ ปิดเองเมื่อครบเวลา':'เก็บประตูแล้ว');
+}
+/* four pockets: what you pick up goes into the lowest empty one, and its number throws it */
+const pockets=[null,null,null,null];
+function pocket(it){
+  if(it.board&&portals.some(q=>!q.off&&q.host===it.board)){say('ป้ายนี้มีประตูเปิดอยู่');return}
+  const k=pockets.indexOf(null);if(k<0){say('ช่องเต็มแล้ว');return}
+  pockets[k]=it;it.pocketed=true;it.g.visible=false;it.g.position.set(0,-100,0);it.v.set(0,0,0);sound('take');
+}
+function grab(){
+  let o=eye(), d=forward(), reach=3.5;
+  scene.updateMatrixWorld();
+  const list=items.filter(i=>!i.pocketed).flatMap(i=>i.g.children.concat(i.t&&i.t.ghost.visible?i.t.ghost.children:[])).filter(m=>m.visible);
+  for(let k=0;k<2;k++){
+    const hit=new THREE.Raycaster(o,d,0,reach).intersectObjects(list)[0];
+    const c=crossing(o,o.clone().addScaledVector(d,reach));
+    if(c&&c.q.host&&c.q.host.item&&(!hit||o.distanceTo(c.h)<hit.distance+.1))return pocket(c.q.host.item);
+    if(hit&&(!c||hit.distance<o.distanceTo(c.h)+.05))return pocket(hit.object.userData.item);
+    if(!c)return;
+    reach-=o.distanceTo(c.h);
+    o=c.h.clone().applyMatrix4(c.q.M);d=d.clone().applyQuaternion(c.q.rot);
+  }
+}
+function toss(k){
+  const it=pockets[k];if(!it||frozen())return;
+  pockets[k]=null;it.pocketed=false;it.g.visible=true;
+  if(it.board){ /* a board is stood up in front of you instead */
+    const f=heading().multiplyScalar(it.hold);
+    it.g.position.set(clamp(pl.pos.x+f.x,-R+.2,R-.2),it.h+Math.max(0,pl.pos.y),clamp(pl.pos.z+f.z,-R+.2,R-.2));it.g.rotation.set(0,pl.yaw,0);sound('take');return;
+  }
+  const d=forward(), from=eye(), at=from.clone().addScaledVector(d,.7), c=crossing(from,at);
+  it.g.quaternion.copy(yawQ(pl.yaw));
+  if(c){at.applyMatrix4(c.q.M);d.applyQuaternion(c.q.rot);it.g.quaternion.premultiply(c.q.rot)}
+  else{const h=halfH(it);at.x=clamp(at.x,-R+.3,R-.3);at.z=clamp(at.z,-R+.3,R-.3);at.y=clamp(at.y,h,H-h)}
+  it.g.position.copy(at);it.v.copy(d).multiplyScalar(11);it.cut=[];sound('toss');
+}
+function reset(){
+  held=null;initDoors();agents.forEach(a=>a.leave=null);pl.settle=0;
+  pl.pos.set(-2,0,2);pl.v.set(0,0,0);pl.yaw=pl.pitch=0;pl.tilt.identity();pl.walk=null;
+  pockets.fill(null);
+  for(const i of items){i.pocketed=false;i.g.visible=true;i.g.position.copy(i.home);if(mapNow>=0&&MAPS[mapNow].neon&&Math.abs(i.home.x)<3&&Math.abs(i.home.z)<1.5)i.g.position.z+=1.2;i.g.quaternion.identity();i.v.set(0,0,0)}
+  syncDoors();
+}
+
+/* ---------- walls, floor, ceiling ---------- */
+/* is this spot over a door that lies in the floor (or under one in the ceiling)? */
+const overDoor=(x,z,test,margin)=>portals.find(q=>{
+  if(!linked(q)||!test(q))return false;const l=local(q,V(x,q.p.y,z));
+  return Math.abs(l.x)<PW/2-margin&&Math.abs(l.y)<PH/2-margin});
+/* stop at the walls, except inside a doorway */
+/* a standing door pushed right up against a wall: you must be able to reach its face */
+const flush=q=>['x','z'].some(k=>Math.abs(q.n[k])>.99&&Math.abs(q.p[k]+q.n[k]*(R-.06))<.02);
+function walls_(p,rad,level,prev){
+  const lim=R-rad;
+  for(const q of portals.filter(linked)){
+    if(q.host||!flat(q))continue;
+    const a=local(q,p), was=local(q,prev);
+    if(q.free&&!flush(q)&&!(a.d>-.2&&was.d>-.05&&['x','z'].some(k=>Math.abs(q.p[k])>R-.5&&q.n[k]*q.p[k]<0)))continue;
+    if(a.d<rad&&Math.abs(was.x)<PW/2&&Math.abs(level-q.p.y)<PH/2){
+      const m=PW/2-Math.min(rad,.3);
+      p.addScaledVector(q.t,clamp(a.x,-m,m)-a.x);
+      return;
+    }
+  }
+  p.x=clamp(p.x,-lim,lim);p.z=clamp(p.z,-lim,lim);
+}
+/* a body that is partly through a floor or ceiling door stays inside its opening */
+function keepInHole(p,q,rad){
+  const l=local(q,p), mx=Math.max(.05,PW/2-rad), my=Math.max(.05,PH/2-rad);
+  p.addScaledVector(q.t,clamp(l.x,-mx,mx)-l.x).addScaledVector(q.u,clamp(l.y,-my,my)-l.y);
+}
+
+/* ---------- simulation ---------- */
+let clock=0;
+/* everything in the room is solid: you bump into it, or stand on top of it */
+/* an open door is guaranteed usable: the strip just in front of it never snags you, going in or coming out */
+const inDoorway=p=>portals.some(q=>{
+  if(!linked(q))return false;
+  const l=local(q,V(p.x,p.y+.9,p.z));
+  return flat(q)&&Math.abs(l.x)<PW/2&&Math.abs(l.y)<PH/2&&l.d>-.35&&l.d<1;
+});
+function bump(who,next,prev){
+  const r=.3,tall=1.75, open=inDoorway(next);
+  for(const box of obstacles()){
+    const a=box.min,b=box.max, round=box.obj.userData.round;
+    if(next.y>=b.y||next.y+tall<=a.y)continue;
+    /* your footprint is a circle, so corners don't catch you */
+    const cx=round?(a.x+b.x)/2:clamp(next.x,a.x,b.x), cz=round?(a.z+b.z)/2:clamp(next.z,a.z,b.z);
+    const reach=round?r+(b.x-a.x)/2:r, dx=next.x-cx, dz=next.z-cz, gap=Math.hypot(dx,dz);
+    if(gap>=reach)continue;
+    /* but not where a door is stuck on it */
+    if(portals.some(q=>{if(q.off||!q.host||q.host.g!==box.obj)return false;const l=local(q,V(next.x,next.y+.9,next.z));return Math.abs(l.x)<PW/2&&Math.abs(l.y)<PH/2&&l.d>-.1}))continue;
+    if(prev.y>=b.y-.25&&who.v.y<=0){next.y=b.y;who.v.y=0;who.ground=true;continue}
+    if(open&&!(props.includes(box.obj)&&portals.some(q=>{if(!linked(q)||!flat(q))return false;const l=local(q,V(cx,next.y+.9,cz)),m=local(q,V(next.x,next.y+.9,next.z));return Math.abs(m.x)<PW/2&&Math.abs(m.y)<PH/2+.2&&m.d>0&&m.d<.6&&l.d>.12&&l.d>m.d-.02})))continue;
+    if(prev.y+tall<=a.y+.05){next.y=a.y-tall;who.v.y=Math.min(0,who.v.y);continue}
+    if(gap>1e-4){
+      const nx=dx/gap, nz=dz/gap, vn=who.v.x*nx+who.v.z*nz;
+      next.x+=nx*(reach-gap);next.z+=nz*(reach-gap);
+      if(vn<0){who.v.x-=nx*vn;who.v.z-=nz*vn}
+    }else{
+      const out=[['x',a.x-r-next.x],['x',b.x+r-next.x],['z',a.z-r-next.z],['z',b.z+r-next.z]].sort((m,n)=>Math.abs(m[1])-Math.abs(n[1]))[0];
+      next[out[0]]+=out[1];who.v[out[0]]=0;
+    }
+  }
+}
+function stepPlayer(dt){
+  const f=(keys.KeyS?1:0)-(keys.KeyW?1:0)+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)+move.y;
+  let s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+move.x;
+  const w=V(s,0,f);if(w.lengthSq()>1)w.normalize();
+  const input=w.lengthSq()>.01;
+  w.applyAxisAngle(Y,pl.yaw);
+  pl.moving=input;if(input)pl.walk=w.clone().normalize();
+  w.multiplyScalar(frozen()?0:(keys.ShiftLeft||keys.ShiftRight?6.5:3.8)*pace(pl));
+  pl.tilt.slerp(Q(),Math.min(1,dt*5));
+  if(pl.settle>0){pl.settle-=dt;pl.pitch+=(-.12-pl.pitch)*Math.min(1,dt*6)}
+  const hop=(keys.Space||jumpNow)&&!frozen();jumpNow=false;
+  stepBody(pl,w,hop,dt,input);
+}
+const frozen=()=>inGame()&&!playing();
+/* out of a door in the floor: whoever keeps walking is always carried past its edge and lands on solid ground */
+function climbOut(a,dir,dt){
+  const L=a.leave,q=L.q,l=local(q,V(a.pos.x,q.p.y,a.pos.z)),hx=PW/2+.12,hy=PH/2+.12;
+  L.t-=dt;
+  if(L.t<0||q.off||(a.ground&&a.pos.y>=0)||Math.abs(l.x)>hx||Math.abs(l.y)>hy){a.leave=null;return}
+  if(!dir)return;
+  /* how far to the edge that way, and is there floor beyond it? */
+  const edge=d=>{const x=d.dot(q.t),y=d.dot(q.u);return Math.min(Math.abs(x)>1e-3?(hx*Math.sign(x)-l.x)/x:99,Math.abs(y)>1e-3?(hy*Math.sign(y)-l.y)/y:99)};
+  const clear=d=>{const p=a.pos.clone().addScaledVector(d,edge(d)+.15);return Math.abs(p.x)<R-.3&&Math.abs(p.z)<R-.3&&!obstacles().some(b=>b.max.y>.9&&b.min.y<1.7&&p.x>b.min.x-.3&&p.x<b.max.x+.3&&p.z>b.min.z-.3&&p.z<b.max.z+.3)};
+  const way=[dir,...[q.t,q.u].flatMap(v=>[v.clone(),v.clone().negate()]).sort((m,n)=>n.dot(dir)-m.dot(dir))].find(clear)||dir;
+  const far=edge(way), air=()=>{const r=Math.sqrt(Math.max(0,a.v.y*a.v.y+2*G*a.pos.y));return (a.v.y+r)/G-Math.max(0,(a.v.y-r)/G)*(a.pos.y<0?1:0)};
+  for(let i=0;i<20&&air()*.8<far/5.5;i++)a.v.y+=.25;
+  const need=far/Math.max(.05,air()*.8), have=a.v.x*way.x+a.v.z*way.z, v=Math.min(9,Math.max(need,have));
+  a.v.x=way.x*v;a.v.z=way.z*v;
+}
+/* one body moving through the room and its doors: you and the bots alike */
+function stepBody(a,w,hop,dt,input=w.lengthSq()>.01){
+  /* on the ground you stop quickly, in the air you keep your momentum */
+  if(a.ground||input){
+    const k=Math.min(1,dt*(a.ground?10:2.5));
+    a.v.x+=(w.x-a.v.x)*k;a.v.z+=(w.z-a.v.z)*k;
+  }
+  a.v.y-=G*dt;
+  if(hop&&a.ground)a.v.y=5;
+  if(a.v.length()>22)a.v.setLength(22);
+
+  if(a.leave)climbOut(a,input?w.clone().normalize():a.leave.dir,dt);
+  const prev=a.pos.clone(), next=prev.clone().addScaledVector(a.v,dt);
+  a.ground=false;
+  const c=crossing(prev.clone().add(V(0,EYE,0)),next.clone().add(V(0,EYE,0)),true);
+  if(c){
+    const q=c.q, b=q.other;
+    a.pos.copy(next).add(V(0,EYE,0)).applyMatrix4(q.M).sub(V(0,EYE,0));
+    a.v.applyQuaternion(q.rot);a.warped=(a.warped||0)+1;
+    if(a===pl){turnView(q.rot);warps++}
+    else{const f=V(-Math.sin(a.yaw),0,-Math.cos(a.yaw)).applyQuaternion(q.rot);if(Math.hypot(f.x,f.z)>.1)a.yaw=Math.atan2(-f.x,-f.z)}
+    if(a.walk){a.walk.applyQuaternion(q.rot).setY(0);if(a.walk.lengthSq()<.04)a.walk=V(-Math.sin(a.yaw),0,-Math.cos(a.yaw));a.walk.normalize()}
+    if(isFloor(b)){
+      a.v.y=Math.max(a.v.y,8);                       /* enough to climb out */
+a.leave={q:b,t:2.5,dir:isFloor(q)?null:V(-Math.sin(a.yaw),0,-Math.cos(a.yaw))};a.ground=false;
+    }
+    if(flat(b))a.pos.y=Math.max(a.pos.y,0);
+    if(b.free)for(const k of ['x','z'])if(b.n[k]*a.pos[k]>0)a.pos[k]=clamp(a.pos[k],-R+.3,R-.3);
+    if(playing())arrive(a,q,b);
+    return;
+  }
+  const hole=overDoor(next.x,next.z,isFloor,.12);
+  if(next.y<0){
+    if(hole&&(prev.y<0||overDoor(prev.x,prev.z,isFloor,.12)))keepInHole(next,hole,.3);
+    else{next.y=0;a.v.y=0;a.ground=true}
+  }
+  if(next.y+1.75>H&&!overDoor(next.x,next.z,isCeil,.12)){next.y=H-1.75;a.v.y=Math.min(a.v.y,0)}
+  if(next.y>=0){bump(a,next,prev);walls_(next,.3,next.y+1.2,prev)}
+  a.pos.copy(next);
+}
+function stepItem(it,dt){
+  const g=it.g;
+  if(it===held){
+    const e=eye(), target=e.clone().addScaledVector(forward(),it.hold);
+    if(it.board){
+      const f=heading().multiplyScalar(it.hold);
+      g.position.set(clamp(pl.pos.x+f.x,-R+.2,R-.2),it.h+Math.max(0,pl.pos.y),clamp(pl.pos.z+f.z,-R+.2,R-.2));
+      g.rotation.set(0,pl.yaw,0);it.v.set(0,0,0);return;
+    }
+    g.quaternion.copy(yawQ(pl.yaw));
+    const c=crossing(e,target);
+    if(c){target.applyMatrix4(c.q.M);g.quaternion.premultiply(c.q.rot)}
+    else{
+      const h=halfH(it);
+      if(!overDoor(target.x,target.z,isFloor,0))target.y=Math.max(h,target.y);
+      if(!overDoor(target.x,target.z,isCeil,0))target.y=Math.min(H-h,target.y);
+      walls_(target,.15,target.y,e);
+    }
+    g.position.copy(target);it.v.set(0,0,0);return;
+  }
+  const a=g.position.clone();it.v.y-=G*dt;
+  if(it.v.length()>18)it.v.setLength(18);
+  const b=a.clone().addScaledVector(it.v,dt);
+  if(!it.board){
+    const c=crossing(a,b,true);
+    if(c){
+      g.position.copy(b).applyMatrix4(c.q.M);it.v.applyQuaternion(c.q.rot);g.quaternion.premultiply(c.q.rot);
+      if(isFloor(c.q.other))it.v.y=Math.max(it.v.y,isFloor(c.q)?it.v.y:5);
+      return;
+    }
+  }
+  const h=halfH(it);
+  if(b.y<h&&!(!it.board&&overDoor(b.x,b.z,isFloor,.05))){
+    b.y=h;it.v.y=Math.abs(it.v.y)>2?-it.v.y*.35:0;it.v.x*=.9;it.v.z*=.9;
+    if(!it.board){const e=new THREE.Euler().setFromQuaternion(g.quaternion,'YXZ');g.quaternion.slerp(yawQ(e.y),Math.min(1,dt*8));b.y=halfH(it)}
+  }
+  if(b.y>H-h&&!overDoor(b.x,b.z,isCeil,.05)){b.y=H-h;it.v.y=Math.min(0,it.v.y)}
+  if(it.board){b.x=clamp(b.x,-R+.2,R-.2);b.z=clamp(b.z,-R+.2,R-.2)}else walls_(b,.3,b.y,a);
+  g.position.copy(b);
+}
+/* close a pair when its time is up, but never on someone who is halfway through */
+const busy=k=>agents.some(a=>a.pos.y<-.01)||travellers.some(t=>t.through&&t.through.pair===k);
+const over=(a,q,m=.35)=>{const l=local(q,V(a.pos.x,q.p.y,a.pos.z));return a.pos.y<1.2&&Math.abs(l.x)<PW/2+m&&Math.abs(l.y)<PH/2+m};
+function tickDoors(dt){
+  if(playing())for(const q of portals)if(!q.off&&isFloor(q)&&!q.warned&&!q.was&&paired(q)&&q.sig<=dt&&q.other.sig<=dt){
+    q.warned=true;const under=cast().filter(a=>a!==q.by&&over(a,q));
+    if(under.length){
+      q.sig=TRAP;q.trap=true;sound('trap',under.includes(pl)?null:q.p);
+      if(under.includes(pl))say('หลุมใต้เท้า! หลบ!');
+      under.forEach(a=>{if(a.bot&&Math.random()<[.1,.3,.6,.85][level])a.dodgeHole=q});
+    }
+  }
+  for(const q of portals)if(!q.off){ /* the way out reddens as the hunter nears the way in */
+    const hot=playing()&&linked(q)?Math.max(0,...hunters.map(h=>{const l=local(q.other,V(h.pos.x,h.pos.y+1,h.pos.z));return l.d>0&&l.d<3.5&&Math.abs(l.x)<1.6?1-l.d/4.5:0})):0;
+    q.hot=(q.hot||0)+(hot-(q.hot||0))*Math.min(1,dt*14);
+  }
+  for(const q of portals)if(!q.off){
+    if(q.sig>0){
+      q.sig-=dt;
+      /* never make a runner wait: it opens at once for someone already at the threshold */
+      if(agents.some(a=>{const l=local(q,V(a.pos.x,a.pos.y+1,a.pos.z));return l.d>-.05&&l.d<.4&&Math.abs(l.x)<PW/2&&Math.abs(l.y)<PH/2}))q.sig=q.other.off?q.sig:Math.min(q.sig,0),q.other.sig=q.sig>0?q.other.sig:0;
+      continue;
+    }
+    if(linked(q)&&!q.was){hfT=0;q.was=true;q.plate=q.open>=1;q.open=0;if(!(q.i&1))sound('open',q.p.distanceTo(pl.pos)<q.other.p.distanceTo(pl.pos)?q.p:q.other.p)}
+    q.open=Math.min(1,(q.open||0)+dt/OPEN);
+  }
+  for(let k=0;k<RIFT;k++)if(coolT[k]>0&&(coolT[k]-=dt)<=0){coolT[k]=0;if(k<2)sound('charged')}
+  if(coolT[active]>0&&coolT[active^1]<=0&&lockT[active^1]<=0)active^=1;
+  for(let k=0;k<lockT.length;k++){
+    if(lockT[k]<=0)continue;
+    lockT[k]-=dt;
+    if(lockT[k]>0)continue;
+    if(busy(k)){lockT[k]=.001;continue}
+    lockT[k]=0;if(mode==='play'&&k<RIFT&&paired(portals[2*k]))coolT[k]=RECHARGE;
+    for(const q of portals)if(q.pair===k){q.off=true;q.host=null;q.free=false}
+    hfT=0;syncDoors();
+  }
+}
+function step(dt){
+  clock+=dt;
+  tickDoors(dt);
+  portals.forEach(q=>q.prevP.copy(q.p));
+  cart.g.position.x=3.5*Math.sin(clock*.5);
+  let moved=false;
+  for(const q of portals)if(q.host){follow(q);moved=true}
+  if(moved){placeGroups();relink()}
+  solidNow=null;solidNow=obstacles();
+  tickGame(dt);
+  if(playing())attend(pl);
+  if(autopilot&&playing())stepBot(pl,dt);else stepPlayer(dt);
+  for(const b of bots)if(!b.out){if(playing()){attend(b);if(b.prey&&hunts(b.prey))b.prey=null}stepBot(b,dt)}
+  if(playing())attend(pl);
+  solidNow=null;
+  for(const it of items)if(!it.pocketed)stepItem(it,dt);
+}
+
+/* ---------- rendering: each door shows the world from behind its twin ---------- */
+const vcam=new THREE.PerspectiveCamera(); vcam.layers.enable(1); vcam.matrixAutoUpdate=false;
+const vcam2=new THREE.PerspectiveCamera(); vcam2.layers.enable(1); vcam2.matrixAutoUpdate=false;
+function oblique(cam,q){
+  const dist=Math.abs(V().setFromMatrixPosition(cam.matrixWorld).sub(q.p).dot(q.n));
+  if(dist<.02)return;
+  const pln=new THREE.Plane().setFromNormalAndCoplanarPoint(q.n,q.p).applyMatrix4(cam.matrixWorldInverse);
+  const c=new THREE.Vector4(pln.normal.x,pln.normal.y,pln.normal.z,pln.constant);
+  const e=cam.projectionMatrix.elements;
+  const k=new THREE.Vector4((Math.sign(c.x)+e[8])/e[0],(Math.sign(c.y)+e[9])/e[5],-1,(1+e[10])/e[14]);
+  c.multiplyScalar(2/c.dot(k));
+  e[2]=c.x;e[6]=c.y;e[10]=c.z+1;e[14]=c.w;
+}
+const WHITE=new THREE.Color(0xffffff), BLOOD=new THREE.Color(0xff1408);
+/* which door faces this camera; flat until your eye is about to go through */
+function facing(cam){
+  setVeil(cam);
+  const c=V().setFromMatrixPosition(cam.matrixWorld);
+  for(const q of portals){
+    const l=local(q,c), front=l.d>0;
+    const near=front&&l.d<.12&&Math.abs(l.x)<PW/2+.1&&Math.abs(l.y)<PH/2+.1;
+    const depth=near?.14:.001;q.screen.scale.z=depth;q.screen.position.z=-depth/2;
+    q.screen.visible=!q.off&&front;q.g.visible=!q.off; /* from behind you see only the outline */
+    if(q.off)continue;
+    const shut=lockT[q.pair]>0&&lockT[q.pair]<CLOSE&&!busy(q.pair)?lockT[q.pair]/CLOSE:1, sig=clamp(q.sig/SIGNAL,0,1), u=q.screenMat.uniforms;
+    u.open.value=near?1:q.open*shut;u.see.value=q.free&&!(q.plate&&shut===1)?1:0;
+    const k=q.trap&&q.sig>0?1+.05*Math.sin(clock*40):sig>0?1.25-.95*sig:1+.03*(q.hot||0)*Math.sin(clock*30);q.frame.scale.set(k,k,1);
+    q.glow.color.copy(q.tone).lerp(WHITE,sig>0?.8:.6*(1-q.open*shut)).lerp(BLOOD,q.trap&&q.sig>0?(Math.sin(clock*40)>0?1:.1):(q.hot||0));
+  }
+}
+const DEPTH=3;
+/* the part of the screen that door q covers for this camera, in 0..1; null = none of it */
+function patch(cam,q,within){
+  const m=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse), v=new THREE.Vector4();let x0=1,y0=1,x1=0,y1=0,behind=0;
+  for(const [i,j] of [[-1,-1],[-1,1],[1,1],[1,-1]]){
+    const p=q.p.clone().addScaledVector(q.t,i*PW*.53).addScaledVector(q.u,j*PH*.53);v.set(p.x,p.y,p.z,1).applyMatrix4(m);
+    if(v.w<.08){behind++;continue}
+    const x=v.x/v.w*.5+.5,y=v.y/v.w*.5+.5;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+  }
+  if(behind===4&&local(q,V().setFromMatrixPosition(cam.matrixWorld)).d>.3)return null;
+  if(behind){x0=y0=0;x1=y1=1}
+  const w=within||[0,0,1,1];x0=Math.max(w[0],x0-.004);y0=Math.max(w[1],y0-.004);x1=Math.min(w[2],x1+.004);y1=Math.min(w[3],y1+.004);
+  return x1-x0>.002&&y1-y0>.002?[x0,y0,x1,y1]:null;
+}
+const crop=(t,r)=>{const x=Math.floor(r[0]*t.width),y=Math.floor(r[1]*t.height);t.scissorTest=true;t.scissor.set(x,y,Math.ceil(r[2]*t.width)-x,Math.ceil(r[3]*t.height)-y)};
+function render(){
+  camera.position.copy(eye());camera.quaternion.copy(view());
+  if(fear.k>.01||jolt>.01){ /* trembling, worst at arm's length */
+    const a=fear.k*fear.k*(calmMotion?.005:.028)+jolt*jolt*(calmMotion?.008:.075), t=performance.now()/1000;
+    camera.quaternion.multiply(Q().setFromEuler(new THREE.Euler(a*Math.sin(t*47)*Math.cos(t*13),a*Math.sin(t*41+1)*Math.cos(t*17),a*.8*Math.sin(t*37+2))));
+  }
+  camera.updateMatrixWorld();camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+  const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  const live=portals.filter(q=>linked(q)&&local(q,camera.position).d>-.2&&frustum.intersectsSphere(new THREE.Sphere(q.p,1.7)))
+    .sort((a,b)=>a.p.distanceTo(camera.position)-b.p.distanceTo(camera.position))  .slice(0,6);
+  live.forEach((q,i)=>q.rt=pool[i]);
+  const dark=()=>portals.forEach(x=>{x.screenMat.uniforms.live.value=0;x.screenMat.uniforms.map.value=null});
+  /* the world as seen through q; maps = pictures for the doors visible in there */
+  const pass=(cam,q,target,maps,rect)=>{
+    crop(target,rect);facing(cam);q.other.g.visible=false;
+    if(q.other.host)q.other.host.g.visible=false;
+    const eyeAt=V().setFromMatrixPosition(cam.matrixWorld);
+    faces.forEach(m=>m.visible=m.getWorldPosition(V()).distanceTo(eyeAt)>.4);
+    dark();maps.forEach(([r,t])=>{r.screenMat.uniforms.live.value=1;r.screenMat.uniforms.map.value=t.texture});
+    renderer.setRenderTarget(target);renderer.render(scene,cam);
+    if(q.other.host)q.other.host.g.visible=true;
+  };
+  const through=(cam,from,q,times=1)=>{
+    cam.matrixWorld.copy(from.matrixWorld);for(let i=0;i<times;i++)cam.matrixWorld.premultiply(q.M);
+    cam.matrixWorldInverse.copy(cam.matrixWorld).invert();cam.projectionMatrix.copy(camera.projectionMatrix);
+  };
+  /* the door you are looking through also shows what lies beyond the doors behind it */
+  const o=camera.position, dir=V(0,0,-1).applyQuaternion(camera.quaternion);
+  const looked=(nearest(live.map(q=>{const r=hitRect(o,dir,q,PW/2,PH/2);return r&&Object.assign(r,{q})}))||{}).q;
+  let deepBy=null;
+  for(const q of live){
+    let prev=null;const area=[null,patch(camera,q)];q.final=null;if(!area[1])continue;
+    /* further in only while the door can be seen through itself */
+    let most=1;const cap=live.length<3?DEPTH:live.indexOf(q)<2?2:1;
+    while(most<cap){
+      through(vcam,camera,q,most);const at=V().setFromMatrixPosition(vcam.matrixWorld);
+      if(local(q,at).d<=0||local(q.other,q.p).d<-.05)break;
+      const r=patch(vcam,q,area[most]);if(!r)break;area[++most]=r;
+    }
+    for(let level=most;level>=1;level--){
+      const maps=prev?[[q,prev]]:[];
+      through(vcam,camera,q,level);
+      if(level===1&&(q===looked||(area[1][2]-area[1][0])*(area[1][3]-area[1][1])>.3)){
+        const at=V().setFromMatrixPosition(vcam.matrixWorld);
+        portals.filter(r=>linked(r)&&r!==q&&r!==q.other&&local(r,at).d>0&&local(q.other,r.p).d>-.5&&!maps.some(m=>m[0]===r)).map(r=>({r,a:patch(vcam,r,area[1])})).filter(o=>o.a)
+          .sort((a,b)=>a.r.p.distanceTo(at)-b.r.p.distanceTo(at)).slice(0,2).forEach(({r,a},i)=>{if(deepBy&&deepBy!==q)return;deepBy=q;through(vcam2,vcam,r);oblique(vcam2,r.other);pass(vcam2,r,deep[i],[],a);maps.push([r,deep[i]])});
+      }
+      oblique(vcam,q.other);
+      const target=q.rt[level%2];pass(vcam,q,target,maps,area[level]);prev=target;
+    }
+    q.final=prev;
+  }
+  faces.forEach(m=>m.visible=true);
+  dark();
+  for(const q of live)if(q.final){q.screenMat.uniforms.map.value=q.final.texture;q.screenMat.uniforms.live.value=1}
+  facing(camera);finish();
+}
+function resize(){
+  renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.getDrawingBufferSize(res);
+  pool.concat([deep]).forEach(p=>p.forEach(t=>t.setSize(res.x,res.y)));
+}
+addEventListener('resize',resize);resize();
+placeGroups();
+
+/* a door that opens across something just cuts it off: the cut shows as a striped face */
+function showCut(m){
+  m.side=THREE.DoubleSide;
+  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',
+    '#include <dithering_fragment>\n if(!gl_FrontFacing){float k=step(.5,fract((gl_FragCoord.x+gl_FragCoord.y)/16.));gl_FragColor=vec4(mix(diffuse*.35,diffuse*.9+.15,k),1.);}')};
+  m.needsUpdate=true;
+}
+const solids=[...scene.children.filter(o=>o.isMesh&&!meshes.includes(o)),...items.filter(i=>i.t).flatMap(i=>[...i.g.children,...i.t.ghost.children])];
+solids.forEach(m=>showCut(m.material));
+/* does the doorway slice through this thing? (tested on its own bounding box) */
+function slices(q,parts){
+  let front=false,back=false,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  parts.forEach(m=>{
+    m.updateWorldMatrix(true,false);
+    if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();
+    const b=m.geometry.boundingBox;
+    for(let i=0;i<8;i++){
+      const l=local(q,V(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).applyMatrix4(m.matrixWorld));
+      if(l.d>.001)front=true;if(l.d<-.001)back=true;
+      x0=Math.min(x0,l.x);x1=Math.max(x1,l.x);y0=Math.min(y0,l.y);y1=Math.max(y1,l.y);
+    }
+  });
+  return front&&back&&x0<PW/2&&x1>-PW/2&&y0<PH/2&&y1>-PH/2;
+}
+
+/* =====================================================================
+   Tag: one hunter, four runners. Bots use the same body, doors and walls as you.
+   ===================================================================== */
+const RANGE=1.8, CONE=Math.cos(45*Math.PI/180), SWING=.3, WHIP_CD=.6; /* whip: a sweep through a cone, 45 degrees every way, one body long */
+/* how good the bots are: speed hunting / fleeing, reaction before a strike, seconds between thoughts, how often and how soon they use doors, aim ahead, how many escapes they weigh */
+const LEVELS=[
+  {name:'ง่าย',miss:1.6,trick:0,note:'ผู้ล่าคนเดียว วิ่งช้ากว่าคุณ คิดช้า',run:4.1,flee:4.3,wind:.75,think:.6,panic:.1,cut:0,rest:8,wit:0.15,roam:0.04,lead:0,look:6,sight:9},
+  {name:'ปกติ',miss:1.2,trick:0.03,note:'ผู้ล่าสองคน วิ่งช้ากว่าคุณนิดเดียว วาปบ้าง',run:5.9,flee:5.9,wind:.38,think:.34,panic:.4,cut:.05,rest:6,wit:0.5,roam:0.22,lead:.12,look:16,sight:15},
+  {name:'ยาก',miss:0.6,trick:0.08,note:'วิ่งเกือบเท่าคุณ วาปบ่อย แกล้งเก่ง',run:6.3,flee:6.3,wind:.2,think:.2,panic:.6,cut:.1,rest:3,wit:0.85,roam:0.45,lead:.3,look:28,sight:20},
+  {name:'โหด',miss:0.2,trick:0.22,note:'กระโดดหักหลบ วาปดักหน้า ไม่ปรานี',run:6.5,flee:6.5,wind:.04,think:.1,panic:.85,cut:.28,rest:0.05,wit:1,roam:0.7,lead:.45,look:44,sight:32}
+];
+const RANKS=[[1,'ศิษย์ฝึกหัด',0xffc53d,'อำพัน'],[3,'ผู้เปิดประตู',0x2ad4b8,'หยก'],[6,'นักเวทเงา',0xff7ac6,'กุหลาบ'],[10,'จอมเวทมิติ',0xff8a3d,'เพลิง'],[15,'เจ้าแห่งรอยแยก',0x9fe8ff,'น้ำแข็ง']];
+let xp=0, robe=0, past={}, report=null, life={games:0,wins:0,tags:0,ambush:0};
+/* profile level: 60 points for the first step, 30 more for each one after */
+const levelAt=x=>{let l=1,need=60;while(x>=need){x-=need;l++;need+=30}return {l,into:x,need}};
+const rankOf=x=>RANKS.reduce((r,k,i)=>levelAt(x).l>=k[0]?i:r,0);
+let level=1, chosen=1, unlocked=3, trained=false; /* every level is open; the one picked is remembered */
+try{const m=JSON.parse(localStorage.getItem('portal-tag')||'{}');trained=!!m.trained;chosen=level=clamp(m.lvl===undefined?(m.life&&m.life.games>0?3:1):m.lvl|0,0,3);xp=Math.max(0,+m.xp||0);robe=clamp(m.robe|0,0,rankOf(xp));past=m.past&&typeof m.past==='object'?m.past:{};for(const k in life)life[k]=Math.max(0,+(m.life||{})[k]||0)}catch(_){}
+const keep=()=>{try{localStorage.setItem('portal-tag',JSON.stringify({lvl:chosen,trained,xp:Math.round(xp),robe,past,life}))}catch(_){}};
+pl.color=RANKS[robe][2];
+const lv=a=>LEVELS[a===pl?1:level];
+const HUNT=1.12, NO_BACK=Infinity, REEL=1.5, ROUND=90, ROUNDS=5, PENALTY=15;
+const SNIFF=10, LOCK=2, PULSE=5, SHOW=1.5;                       /* scent */
+const PALE=.8;                                                   /* how washed out a hunter sees; prey get half at most */
+const agents=[Object.assign(pl,{name:'คุณ',color:0xffc53d,t:me,pair:0,score:0,whip:0,think:0,doorCd:0,stuck:0,fear:99})];
+[['ขาว',0xf2f2f2],['ม่วง',0xa56bff],['คราม',0x4763ff],['มะนาว',0xb6e03a]].forEach(([name,color],i)=>{
+  const g=person(color), t=traveller(g,.6);t.person=true;
+  agents.push({bot:true,out:true,name,color,t,pair:2+2*i,score:0,whip:0,pos:V(),v:V(),yaw:0,ground:true,walk:null,moving:false,think:0,doorCd:0,stride:0,stuck:0});
+  g.visible=false;
+});
+/* a spell circle opens in front of the palm: two rings, a triangle and its mirror */
+const RUNE=(()=>{const parts=[new THREE.RingGeometry(.15,.163,40),new THREE.RingGeometry(.118,.124,40),new THREE.RingGeometry(.108,.119,3),new THREE.RingGeometry(.108,.119,3).rotateZ(Math.PI)];
+  const pos=[],ix=[];for(const g of parts){const b=pos.length/3;pos.push(...g.attributes.position.array);for(const i of g.index.array)ix.push(b+i)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);return g.rotateX(Math.PI/2)})();
+const keepRed=o=>new THREE.MeshBasicMaterial(Object.assign({transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor},o));
+const skins=g=>g.userData.skins||(g.userData.skins=meshesIn(g).filter(m=>m.userData.role));
+agents.forEach(a=>{a.rigs=[a.t.group,a.t.ghost].map(rigOf);a.gait=0;a.arms=0;a.stride=a.stride||0;skins(a.t.group);skins(a.t.ghost);
+  for(const r of a.rigs)for(const h of [r.handL,r.handR]){const m=new THREE.Mesh(RUNE,keepRed({}));m.position.set(0,-.13,-.02);m.visible=false;h.add(m);h.userData.rune=m}});
+/* the backs of your own gloves show the doors: this hand's colour and number for the pair in hand, and a ring that runs down while the other pair is open */
+const DIAL=(()=>{const g=new THREE.PlaneGeometry(.07,.07,12,12).rotateX(-Math.PI/2),p=g.attributes.position;      /* moulded to the palm, well inside its edge */
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i)+.004;p.setXYZ(i,x,.036*Math.sqrt(Math.max(0,mitR(z)**2-(x/.053)**2))+.0018,z)}return g})();
+const dials=[0,1].map(i=>{
+  const c=document.createElement('canvas');c.width=c.height=128;const t=new THREE.CanvasTexture(c), h=pl.rigs[0][i?'handR':'handL'];
+  const m=new THREE.Mesh(DIAL,keepRed({map:t}));h.add(m);
+  return {g:c.getContext('2d'),t,key:''};
+});
+function drawDials(){
+  dials.forEach((d,i)=>{
+    const me_=active, ot=active^1, q=portals[2*me_+i], o=portals[2*ot+i], wait=clamp(lockT[me_]>0?1:coolT[me_]/RECHARGE,0,1), run=clamp(lockT[ot]/HOLD,0,1), key=[me_,q.off,Math.ceil(wait*30),Math.ceil(run*30)].join();
+    if(key===d.key)return;d.key=key;
+    const g=d.g, col=hex(q.color), oc=hex(o.color);g.clearRect(0,0,128,128);
+    g.fillStyle='#0b0f1c';g.beginPath();g.arc(64,64,62,0,7);g.fill();
+    if(run>0){g.strokeStyle=oc;g.lineWidth=5;g.beginPath();g.arc(64,64,59.5,-Math.PI/2,-Math.PI/2+6.2832*run);g.stroke()}
+    g.beginPath();g.arc(64,64,wait>0||q.off?57:53,0,7);
+    if(wait>0){g.fillStyle='#2a3147';g.fill();g.fillStyle=col;g.beginPath();g.moveTo(64,64);g.arc(64,64,57,-Math.PI/2,-Math.PI/2+6.2832*(1-wait));g.fill()}
+    else if(q.off){g.fillStyle=col;g.fill()}else{g.lineWidth=8;g.strokeStyle=col;g.stroke()}
+    g.fillStyle=wait>0||!q.off?'#fff':'#0b0f1c';g.font='800 78px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(me_+1),64,70);
+    d.t.needsUpdate=true;
+  });
+}
+const bots=agents.slice(1), hex=c=>'#'+c.toString(16).padStart(6,'0');
+let fresh=false, mode='menu', it=null, before=null, noBack=0, round=0, order=[], left=0, wait=0, autopilot=false, tags=0;
+const cast=()=>agents.filter(a=>!a.out);
+/* two hunters at a time. Each carries its own trail, prey, power and grace period;
+   focus() points the shared names (it, scent, hf, before, noBack) at whichever hunter matters to the one now acting */
+let hunters=[];
+const hunterCount=()=>level===0?1:2, hunts=a=>hunters.includes(a);
+const newScent=()=>({target:null,lock:0,t:PULSE,show:false,fresh:false,seen:null});
+function focus(h){it=h||null;if(!h)return;scent=h.scent||(h.scent=newScent());hf=h.hf||null;before=h.before||null;noBack=h.noBack||0}
+/* the hunter a runner should worry about: the one with the shortest way to them */
+const spared=(h,a)=>h.before===a&&h.noBack>0;      /* h was struck by a, so h may not strike a */
+function threatTo(a){
+  if(hunters.length<2)return hunters[0];
+  const able=hunters.filter(h=>!spared(h,a)), from=able.length?able:hunters;
+  let best=from[0],bd=1e9;
+  for(const h of from){const e=h.pos.distanceTo(a.pos),d=h.hf?Math.min(h.hf.dist[reachCell(h.hf,a.pos)]*.05,1e4):e,k=Math.min(d,e*1.6)+(h===a.threat?-1.5:0);if(k<bd){bd=k;best=h}}
+  return a.threat=best;
+}
+/* a pair somebody has just come through, still standing as it was */
+const barred=(a,q)=>q.pair===a.cameBy&&q.born<a.cameT&&clock-a.cameT<(a===pl?3.5:2.4);
+const attend=a=>focus(hunts(a)?a:threatTo(a));
+const farFrom=c=>Math.min(...hunters.map(h=>h.hf?h.hf.dist[c]:1e9));
+const names=l=>l.map(a=>a.name).join(' กับ ');
+const playing=()=>mode==='play'||(mode==='learn'&&hunters.length>0), inGame=()=>['ready','play','between','end'].includes(mode);
+let slow=0;
+const stats={}, clean=()=>Object.assign(stats,{warps:0,tags:0,close:0,safe:0,best:0,drops:0,ambush:0,scares:0,slay:0});clean();
+
+/* ---------- red things keep their colour: they write 0 into alpha, and the final pass only fades alpha 1 ---------- */
+const redMat=(frag,{head='',...extra}={})=>new THREE.ShaderMaterial(Object.assign({transparent:true,depthWrite:false,
+  blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor,
+  uniforms:{time:{value:0}},
+  vertexShader:'uniform float grow;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);vec4 v=modelViewMatrix*vec4(position,1.);v.xyz+=n*grow;gl_Position=projectionMatrix*v;}',
+  fragmentShader:head+'void main(){'+frag+'}'},extra));
+/* the glow shows through walls but never through an open door: what a door shows is somewhere else.
+   Each point of glow asks whether the straight line from the eye to it enters a door from the front. */
+const VEILS=8, vecs=()=>({value:Array.from({length:VEILS},()=>V())}), veil={P:vecs(),T:vecs(),U:vecs(),count:{value:0}};
+function setVeil(cam){
+  const c=V().setFromMatrixPosition(cam.matrixWorld), l=portals.filter(q=>linked(q)&&local(q,c).d>0).sort((a,b)=>a.p.distanceToSquared(c)-b.p.distanceToSquared(c)).slice(0,VEILS);
+  veil.count.value=l.length;l.forEach((q,i)=>{veil.P.value[i].copy(q.p);veil.T.value[i].copy(q.t);veil.U.value[i].copy(q.u)});
+}
+const auraMats=[[.6,.012],[.24,.075]].map(([a,grow])=>redMat(`for(int i=0;i<${VEILS};i++){if(float(i)>=count)break;vec3 n=cross(T[i],U[i]),d=at-cameraPosition;float e=dot(cameraPosition-P[i],n),f=dot(at-P[i],n);if(e>0.&&f<0.){vec3 h=cameraPosition+d*(e/(e-f))-P[i];if(abs(dot(h,T[i]))<${(PW/2).toFixed(3)}&&abs(dot(h,U[i]))<${(PH/2).toFixed(3)})discard;}}gl_FragColor=vec4(1.,.08,.05,${a.toFixed(2)});`,{visible:false,uniforms:Object.assign({grow:{value:grow}},veil),
+  vertexShader:'uniform float grow;varying vec3 at;void main(){vec3 n=normalize(normalMatrix*normal);vec4 v=modelViewMatrix*vec4(position,1.);v.xyz+=n*grow;at=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*v;}',head:'varying vec3 at;uniform float count;uniform vec3 P['+VEILS+'],T['+VEILS+'],U['+VEILS+'];',depthTest:false,stencilWrite:true,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc,stencilZPass:THREE.ReplaceStencilOp}));
+for(const b of bots)for(const g of [b.t.group,b.t.ghost])meshesIn(g).filter(m=>['solid','horn'].includes(m.userData.role)).forEach(m=>auraMats.forEach((a,i)=>{const s=new THREE.Mesh(m.geometry,a);s.renderOrder=5+i;m.add(s);(b.auras=b.auras||[]).push(s)}));
+/* a soft ribbon that always faces the eye and drifts toward the prey */
+const lineMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
+  blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor,
+  uniforms:{time:{value:0},fade:{value:1}},
+  vertexShader:`uniform float time;attribute vec3 dir;attribute vec3 info;varying vec2 k;varying float edge;
+    void main(){vec3 p=position;p.y+=sin(info.y*1.7-time*2.2)*.03*info.z;
+      vec3 e=cross(dir,cameraPosition-p);e/=max(length(e),1e-4);p+=e*info.x*(.075+.02*sin(info.y*3.-time*6.));
+      k=info.xy;edge=info.z;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  fragmentShader:`uniform float time,fade;varying vec2 k;varying float edge;
+    void main(){float c=1.-abs(k.x);float flow=.62+.38*sin(k.y*2.6-time*7.);float a=smoothstep(0.,.75,c)*(.45+.55*flow)*edge*fade;
+      gl_FragColor=vec4(mix(vec3(.85,.02,.03),vec3(1.,.35,.25),smoothstep(.6,1.,c)*flow),a);}`});
+const NP=44, MAXR=6, trail=new THREE.Group();
+const trailGeo=new THREE.BufferGeometry(), tPos=new Float32Array(NP*MAXR*6), tDir=new Float32Array(NP*MAXR*6), tInfo=new Float32Array(NP*MAXR*6);
+trailGeo.setAttribute('position',new THREE.BufferAttribute(tPos,3));trailGeo.setAttribute('dir',new THREE.BufferAttribute(tDir,3));trailGeo.setAttribute('info',new THREE.BufferAttribute(tInfo,3));
+{const ix=[];for(let r=0;r<MAXR;r++)for(let i=0;i<NP-1;i++){const a=(r*NP+i)*2;ix.push(a,a+1,a+2,a+2,a+1,a+3)}trailGeo.setIndex(ix)}
+const trailMesh=new THREE.Mesh(trailGeo,lineMat);trailMesh.frustumCulled=false;trailMesh.renderOrder=3;trail.add(trailMesh);scene.add(trail);
+/* the same line, faint, where something stands in front of it */
+const ghostMat=lineMat.clone();ghostMat.depthTest=false;ghostMat.uniforms={time:lineMat.uniforms.time,fade:{value:.3}};
+const ghostMesh=new THREE.Mesh(trailGeo,ghostMat);ghostMesh.frustumCulled=false;ghostMesh.renderOrder=2;trail.add(ghostMesh);
+/* the previous route, melting away while the new one is already there */
+const oldGeo=trailGeo.clone(), oldMat=lineMat.clone();oldMat.uniforms={time:lineMat.uniforms.time,fade:{value:0}};
+const oldMesh=new THREE.Mesh(oldGeo,oldMat);oldMesh.frustumCulled=false;trail.add(oldMesh);
+/* round off the corners, then space the points evenly */
+function soften(run){
+  let p=run;
+  for(let k=0;k<4;k++){
+    const n=[p[0]];
+    for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];if(i>0)n.push(a.clone().lerp(b,.25));if(i<p.length-2)n.push(a.clone().lerp(b,.75))}
+    n.push(p[p.length-1]);p=n;
+  }
+  const at=[0];for(let i=1;i<p.length;i++)at.push(at[i-1]+p[i].distanceTo(p[i-1]));
+  const out=[],len=at[at.length-1];let j=0;
+  for(let i=0;i<NP;i++){const d=len*i/(NP-1);while(j<p.length-2&&at[j+1]<d)j++;const w=at[j+1]-at[j];out.push(p[j].clone().lerp(p[j+1],w>1e-6?clamp((d-at[j])/w,0,1):0))}
+  return out;
+}
+let shown=null, shownKey='';
+function drawTrail(runs,key,dt){
+  const want=runs.slice(0,MAXR).map(soften);
+  if(key!==shownKey||!shown||shown.length!==want.length){
+    if(shown){['position','dir','info'].forEach(a=>{oldGeo.attributes[a].array.set(trailGeo.attributes[a].array);oldGeo.attributes[a].needsUpdate=true});oldGeo.setDrawRange(0,shown.length*(NP-1)*6);oldMat.uniforms.fade.value=.9}
+    shown=want;shownKey=key;
+  }
+  else{
+    const k=1-Math.exp(-dt*9);
+    shown.forEach((r,n)=>{const w=want[n];r.forEach((p,i)=>p.lerp(w[i],k));
+      /* the two ends stay put on the people and doors; the slack is shared along the line */
+      const a=w[0].clone().sub(r[0]),b=w[NP-1].clone().sub(r[NP-1]);r.forEach((p,i)=>{const s=i/(NP-1);p.addScaledVector(a,Math.pow(1-s,3)).addScaledVector(b,s*s*s)})});
+  }
+  oldMat.uniforms.fade.value=Math.max(0,oldMat.uniforms.fade.value-dt*4);oldMesh.visible=oldMat.uniforms.fade.value>.01;
+  let s=0;
+  shown.forEach((r,n)=>{for(let i=0;i<NP;i++){
+    if(i)s+=r[i].distanceTo(r[i-1]);
+    const d=r[Math.min(NP-1,i+1)].clone().sub(r[Math.max(0,i-1)]).normalize(), end=n===0?Math.min(1,.25+i/6):1; /* soft only at your own feet: at a door it runs right up to the opening and on from the other one */
+    for(let h=0;h<2;h++){const o=((n*NP+i)*2+h)*3;r[i].toArray(tPos,o);d.toArray(tDir,o);tInfo[o]=h?1:-1;tInfo[o+1]=s;tInfo[o+2]=end}
+  }});
+  trailGeo.setDrawRange(0,shown.length*(NP-1)*6);['position','dir','info'].forEach(a=>trailGeo.attributes[a].needsUpdate=true);
+}
+
+/* ---------- finding the way: a half-metre grid whose cells are also joined by open doors ---------- */
+const GN=64, CS=.5, blocked=new Uint8Array(GN*GN), rise=new Float32Array(GN*GN), HOP=1.05; /* rise = how high the ground is in each cell; HOP = what a jump can climb */
+const cellOf=(x,z)=>clamp(Math.floor((z+R)/CS),0,GN-1)*GN+clamp(Math.floor((x+R)/CS),0,GN-1);
+const cx=c=>(c%GN+.5)*CS-R, cz=c=>(Math.floor(c/GN)+.5)*CS-R;
+let links=new Map();
+function openCell(x,z,y=0){
+  const c=cellOf(x,z);if(!blocked[c]&&rise[c]<=y+HOP)return c;
+  let best=c,bd=1e9;const i=c%GN,j=Math.floor(c/GN);
+  for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++){
+    const m=i+a,n=j+b;if(m<0||n<0||m>=GN||n>=GN||blocked[n*GN+m]||rise[n*GN+m]>y+HOP)continue;
+    const d=Math.hypot((m+.5)*CS-R-x,(n+.5)*CS-R-z);if(d<bd){bd=d;best=n*GN+m}
+  }
+  return best;
+}
+function buildGrid(){
+  blocked.fill(0);rise.fill(0);
+  for(let k=0;k<GN;k++)blocked[k]=blocked[(GN-1)*GN+k]=blocked[k*GN]=blocked[k*GN+GN-1]=1;
+  const open=portals.filter(linked);
+  const mark=(x0,x1,z0,z1,test)=>{
+    for(let j=clamp(Math.floor((z0+R)/CS),0,GN-1);j<=clamp(Math.floor((z1+R)/CS),0,GN-1);j++)
+      for(let i=clamp(Math.floor((x0+R)/CS),0,GN-1);i<=clamp(Math.floor((x1+R)/CS),0,GN-1);i++){const c=j*GN+i;if(test(cx(c),cz(c)))blocked[c]=1}
+  };
+  const solid=obstacles().filter(b=>b.max.y>=.25&&b.min.y<=1.75), gapTo=(b,x,z)=>Math.hypot(x-clamp(x,b.min.x,b.max.x),z-clamp(z,b.min.z,b.max.z));
+  for(const b of solid)mark(b.min.x,b.max.x,b.min.z,b.max.z,(x,z)=>{if(gapTo(b,x,z)<.05){const c=cellOf(x,z);rise[c]=Math.max(rise[c],b.max.y)}return false});
+  /* beside something too tall to hop onto there is no room to stand */
+  for(const b of solid)mark(b.min.x-.36,b.max.x+.36,b.min.z-.36,b.max.z+.36,(x,z)=>gapTo(b,x,z)<.36&&b.max.y-rise[cellOf(x,z)]>HOP);
+  for(const q of open){
+    if(isFloor(q))mark(q.p.x-2,q.p.x+2,q.p.z-2,q.p.z+2,(x,z)=>{const l=local(q,V(x,q.p.y,z));return Math.abs(l.x)<PW/2+.1&&Math.abs(l.y)<PH/2+.1});
+    else if(flat(q)&&q.p.y<PH/2+1)mark(q.p.x-1.2,q.p.x+1.2,q.p.z-1.2,q.p.z+1.2,(x,z)=>{const l=local(q,V(x,q.p.y,z));return Math.abs(l.x)<PW/2&&Math.abs(l.d)<.36});
+  }
+  links=new Map();
+  for(const q of open){
+    if(isCeil(q)||(flat(q)&&q.p.y>PH/2+.35))continue;
+    const o=q.other, out=isFloor(o)?o.p.clone().addScaledVector(o.u,2):o.p.clone().addScaledVector(o.n,isCeil(o)?0:.8), to=openCell(out.x,out.z);
+    const ways=isFloor(q)?[q.t,q.t.clone().negate()].map(v=>q.p.clone().addScaledVector(v,PW/2+.5)).concat([q.u,q.u.clone().negate()].map(v=>q.p.clone().addScaledVector(v,PH/2+.5))):[q.p.clone().addScaledVector(q.n,.8)];
+    for(const w of ways){const c=openCell(w.x,w.z);if(!links.has(c))links.set(c,[]);links.get(c).push({to,q})}
+  }
+}
+let usedDoor=null;
+/* cheapest routes from one spot to everywhere; distances in 5 cm units. avoid = keep clear of this person */
+const QN=GN*GN*24, qNext=new Int32Array(QN), qCell=new Int32Array(QN), qHead=new Int32Array(12000);
+function routes(from,avoid,who=null){ /* who = never led straight back through the pair they just came out of */
+  const dist=new Int32Array(GN*GN).fill(1e9), par=new Int32Array(GN*GN).fill(-1), via=[], start=openCell(from.x,from.z,from.y);
+  qHead.fill(-1);let used=1,far=0;qCell[0]=start;qNext[0]=-1;qHead[0]=0;dist[start]=0;
+  const relax=(c,n,d,q)=>{if(!q){const up=rise[n]-rise[c];if(up>HOP)return;if(up>.25)d+=12}if(d<dist[n]&&d<12000&&used<QN){dist[n]=d;par[n]=c;if(q||via[n])via[n]=q;qCell[used]=n;qNext[used]=qHead[d];qHead[d]=used++;if(d>far)far=d}};
+  const hx=avoid?hunters.map(h=>h.pos.x):[], hz=avoid?hunters.map(h=>h.pos.z):[];
+  const extra=c=>{let k=0;for(let i=0;i<hx.length;i++){const a=cx(c)-hx[i],b=cz(c)-hz[i],q=a*a+b*b;if(q<25)k=Math.max(k,Math.round((5-Math.sqrt(q))*22))}return k};
+  for(let d=0;d<=far;d++){
+    for(let e_=qHead[d];e_>=0;e_=qNext[e_]){
+      const c=qCell[e_];if(dist[c]!==d)continue;
+      const low=rise[c]-HOP, L=c-1,Rr=c+1,U=c-GN,D=c+GN, e=avoid?extra(c):0;
+      const l=!blocked[L]||low>rise[L],r=!blocked[Rr]||low>rise[Rr],u=!blocked[U]||low>rise[U],w=!blocked[D]||low>rise[D];
+      if(l)relax(c,L,d+10+e);if(r)relax(c,Rr,d+10+e);if(u)relax(c,U,d+10+e);if(w)relax(c,D,d+10+e);
+      if(l&&u&&(!blocked[U-1]||low>rise[U-1]))relax(c,U-1,d+14+e);if(r&&u&&(!blocked[U+1]||low>rise[U+1]))relax(c,U+1,d+14+e);
+      if(l&&w&&(!blocked[D-1]||low>rise[D-1]))relax(c,D-1,d+14+e);if(r&&w&&(!blocked[D+1]||low>rise[D+1]))relax(c,D+1,d+14+e);
+      const jump=links.get(c);if(jump)for(const k of jump)if(!who||!barred(who,k.q))relax(c,k.to,d+(k.q===usedDoor?4:22),k.q);
+    }
+  }
+  return {dist,par,via,start};
+}
+function pathTo(f,c){
+  const out=[];if(f.dist[c]>=1e9)return out;
+  for(let k=c;k>=0;k=f.par[k])out.push({x:cx(k),z:cz(k),q:f.via[k]});
+  return out.reverse();
+}
+/* the reachable cell closest to somebody, wherever they are standing or hanging */
+function reachCell(f,p){
+  const c=openCell(p.x,p.z,p.y);if(f.dist[c]<1e9)return c;
+  let best=c,bd=1e9;const i=c%GN,j=Math.floor(c/GN);
+  for(let b=-7;b<=7;b++)for(let a=-7;a<=7;a++){const m=i+a,n=j+b;if(m<0||n<0||m>=GN||n>=GN)continue;const k=n*GN+m;if(f.dist[k]>=1e9)continue;const d=Math.hypot(a,b)*10+f.dist[k]*.02;if(d<bd){bd=d;best=k}}
+  return best;
+}
+function clearLine(ax,az,bx,bz){
+  const d=Math.hypot(bx-ax,bz-az), n=Math.ceil(d/.2);let was=rise[cellOf(ax,az)];
+  for(let i=1;i<n;i++){const s=i/n;if(s*d<.45||(1-s)*d<.3)continue;const c=cellOf(ax+(bx-ax)*s,az+(bz-az)*s);if(blocked[c]||rise[c]-was>HOP)return false;was=rise[c]}
+  return true;
+}
+/* metres on foot from the hunter, doors included */
+let hf=null, hfT=0;
+function reachOf(a){
+  if(!hf||!it)return 99;
+  let d=hf.dist[reachCell(hf,a.pos)];d=d>=1e9?99:d*.05;
+  const e=a.pos.distanceTo(it.pos);
+  if(clearLine(it.pos.x,it.pos.z,a.pos.x,a.pos.z))d=Math.min(d,e);
+  const touch=whipTo(it,a,99);if(touch)d=Math.min(d,touch.d);
+  return d+Math.max(0,a.pos.y-it.pos.y-1)*1.5;
+}
+
+/* ---------- the whip ---------- */
+const PARTS=[.3,.7,1.1,1.6];
+const eyeOf=a=>a.pos.clone().setY(a.pos.y+EYE);
+const aimOf=a=>a===pl&&!autopilot?forward():V(-Math.sin(a.yaw),0,-Math.cos(a.yaw)).setY(a.aimY||0).normalize();
+const bodyPoint=(a,o)=>a.pos.clone().setY(clamp(o.y,a.pos.y+.2,a.pos.y+1.7));
+/* how far is b from a's eye, straight or through an open door, with nothing solid between */
+function whipTo(a,b,max=RANGE,aim=null){
+  const o=eyeOf(a), opts=[];
+  const best=(list,d)=>aim?list.map(p=>p.sub(o).normalize()).sort((x,y)=>y.dot(aim)-x.dot(aim))[0]:d;
+  const straight=bodyPoint(b,o), c=crossing(o,straight);
+  if(!c){
+    const d=straight.clone().sub(o), len=d.length(), ray=new THREE.Ray(o,d.clone().normalize()), h=V();
+    if(!obstacles().some(x=>ray.intersectBox(x,h)&&h.distanceTo(o)<len-.05))opts.push({d:Math.max(0,len-.3),dir:best(PARTS.map(h=>b.pos.clone().setY(b.pos.y+h)),d.normalize())});
+  }
+  for(const q of portals)if(linked(q)&&local(q,o).d>=0&&o.distanceTo(q.p)<max+2){
+    const p=bodyPoint(b,o.clone().applyMatrix4(q.M)).applyMatrix4(q.other.M), k=crossing(o,p);
+    if(k&&k.q===q){const d=p.clone().sub(o);opts.push({door:true,d:Math.max(0,d.length()-.3),dir:best(PARTS.map(h=>b.pos.clone().setY(b.pos.y+h).applyMatrix4(q.other.M)),d.normalize())})}
+  }
+  return opts.filter(x=>x.d<=max).sort((x,y)=>x.d-y.d)[0]||null;
+}
+const lashes=agents.map(()=>{const g=new THREE.Group(),m=[];
+  for(let i=0;i<9;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.05-.004*i,.05-.004*i,1),new THREE.MeshBasicMaterial({color:i>5?0xffb08a:0xff3a1c,fog:false}));g.add(s);m.push(s)}
+  g.visible=false;scene.add(g);return {g,m,t:0}});
+function lash(a){
+  if(!playing()||!hunts(a)){if(a===pl&&playing())say('ฟาดได้เฉพาะตอนเป็นผู้ล่า');return false}
+  if(a.whip>0||a.reel>0||a.numb>0)return false;
+  a.whip=WHIP_CD;a.swing=SWING;a.grazed=a.grazedAt!==undefined&&clock-a.grazedAt<2.5;if(!a.grazed)a.grazedAt=clock;lashes[agents.indexOf(a)].t=SWING;sound('crack',a.pos);
+  return strike(a);
+}
+/* everyone inside the cone counts; the one nearest the eye becomes the hunter */
+function inCone(a){
+  const aim=aimOf(a);
+  return cast().filter(b=>!hunts(b)&&!(b===a.before&&a.noBack>0)).map(b=>({b,r:whipTo(a,b,RANGE,aim)})).filter(x=>x.r&&(x.r.dir.dot(aim)>=CONE||x.r.d<.25)).sort((x,y)=>x.r.d-y.r.d)[0];
+}
+/* checked all through the swing, not just at the first instant */
+/* what made this one special; big = it was earned with a door */
+function medalsFor(a,hit){
+  const m=[], b=hit.b, since=clock-(a.sprung===undefined?-99:a.sprung);
+  if(since<2.6)m.push(a.sprungBy==='rift'?{big:1,name:'ฉีกมิติสังหาร',xp:18}:a.sprungBy==='sky'?{big:1,name:'ตกจากฟ้า',xp:18}:{big:1,name:'วาปดักหน้า',xp:14});
+  if(hit.r.door)m.push({big:1,name:'ฟาดทะลุประตู',xp:12});
+  if(!a.ground&&a.sprungBy!=='sky')m.push({name:'กลางอากาศ',xp:6});
+  if(b.pos.y>1.2)m.push({name:'ถึงที่สูง',xp:6});
+  if(a.oldFoe===b)m.push({name:'ล้างแค้น',xp:8});
+  if(a.stint<5)m.push({name:'สายฟ้าแลบ',xp:6});
+  if(a.lastTag!==undefined&&clock-a.lastTag<22)m.push({name:'ล่าต่อเนื่อง',xp:6});
+  return m;
+}
+function payTag(a,medals,sprung){
+  /* time back stays capped, so passing the hunt back and forth on purpose still never pays */
+  const s=Math.max(0,Math.min(sprung?3.5:2,a.stint*(sprung?.6:.35)-a.back,a.score));a.back+=s;a.score-=s;a.paid=s;
+  if(a===pl&&mode==='play'){const x=8+medals.reduce((n,m)=>n+m.xp,0);gained+=x;a.paidXp=x;tally.tag=(tally.tag||0)+1;tally.back=(tally.back||0)+s}
+}
+let killT=0;const log=[];
+function killCard(b,medals,sprung){
+  feed.length=0;const el=$('kill');killT=sprung?2.3:1.6;el.className='';void el.offsetWidth;el.className=sprung?'show big':'show';
+  el.innerHTML=`<small>${sprung?medals.find(m=>m.big).name:'ฟาดโดน'}</small><b style="color:${hex(b.color)}">${b.name}</b><div>${medals.filter(m=>!sprung||m!==medals.find(k=>k.big)).map(m=>`<i>${m.name}</i>`).join('')}</div><span>+${pl.paidXp||8} แต้ม${pl.paid>.1?` · คืนเวลา ${pl.paid.toFixed(1)} วิ`:''}</span>`;
+  const h=$('mark');h.className='';void h.offsetWidth;h.className=sprung?'go big':'go';
+}
+function logKill(a,b,medals){
+  log.unshift({t:5,html:`<b style="color:${hex(a.color)}">${a.name}</b><em class="${medals.some(m=>m.big)?'big':''}">${medals.some(m=>m.big)?'วาปฟาด':'ฟาด'}</em><b style="color:${hex(b.color)}">${b.name}</b>`,me:a===pl||b===pl});log.length=Math.min(log.length,4);
+}
+/* the struck mage is thrown back in a shower of their own colour */
+function shatter(b,a,sprung){
+  const away=b.pos.clone().sub(a.pos).setY(0);if(away.lengthSq()<.01)away.copy(aimOf(a)).setY(0);away.normalize();
+  const k=sprung?1.35:1;b.v.set(away.x*7*k,3.6*k,away.z*7*k);b.ground=false;b.leave=null;
+  const f=bursts[nextBurst=(nextBurst+1)%bursts.length];f.t=sprung?.95:.7;f.g.visible=true;f.g.position.copy(b.pos).setY(b.pos.y+1);f.g.lookAt(a.pos.x,b.pos.y+1,a.pos.z);f.m.color.setHex(sprung?0xffd24a:b.color);
+  for(const p of f.bits){const t=Math.random()*6.283,u=Math.random()*2-1,q=Math.sqrt(1-u*u);p.position.set(0,0,0);p.v.set(q*Math.cos(t),u,q*Math.sin(t)).multiplyScalar((4+Math.random()*7)*k);p.rotation.set(t,u*3,0)}
+}
+function strike(a){
+  const hit=inCone(a);if(!hit)return false;
+  const medals=medalsFor(a,hit), sprung=medals.some(m=>m.big);
+  payTag(a,medals,sprung);logKill(a,hit.b,medals);shatter(hit.b,a,sprung);
+  hit.b.oldFoe=hit.b.lastFoe;hit.b.lastFoe=a;a.lastTag=clock;a.cheer=sprung?.9:.55;
+  a.swing=0;tags++;become(hit.b,a);hit.b.reel=REEL;
+  if(a===pl){slow=sprung?.85:.5;punch=sprung?-1.6:-1;jolt=sprung?.55:.3;sound(sprung?'slay':'kill');stats.tags++;if(sprung)stats.slay=(stats.slay||0)+1;killCard(hit.b,medals,sprung)}
+  else if(hit.b===pl){slow=.45;punch=1;jolt=.8;flash=1.25;sound('hit');stats.safe=0}else sound('hit',hit.b.pos);
+  if(hit.b===pl)say(a.name+(sprung?' วาปมาดักฟาดคุณ!':' ฟาดโดนคุณ!')+' คุณเป็นผู้ล่าแล้ว');
+  return true;
+}
+function drawLash(i,dt){
+  const w=lashes[i], a=agents[i];w.t-=dt;w.g.visible=w.t>0;if(w.t<=0)return;
+  /* right to left across the whole cone, the tip trailing the hand */
+  const s=1-w.t/SWING, f=aimOf(a), side=V().crossVectors(f,Y).normalize(), up=V().crossVectors(side,f);
+  const from=eyeOf(a).addScaledVector(up,-.3).addScaledVector(f,.25).addScaledVector(side,.2*(1-2*s));
+  const at=k=>{const e=k/9, th=.85-1.9*clamp(s*1.25-e*.25,0,1);return from.clone().addScaledVector(f,Math.cos(th)*RANGE*e).addScaledVector(side,Math.sin(th)*RANGE*e).addScaledVector(up,Math.sin(e*Math.PI)*.18)};
+  for(let k=0;k<9;k++){const p=at(k),q=at(k+1);w.m[k].position.copy(p).add(q).multiplyScalar(.5);w.m[k].lookAt(q);w.m[k].scale.z=Math.max(.01,p.distanceTo(q))}
+}
+
+/* ---------- scent: a glimpse every few seconds, or locked on one person inside ten metres ---------- */
+let scent=newScent();
+function resetScent(){scent=newScent();trail.visible=false}
+/* hunting well gives back time: at most 35% of the time spent on this turn as hunter, so trading blows on purpose never pays */
+const PAY={tag:{s:2,xp:6,rage:0,say:'ฟาดโดน'},ambush:{s:.8,xp:4,rage:.25,say:'โผล่ดักหน้า'},trap:{s:.8,xp:4,rage:.2,say:'ดูดลงหลุม'},graze:{s:.3,xp:1,rage:.2,say:'เฉียด'}};
+let gained=0, feed=[], tally={};
+function reward(a,kind){
+  const r=PAY[kind], s=Math.max(0,Math.min(r.s,a.stint*.35-a.back,a.score));
+  a.back+=s;a.score-=s;a.rage=Math.min(1,(a.rage||0)+r.rage);
+  if(a===pl&&mode==='play'){gained+=r.xp;tally[kind]=(tally[kind]||0)+1;tally.back=(tally.back||0)+s;feed.unshift({t:2.6,html:`<b>${r.say}</b> +${r.xp}${s>=.1?` <span>คืนเวลา ${s.toFixed(1)} วิ</span>`:''}`});feed.length=Math.min(feed.length,3)}
+}
+/* a hunter who cannot catch anyone gets hungrier, and faster */
+const hunger=a=>hunts(a)&&!(a.bot&&level===0)?clamp(Math.floor((a.stint-8)/6),0,3):0;
+function become(a,from=null){
+  a.stint=0;a.back=0;a.rage=.25;for(const b of agents)b.upT=0;a.cameBy=-1;
+  /* from = the hunter who struck: they go free and a takes their place. With nobody to replace, a hunts alone */
+  hunters=from?hunters.map(h=>h===from?a:h):[a];
+  a.scent=newScent();a.hf=null;a.before=from;a.noBack=from?NO_BACK:0;a.upT=0;hfT=0;
+  for(const b of agents){if(b.bot&&(b===a||b===from||!from))b.think=0,b.path=null,b.goDoor=null;if(!from||b===a||b===from)paint(b,hunts(b));if(b.prey===a)b.prey=null}
+  if(a===pl)sound('hunter');
+  attend(pl);trail.visible=false;
+}
+function tickScent(dt){
+  hfT-=dt;const look=hfT<=0;if(look){hfT=.15;buildGrid()}
+  const mine=usedDoor;
+  for(const h of hunters){focus(h);usedDoor=h===pl?mine:null;if(look||!h.hf)h.hf=hf=routes(h.pos,null,h);sniff(h,dt)}
+  usedDoor=mine;
+  attend(pl);
+}
+function sniff(h,dt){
+  const prey=cast().filter(b=>!hunts(b)&&!(b===before&&noBack>0)).map(b=>{const d=reachOf(b);return {b,d,k:d+(h!==pl&&hunters.some(o=>o!==h&&o.scent&&o.scent.target===b)?5:0)}}).sort((x,y)=>x.k-y.k)[0]; /* bots split up rather than chase the same one */
+  const locked=scent.lock>0;scent.lock-=dt;
+  if(scent.lock<=0||hunts(scent.target)){
+    const had=locked&&scent.target;scent.lock=0;
+    if(prey&&prey.d<=SNIFF){if(scent.target!==prey.b||!had)sniffed(prey.b);scent.target=prey.b;scent.lock=LOCK}
+    else{
+      if(had)scent.t=SHOW;
+      scent.t+=dt;
+      if(scent.t>=PULSE&&prey){scent.t=0;scent.target=prey.b;sniffed(prey.b)}
+    }
+  }
+  scent.show=!!scent.target&&!hunts(scent.target);
+  scent.fresh=scent.show&&(scent.lock>0||scent.t<SHOW);
+  if(scent.fresh)scent.seen=scent.target.pos.clone();
+}
+function sniffed(b){if(b===pl)flash=1}
+/* the red line itself: shortcut corners, break at each door and carry on from its twin */
+function layTrail(dt){
+  const b=scent.target, nodes=pathTo(hf,reachCell(hf,b.pos)), runs=[];
+  usedDoor=(nodes.find(n=>n.q)||{}).q||null;
+  let run=[it.pos.clone().setY(it.pos.y+.35)], k=0;
+  const low=n=>V(n.x,rise[cellOf(n.x,n.z)]+.35,n.z);
+  while(k<nodes.length){
+    const last=run[run.length-1];
+    if(nodes[k].q){
+      const q=nodes[k].q,o=q.other;
+      run.push(flat(q)?q.p.clone().setY(Math.min(q.p.y,Math.max(0,q.p.y-PH/2)+.4)):q.p.clone());runs.push(run);
+      run=[flat(o)?o.p.clone().setY(o.p.y-PH/2+.4):o.p.clone(),low(nodes[k])];k++;continue;
+    }
+    let stop=k;while(stop+1<nodes.length&&!nodes[stop+1].q&&stop-k<40)stop++;
+    let m=stop;while(m>k&&!clearLine(last.x,last.z,nodes[m].x,nodes[m].z))m--;
+    run.push(low(nodes[m]));k=m+1;
+  }
+  run.push(b.pos.clone().setY(b.pos.y+.8));runs.push(run);drawTrail(runs,b.name+nodes.filter(n=>n.q).map(n=>n.q.i).join(),dt);
+}
+
+/* ---------- bots ---------- */
+function goTo(a,f,c){a.path=pathTo(f,c);a.k=0}
+/* a pair of theirs that is free right now; only the better bots juggle two, as you do */
+const freePair=a=>(a.bot&&level>0||a===pl?[a.pair,a.pair+1]:[a.pair]).find(k=>lockT[k]<=0&&coolT[k]<=0&&portals[2*k].off&&portals[2*k+1].off);
+function openPair(a,dir,want,face){
+  const pair=freePair(a);if(pair===undefined||a.doorCd>0)return false;
+  const near=portals[2*pair], far=near.other;
+  const at=fit(want,Y,face,true,c=>apart(far)(c));if(!at)return false;
+  far.host=near.host=null;far.free=near.free=true;setDoor(far,at,Y,face);far.prevP.copy(at);raise(far,a);
+  const here=launch(dir,near,a);if(!here){far.off=true;return false}
+  setDoor(near,here,Y,dir.clone().negate());near.prevP.copy(here);raise(near,a);syncDoors();
+  a.opened=(a.opened||0)+1;lockT[pair]=HOLD;a.goDoor=near;a.goT=1.2;sound('door',a.pos);return true;
+}
+const faces4=[V(1,0,0),V(-1,0,0),V(0,0,1),V(0,0,-1)];
+function think(a){
+  if(!hf)return;
+  const L=lv(a);
+  if(hunts(a)){
+    a.think=L.think;
+    const free=cast().filter(b=>!hunts(b)&&!(b===before&&noBack>0));
+    const inSight=free.map(b=>({b,d:b.pos.distanceTo(a.pos)})).filter(x=>x.d<L.sight&&clearLine(a.pos.x,a.pos.z,x.b.pos.x,x.b.pos.z)).sort((x,y)=>x.d-y.d)[0];
+    a.prey=scent.lock>0?scent.target:inSight?inSight.b:scent.fresh?scent.target:null;
+    const goal=a.prey?a.prey.pos:scent.seen;
+    if(!goal){if(!a.path||a.k>=a.path.length-3)goTo(a,hf,openCell((Math.random()-.5)*26,(Math.random()-.5)*26));return}
+    /* the better ones run to where you are going, not where you are */
+    const gap=Math.hypot(goal.x-a.pos.x,goal.z-a.pos.z), lead=a.prey?Math.min(1.6,gap/a.pace_)*L.lead*2:0, gx=goal.x+(a.prey?a.prey.v.x*lead:0), gz=goal.z+(a.prey?a.prey.v.z*lead:0), c1=openCell(clamp(gx,-R+1,R-1),clamp(gz,-R+1,R-1));
+    goTo(a,hf,lead&&hf.dist[c1]<1e9&&goal.y<1.2?c1:reachCell(hf,goal));
+    const d=a.prey?reachOf(a.prey):0;
+    if(a.prey&&a.rage>=1&&d>3.5&&Math.random()<L.trick*1.8){const q=rift(a);if(q){a.goDoor=q;a.goT=2;return}}
+    if(a.prey&&(d>8||goal.y>a.pos.y+1.2)&&goal.y>1.2&&Math.random()<.35){
+      /* cut in ahead of them */
+      const away=goal.clone().sub(a.pos).setY(0).normalize(), ahead=a.prey.moving&&a.prey.walk?a.prey.walk:away, high=goal.y>1.2;
+      const p=goal.clone().addScaledVector(ahead,high?1.6:4.5);p.y=(high?goal.y:0)+PH/2;
+      if(openPair(a,a.walk||away,p,goal.clone().sub(p).setY(0).normalize()))a.doorCd=L.rest;
+    }
+    return;
+  }
+  a.think=L.think*1.6+Math.random()*.2;
+  const d=reachOf(a), f=routes(a.pos,it.pos,a);a.fear=d;
+  let best=null;
+  for(let i=-1;i<L.look;i++){
+    if(i<0&&(a.goalC===undefined||f.dist[a.goalC]*.05<2))continue;
+    const c=i<0?a.goalC:openCell((Math.random()-.5)*29,(Math.random()-.5)*29);if(f.dist[c]>=1e9)continue;
+    const away=Math.min(farFrom(c),1200)*.05, mine=f.dist[c]*.05, s=away-mine*(d<12?.75:.35)+(away<mine?-8:0)+(i<0?7:Math.random()*3)-(f.dist[c]*.05<5?6:0);
+    if(!best||s>best.s)best={s,c};
+  }
+  if(best&&(d<13||!a.path||a.k>=a.path.length-3)){
+    goTo(a,f,best.c);a.goalC=best.c;
+  }
+}
+/* the hunter's power: tear a way straight to the prey, coming out in front of it. The red frame warns them for half a second. */
+const RIFT=10;
+function rift(a){
+  if(!playing()||!hunts(a))return null;
+  if((a.rage||0)<1){if(a===pl)say('พลังล่ายังไม่เต็ม');return null}
+  const b=scent.target;if(!b||hunts(b)||a.reel>0)return null;
+  const slot=lockT[RIFT]<=0?RIFT:RIFT+1;if(lockT[slot]>0)return null;
+  const near=portals[2*slot], far=near.other;
+  for(const q of [near,far]){q.off=true;q.host=null}
+  const run=b.moving&&b.walk?b.walk.clone():b.pos.clone().sub(a.pos).setY(0).normalize();if(run.lengthSq()<.1)run.set(0,0,-1);
+  const want=b.pos.clone().addScaledVector(run,4.6);want.y=clamp(b.pos.y,0,H-PH)+PH/2;
+  const face=run.clone().negate(), at=fit(want,Y,face,true,c=>c.distanceTo(b.pos.clone().setY(c.y))>2.2&&apart(far)(c));
+  if(!at){if(a===pl)say('หาทางฉีกไปหาเขาไม่ได้');return null}
+  const toB=b.pos.clone().sub(at).setY(0).normalize();
+  setDoor(far,at,Y,toB);far.prevP.copy(at);raise(far,a);far.free=true;
+  const dir=(a.moving&&a.walk?a.walk:V(-Math.sin(a.yaw),0,-Math.cos(a.yaw))).clone(), here=launch(dir,near,a);
+  setDoor(near,here,Y,dir.clone().negate());near.prevP.copy(here);raise(near,a);near.free=true;
+  far.sig=near.sig=.5;far.trap=far.warned=near.warned=true;
+  syncDoors();lockT[slot]=HOLD;a.rage=0;sound('rift',a.pos);if(b===pl)sound('trap');
+  if(a===pl){say('ฉีกมิติไปหา'+b.name);punch=.8}
+  return near;
+}
+/* a hole in somebody's path: near = where they are about to step, dest = where it spits them out */
+function layHole(a,victim,dest,face){
+  const pair=freePair(a), L=lv(a);if(pair===undefined)return false;
+  const near=portals[2*pair], far=near.other;
+  if(a.doorCd>0||victim.pos.y>.4||!victim.ground)return false;
+  const sp=Math.hypot(victim.v.x,victim.v.z), u=sp>1?V(victim.v.x,0,victim.v.z).normalize():V(0,0,-1);
+  const aim=victim.pos.clone().addScaledVector(u,sp*.16+(sp>1?1.45:0));aim.x+=(Math.random()-.5)*2*L.miss;aim.z+=(Math.random()-.5)*2*L.miss;aim.y=0;
+  const clear=c=>portals.every(x=>x===near||x.off||c.distanceTo(x.p)>=3);
+  const spot=fit(aim,u,V(0,1,0),false,clear);if(!spot||spot.distanceTo(aim)>.7)return false;
+  const at=fit(dest,Y,face,true,c=>apart(far)(c)&&c.distanceTo(spot)>3);if(!at)return false;
+  far.host=near.host=null;setDoor(far,at,Y,face);far.prevP.copy(at);raise(far,a);far.free=true;
+  setDoor(near,spot,u,V(0,1,0));near.prevP.copy(spot);raise(near,a);near.free=false;
+  syncDoors();lockT[pair]=HOLD;a.holes=(a.holes||0)+1;sound('door',spot);return true;
+}
+const climbs={hop:0,perch:0,storm:0,secs:0};
+/* everything with a top worth standing on: pillars, steps, the spine of a wall, hanging platforms */
+/* what stands on b; a ledge hanging round a pillar still counts when there is a path right round it */
+const pillarOn=b=>obstacles().filter(o=>o!==b&&o.min.y<b.max.y+1.8&&o.max.y>b.max.y+.1&&o.min.x<b.max.x&&o.max.x>b.min.x&&o.min.z<b.max.z&&o.max.z>b.min.z);
+const ringed=(b,l)=>l.length===1&&['x','z'].every(k=>l[0].min[k]-b.min[k]>1&&b.max[k]-l[0].max[k]>1);
+const tops=()=>obstacles().filter(b=>{if(!(b.max.y>.7&&b.max.y<9&&props.includes(b.obj)&&!b.obj.userData.round&&Math.min(b.max.x-b.min.x,b.max.z-b.min.z)>.45&&Math.max(b.max.x-b.min.x,b.max.z-b.min.z)>.9))return false;const l=pillarOn(b);return !l.length||ringed(b,l)});
+const topUnder=p=>obstacles().find(b=>Math.abs(b.max.y-p.y)<.3&&p.x>b.min.x-.35&&p.x<b.max.x+.35&&p.z>b.min.z-.35&&p.z<b.max.z+.35);
+/* a door standing on top of b: its long way is the runway */
+function onTop(b,end=0,toward=null){
+  const post=pillarOn(b)[0];
+  if(post){
+    const g=(toward?Math.round(Math.atan2(toward.x-(b.min.x+b.max.x)/2,toward.z-(b.min.z+b.max.z)/2)/(Math.PI/2)):Math.floor(Math.random()*4))*Math.PI/2, o=V(Math.round(Math.sin(g)),0,Math.round(Math.cos(g))), side=V(o.z,0,-o.x).multiplyScalar(Math.random()<.5?-1:1), k=o.x?'x':'z', c=b.getCenter(V());
+    c[k]=o[k]>0?(post.max[k]+b.max[k])/2:(post.min[k]+b.min[k])/2;
+    return {p:c.addScaledVector(side,-.6).setY(b.max.y+PH/2),n:side,free:true,reach:.5};
+  }
+  const w=b.max.x-b.min.x,d=b.max.z-b.min.z,ax=w>=d?V(1,0,0):V(0,0,1),half=Math.max(0,Math.max(w,d)/2-.5);
+  let k=end||(Math.random()<.5?-1:1);const c=b.getCenter(V());
+  if(toward)k=toward.clone().sub(c).dot(ax)>0?-1:1;
+  return {p:c.addScaledVector(ax,k*half).setY(b.max.y+PH/2),n:ax.clone().multiplyScalar(-k),free:true,reach:0};
+}
+/* up there: run the length of it and back, or hop on the spot, until it is time to leap */
+function perched(a,dt){
+  const P=a.perch;P.t-=dt;climbs.secs+=dt;P.hop=false;
+  const b=topUnder(a.pos);
+  if(!b){if(a.ground||P.t<0)a.perch=null;return null}
+  const near=hunters.some(h=>Math.hypot(h.pos.x-a.pos.x,h.pos.z-a.pos.z)<4.5&&h.pos.y>a.pos.y-1.3);
+  if(P.t<0||near||hunts(a)){
+    a.perch=null;const u=a.pos.clone().sub(it.pos).setY(0);if(u.lengthSq()<.1)u.set(1,0,0);u.normalize();
+    a.commit={d:u,t:1.7,on:-1};a.jump=true;return u.clone().multiplyScalar(lv(a).flee);
+  }
+  const post=pillarOn(b)[0];
+  if(post){                                                   /* round and round the pillar */
+    const at=k=>V(k&1?(post.max.x+b.max.x)/2:(post.min.x+b.min.x)/2,0,k&2?(post.max.z+b.max.z)/2:(post.min.z+b.min.z)/2), ring=[0,1,3,2], far=k=>Math.hypot(at(ring[k]).x-a.pos.x,at(ring[k]).z-a.pos.z);
+    if(P.turn===undefined){P.turn=Math.random()<.5?1:3;P.at=[0,1,2,3].sort((x,y)=>far(x)-far(y))[0]}
+    if(far(P.at)<.6)P.at=(P.at+P.turn)%4;
+    const u=at(ring[P.at]).sub(a.pos).setY(0);return u.normalize().multiplyScalar(Math.min(lv(a).flee,5));
+  }
+  const w=b.max.x-b.min.x,d=b.max.z-b.min.z,long=w>=d?'x':'z',wide=long==='x'?'z':'x',half=Math.max(w,d)/2-.45,c=b.getCenter(V());
+  if(half<.75){P.hop=a.ground;return V((c.x-a.pos.x)*2,0,(c.z-a.pos.z)*2)}
+  if(!P.dir)P.dir=1;if((a.pos[long]-c[long])*P.dir>half-.25)P.dir=-P.dir;
+  const u=V();u[long]=P.dir;u[wide]=clamp((c[wide]-a.pos[wide])*1.5,-.8,.8);return u.normalize().multiplyScalar(Math.min(lv(a).flee,2.2+half*1.6));
+}
+function hurry(a,goal){
+  const L=lv(a);if(a.doorCd>0||a.goDoor||!a.moving||!a.walk||a.pos.y>.5)return false;
+  const p=V(goal.x,PH/2,goal.z), gap=p.clone().sub(a.pos).setY(0);if(gap.length()<9)return false;
+  const way=gap.normalize(), face=[way,...faces4].find(n=>clearLine(p.x,p.z,clamp(p.x+n.x*3,-R+.6,R-.6),clamp(p.z+n.z*3,-R+.6,R-.6))&&Math.abs(p.x+n.x*2)<R-1&&Math.abs(p.z+n.z*2)<R-1);
+  if(!face||!openPair(a,a.walk.clone(),p,face))return false;
+  a.doorCd=L.rest*(.7+Math.random()*.6);return true;
+}
+/* ---------- mischief: what a bot does with a pair of doors the moment one is free ----------
+   conjure() puts up any two doors: each is given a place, a facing and whether it stands free or lies in a surface */
+const UP=V(0,1,0), DOWN=V(0,-1,0);
+function conjure(a,near,far,enter,kind=''){
+  const pair=freePair(a);if(pair===undefined)return false;
+  const A=portals[2*pair], B=A.other;
+  const settleAt=(q,d,not)=>fit(d.p,d.u||Y,d.n,!!d.free,c=>(!not||c.distanceTo(not)>2.4)&&portals.every(x=>x===q||x.off||c.distanceTo(x.p)>=(!d.free&&!x.free&&x.n.dot(d.n)>.9?3.1:1.3)),d.reach||1.5);
+  const nearAt=near.ahead?null:settleAt(A,near);if(!near.ahead&&(!nearAt||nearAt.distanceTo(near.p)>.9))return false;
+  const farAt=settleAt(B,far,nearAt||a.pos.clone().setY(PH/2));if(!farAt)return false;
+  const up=(q,p,d)=>{q.host=null;setDoor(q,p,d.u||Y,d.n);q.prevP.copy(p);raise(q,a);q.free=!!d.free;q.kind=kind};
+  up(B,farAt,far);
+  if(near.ahead){const p=launch(near.ahead,A,a);up(A,p,{n:near.ahead.clone().negate(),free:true})}else up(A,nearAt,near);
+  syncDoors();lockT[pair]=HOLD;a.opened=(a.opened||0)+1;if(kind)a.holes=(a.holes||0)+1;
+  if(enter){a.goDoor=A;a.goT=1.6}
+  sound('door',A.p);return true;
+}
+const rnd=k=>(Math.random()-.5)*2*k, ground=(x,z)=>V(clamp(x,-R+1.2,R-1.2),PH/2,clamp(z,-R+1.2,R-1.2));
+/* a clear spot; far from `from` when given */
+function spotFor(from,tries=9){
+  let best=null;for(let i=0;i<tries;i++){const c=openCell(rnd(14),rnd(14),-.8),p=ground(cx(c),cz(c)),k=from?Math.hypot(p.x-from.x,p.z-from.z)+Math.random()*9:Math.random();if(!best||k>best.k)best={k,p}}
+  return best.p;
+}
+const openWay=(p,want)=>[want,...faces4].find(n=>n&&Math.abs(p.x+n.x*2.4)<R-.7&&Math.abs(p.z+n.z*2.4)<R-.7&&clearLine(p.x,p.z,p.x+n.x*2.4,p.z+n.z*2.4))||V(0,0,1);
+const flatTo=(p,q)=>{const d=q.clone().sub(p).setY(0);return d.lengthSq()>.01?d.normalize():V(0,0,1)};
+const going=b=>Math.hypot(b.v.x,b.v.z)>2?V(b.v.x,0,b.v.z).normalize():b.walk?b.walk.clone():V(0,0,-1);
+/* where somebody will be in a moment, give or take this bot's aim */
+const ahead=(b,m,L)=>{const u=going(b), sp=Math.hypot(b.v.x,b.v.z);return b.pos.clone().addScaledVector(u,sp*.16+(sp>1?m:0)).add(V(rnd(L.miss),0,rnd(L.miss)))};
+const skyAt=p=>({p:V(p.x,H,p.z),u:V(0,0,-1),n:DOWN});
+function highWall(){const w=surfaces[2+Math.floor(Math.random()*4)];return {p:w.p.clone().addScaledVector(w.t,rnd(12)).setY(4.5+Math.random()*4),n:w.n,u:Y}}
+/* where to dump somebody: in front of the person who will hate it most, or somewhere silly */
+function dump(a,victim){
+  const o=cast().filter(b=>!hunts(b)&&b!==a&&b!==victim&&b.pos.distanceTo(a.pos)>6)[Math.floor(Math.random()*3)];
+  if(o&&Math.random()<.6){const u=going(o),p=o.pos.clone().addScaledVector(u,4.2);return {p:ground(p.x,p.z),n:u.negate(),free:true}}
+  if(Math.random()<.5)return skyAt(spotFor(a.pos));
+  const p=spotFor(a.pos);return {p,n:openWay(p),free:true};
+}
+const TRICKS={
+  /* straight on: in through a door ahead, out further along at the same run. A hunter comes out at the prey's heels, or right in its face */
+  leap(a){
+    const f=going(a);
+    if(hunts(a)){
+      const b=a.prey;if(!b||b.pos.y>1.2)return false;
+      const sp=Math.hypot(b.v.x,b.v.z), u=going(b), to=b.pos.clone().addScaledVector(u,sp*.42), side=flatTo(a.pos,b.pos), face=sp>2&&Math.random()<.45;
+      const n=face?u.clone().negate():sp>2?u:side, p=to.addScaledVector(n,face?-2.7:-1.9);
+      if(Math.abs(p.x)>R-.8||Math.abs(p.z)>R-.8||!clearLine(p.x,p.z,b.pos.x,b.pos.z))return false;
+      return conjure(a,{ahead:f},{p:ground(p.x,p.z),n,free:true,reach:.8},true);
+    }
+    let best=null;
+    for(const t of [0,.4,-.4,.8,-.8,1.2,-1.2])for(const l of [13,10,7]){
+      const d=f.clone().applyAxisAngle(Y,t),p=a.pos.clone().addScaledVector(d,l);if(Math.abs(p.x)>R-3.2||Math.abs(p.z)>R-3.2||blocked[cellOf(p.x,p.z)]||!clearLine(p.x,p.z,p.x+d.x*2.6,p.z+d.z*2.6))continue;
+      const k=Math.min(...hunters.map(h=>h.pos.distanceTo(p)))+l*.25-Math.abs(t)*3;if(!best||k>best.k)best={k,p,d};
+    }
+    return !!best&&best.k>6&&conjure(a,{ahead:f},{p:ground(best.p.x,best.p.z),n:best.d,free:true},true);
+  },
+  /* for anybody */
+  dash(a){const p=spotFor(hunts(a)?null:it.pos);return conjure(a,{ahead:going(a)},{p,n:openWay(p,flatTo(a.pos,p)),free:true},true)},
+  sky(a){return conjure(a,{ahead:going(a)},skyAt(spotFor(hunts(a)?null:it.pos)),true)},
+  cannon(a){return conjure(a,{ahead:going(a)},highWall(),true)},
+  dive(a){const u=going(a),p=a.pos.clone().addScaledVector(u,2.3).setY(0),q=spotFor(it.pos).setY(0);return conjure(a,{p,u,n:UP},{p:q,u:openWay(q,u),n:UP},true)},
+  /* up onto something: to taunt, to be out of reach, or because it is there */
+  perch(a){let T=tops();if(MAPS[mapNow].neon&&Math.random()<.8)T=T.filter(ledge);if(!T.length)return false;const b=T[Math.floor(Math.random()*T.length)];
+    if(b.distanceToPoint(a.pos)<2.5||!conjure(a,{ahead:going(a)},onTop(b),true))return false;a.perch={t:3+Math.random()*4.5};climbs.perch++;return true},
+  /* the hunter comes straight up for whoever thinks they are safe there: along the top, from beside it at the same height, or out of the ceiling */
+  storm(a){
+    const v=a.prey,b=topUnder(v.pos)||topUnder(v.pos.clone().setY(v.pos.y-.9)),y=v.pos.y+PH/2,long=b&&Math.max(b.max.x-b.min.x,b.max.z-b.min.z);
+    const beside=()=>{
+      const s=Math.random()*6.283;
+      for(let i=0;i<8;i++){const u=V(Math.sin(s+i*.785),0,Math.cos(s+i*.785)),p=v.pos.clone().addScaledVector(u,2.1+(b?Math.min(1,long/4):0)).setY(Math.min(H-PH/2,y+.35));
+        if(Math.abs(p.x)<R-1&&Math.abs(p.z)<R-1&&conjure(a,{ahead:going(a)},{p,n:u.clone().negate(),free:true,reach:0},true,'')){a.leapAt=v;return true}}
+      return false;
+    };
+    const ok=(long>3.4&&Math.random()<.5&&conjure(a,{ahead:going(a)},onTop(b,0,v.pos),true))||beside()||conjure(a,{ahead:going(a)},skyAt(ground(v.pos.x,v.pos.z)),true);
+    if(ok)climbs.storm++;return ok;
+  },
+  /* runners */
+  juke(a){const u=flatTo(it.pos,a.pos),p=it.pos.clone().addScaledVector(u,-3.4);return conjure(a,{ahead:going(a)},{p:ground(p.x,p.z),n:u.negate(),free:true},true)},
+  snare(a,L){const u=going(it),p=ahead(it,1.7,L);return conjure(a,{p:ground(p.x,p.z),n:u.clone().negate(),free:true,reach:.7},dump(a,it),false,'snare')},
+  pit(a,L){const u=going(it),p=ahead(it,1.5,L).setY(0);return conjure(a,{p,u,n:UP,reach:.7},dump(a,it),false,'pit')},
+  prank(a,L){
+    const v=cast().filter(b=>!hunts(b)&&b!==a&&b.pos.distanceTo(it.pos)>7&&b.pos.y<.4);if(!v.length)return false;
+    const b=v[Math.floor(Math.random()*v.length)],u=going(b),h=going(it),q=it.pos.clone().addScaledVector(h,4),out={p:ground(q.x,q.z),n:h.clone().negate(),free:true};
+    return Math.random()<.5?conjure(a,{p:ahead(b,1.5,L).setY(0),u,n:UP,reach:.7},out,false,'prank'):conjure(a,{p:ground(...(p=>[p.x,p.z])(ahead(b,1.7,L))),n:u.clone().negate(),free:true,reach:.7},out,false,'prank');
+  },
+  /* the hunter */
+  cut(a){const b=a.prey,u=going(b),p=b.pos.clone().addScaledVector(u,4.6);return conjure(a,{ahead:going(a)},{p:ground(p.x,p.z),n:u.negate(),free:true},true)},
+  pounce(a){const b=a.prey,p=b.pos.clone().addScaledVector(going(b),5.5);return conjure(a,{ahead:going(a)},skyAt(ground(p.x,p.z)),true)},
+  swallow(a,L){const b=a.prey,u=going(b),f=going(a),q=a.pos.clone().addScaledVector(f,3.6),out={p:ground(q.x,q.z),n:f.clone().negate(),free:true};
+    return Math.random()<.5?conjure(a,{p:ahead(b,1.5,L).setY(0),u,n:UP,reach:.7},out,false,'swallow'):conjure(a,{p:ground(...(p=>[p.x,p.z])(ahead(b,1.7,L))),n:u.clone().negate(),free:true,reach:.7},out,false,'swallow')}
+};
+function mischief(a,dt){
+  a.trickT=(a.trickT||0)-dt;
+  const high=hunts(a)&&scent.target&&scent.target.pos.y>1.2&&a.pos.y<scent.target.pos.y-1;
+  if(high){a.prey=scent.target;a.upT=(a.upT||0)+dt;if(a.upT>[4,1.6,.8,.3][level])a.trickT=Math.min(a.trickT,.05);if(a.goDoor&&!a.leapAt&&a.last!=='storm')a.goDoor=null}else a.upT=Math.max(0,(a.upT||0)-dt*2);
+  if(a.perch&&a.pos.y>.6)return; /* busy showing off */
+  if(a.trickT>0||a.goDoor||a.commit||a.reel>0||!a.ground||!hf||freePair(a)===undefined||(a.warmup=a.warmup||0)>0)return;
+  const L=lv(a), d=hunts(a)?0:reachOf(a), pick=[];
+  const fan=(a.habit==='leap'?2:1)*[.1,.35,.7,1][level], add=(name,w)=>{if(w>0&&(name!==a.last||name==='leap'))pick.push([name,w])};
+  if(hunts(a)){
+    const b=a.prey, k=b?reachOf(b):0;
+    if(b&&b.pos.y>1.2){if(a.last==='storm')a.last='';if(a.upT>[4,1.6,.8,.3][level])add('storm',9)}
+    else if(b&&k>2.6){add('leap',7*fan);add('cut',k>5?5:1);add('swallow',k<16?3:1);add('pounce',2)}else if(!b&&!(level>1&&coolT[a.pair]+lockT[a.pair]+coolT[a.pair+1]+lockT[a.pair+1]>0))add('dash',3),add('sky',1),add('cannon',1);
+  }else if(d<8){                                 /* in trouble: get out, or get rid of the hunter */
+    add('leap',9*fan);add('dash',2);add('juke',d>2.5?2:0);add('snare',4*L.wit);add('pit',3*L.wit);add('sky',1.5);add('cannon',2);add('dive',1);add('perch',MAPS[mapNow].neon?7:3);
+  }else if(level>1&&coolT[a.pair]+lockT[a.pair]+coolT[a.pair+1]+lockT[a.pair+1]>0){a.trickT=.25;return
+  }else{                                         /* bored: travel in style and make trouble */
+    add('leap',7*fan);add('dash',2);add('cannon',2);add('sky',1.5);add('dive',1.5);add('perch',MAPS[mapNow].neon?12:4);add('prank',4*L.wit);add('snare',3*L.wit);add('pit',2*L.wit);
+  }
+  for(let go=0;go<2&&pick.length;go++){
+    let r=Math.random()*pick.reduce((s,p)=>s+p[1],0), i=0;while(i<pick.length-1&&(r-=pick[i][1])>0)i++;
+    const [name]=pick.splice(i,1)[0];
+    if(TRICKS[name](a,L)){a.last=name;trickLog[name]=(trickLog[name]||0)+1;a.trickT=L.rest*(.5+Math.random())+.12;return}
+  }
+  a.trickT=.2+Math.random()*.2;
+}
+const trickLog={};
+/* square up to the opening, then straight in */
+function intoDoor(a,q){
+  if(!flat(q))return q.p.clone();
+  const l=local(q,a.pos.clone().setY(q.p.y)), ok=l.d>-.08&&Math.abs(l.x)<PW/2-(l.d<.5?.05:.2);
+  return q.p.clone().addScaledVector(q.n,ok?-.6:.75).addScaledVector(q.t,ok?clamp(l.x,-.4,.4):0);
+}
+/* where to step now, as a velocity */
+function steer(a,dt){
+  a.think-=dt;a.doorCd-=dt;a.jump=false;
+  if(mode==='play')mischief(a,dt);
+  if(a.think<=0)think(a);
+  if(a.stun>0){a.stun-=dt;return V()}
+  if(a.perch&&!a.goDoor){const w=perched(a,dt);if(w)return w}
+  if(a.commit){
+    const c=a.commit;c.t-=dt;if(a.ground&&!a.leave)c.on+=dt;
+    if(c.t>0&&c.on<.12)return c.d.clone().multiplyScalar(hunts(a)?lv(a).run:lv(a).flee);
+    a.commit=null;a.path=null;a.think=0;
+  }
+  /* out of a door at full tilt, the way it faces, before choosing where to go */
+  if(a.exitT>0&&(a.exitT-=dt)>0&&!a.goDoor&&a.walk&&clearLine(a.pos.x,a.pos.z,a.pos.x+a.walk.x*1.6,a.pos.z+a.walk.z*1.6)&&Math.abs(a.pos.x+a.walk.x*1.6)<R-.4&&Math.abs(a.pos.z+a.walk.z*1.6)<R-.4&&(hunts(a)||a.walk.dot(it.pos.clone().sub(a.pos).setY(0).normalize())<.5))return a.walk.clone().multiplyScalar(hunts(a)?lv(a).run:lv(a).flee);
+  if(a.dodgeHole){
+    const q=a.dodgeHole;if(q.off||!(q.sig>0)||!over(a,q,.6))a.dodgeHole=null;
+    else{const l=local(q,V(a.pos.x,q.p.y,a.pos.z));return q.t.clone().multiplyScalar(l.x<0?-1:1).setY(0).normalize().multiplyScalar(lv(a).run)}
+  }
+  let to=null;
+  if(a.goDoor&&(barred(a,a.goDoor)||(a.pos.y<-.1&&!isFloor(a.goDoor))))a.goDoor=null;
+  if(a.goDoor){
+    a.goT-=dt;
+    if(a.goT<0||!paired(a.goDoor)||local(a.goDoor,a.pos).d<-.6)a.goDoor=null;
+    else to=intoDoor(a,a.goDoor);
+  }
+  if(!to&&hunts(a)&&a.prey&&a.prey.pos.distanceTo(a.pos)<6&&clearLine(a.pos.x,a.pos.z,a.prey.pos.x,a.prey.pos.z))to=a.prey.pos.clone().addScaledVector(a.prey.v,lv(a).lead);
+  if(!to&&a.path&&a.path.length){
+    const P=a.path;
+    for(let m=Math.min(P.length-1,a.k+14);m>a.k;m--){
+      let ok=true;for(let i=a.k+1;i<=m;i++)if(P[i].q){ok=false;break}
+      if(ok&&clearLine(a.pos.x,a.pos.z,P[m].x,P[m].z)){a.k=m;break}
+    }
+    const n=P[a.k], next=P[a.k+1];
+    to=V(n.x,0,n.z);
+    if(Math.hypot(n.x-a.pos.x,n.z-a.pos.z)<(next&&next.q?.8:.55)&&next){
+      if(next.q){if(linked(next.q)){a.goDoor=next.q;a.goT=1.5;to=intoDoor(a,next.q)}else{a.think=0;a.path=null}}
+      else{a.k++;to=V(next.x,0,next.z)}
+    }
+  }
+  if(!to&&hf){think(a);if(a.path&&a.path.length){const n=a.path[Math.min(1,a.path.length-1)];to=V(n.x,0,n.z)}}
+  if(!to&&hf){land(a,true);return a.commit.d.clone().multiplyScalar(lv(a).flee)}
+  const w=to?to.sub(a.pos).setY(0):V();
+  const speed=a.pace_=hunts(a)?lv(a).run:lv(a).flee;
+  if(w.length()<.15)return V();
+  w.normalize();
+  /* wedged against something: hop and pick a new way */
+  a.stuck=Math.hypot(a.v.x,a.v.z)<.7?a.stuck+dt:0;
+  /* or pacing on the spot */
+  if(!a.mark||a.mark.distanceTo(a.pos)>.8){a.mark=a.pos.clone();a.markT=0}else a.markT+=dt;
+  if(!a.ground)a.stuck=a.markT=0;
+  if(a.stuck>.5||a.markT>.9){a.markT=0;a.stuck=0;a.jump=true;a.path=null;a.goDoor=null;a.think=0;a.dodge=.35;a.dodgeDir=w.clone().applyAxisAngle(Y,(Math.random()<.5?-1:1)*1.6)}
+  if((a.dodge=(a.dodge||0)-dt)>0)w.copy(a.dodgeDir);
+  return w.multiplyScalar(speed);
+}
+function botStrike(a,dt){
+  if(!hunts(a)||!a.prey||a.whip>0||a.numb>0){a.wind=0;return}
+  const r=whipTo(a,a.prey,RANGE-.1);
+  if(!r){
+    a.wind=0;
+    if(level>2&&mode==='play'){
+      const d=a.prey.pos.clone().sub(a.pos), len=d.length(), shut=a.v.clone().sub(a.prey.v).dot(d)/Math.max(.1,len);
+      if(len>RANGE&&len-.3-shut*.16<RANGE&&shut>2&&Math.abs(d.y)<1.2&&clearLine(a.pos.x,a.pos.z,a.prey.pos.x,a.prey.pos.z)){const g=a.prey.pos.clone().addScaledVector(a.prey.v,.16).sub(a.pos);a.yaw=Math.atan2(-g.x,-g.z);a.aimY=g.y/Math.max(.5,Math.hypot(g.x,g.z));lash(a);a.aimY=0}
+    }
+    return;
+  }
+  a.wind=(a.wind||0)+dt;
+  if(a.wind>lv(a).wind){a.yaw=Math.atan2(-r.dir.x,-r.dir.z);a.aimY=r.dir.y/Math.max(.2,Math.hypot(r.dir.x,r.dir.z));lash(a);a.aimY=0;a.wind=0}
+}
+const pace=a=>(mode==='learn'&&a.bot?.8:1)*(hunts(a)?HUNT+.045*hunger(a):1)*(a.reel>0?.35:1);
+/* sure = pick a direction and run even from level ground, for when every route is shut */
+function land(a,sure){
+  a.commit=null;
+  if(a.leapAt&&hunts(a)){const v=a.leapAt.pos.clone().sub(a.pos).setY(0);a.leapAt=null;if(v.length()<5){v.normalize();a.commit={d:v,t:.6,on:-.1};a.v.x=v.x*5;a.v.z=v.z*5;a.v.y=Math.max(a.v.y,1.5);a.yaw=Math.atan2(-v.x,-v.z);return}}
+  a.leapAt=null;if(!sure&&!a.leave&&a.pos.y<1.5)return;
+  const mark=hunts(a)?((a.prey&&a.prey.pos)||scent.seen):it.pos, to=mark?mark.clone().sub(a.pos).setY(0):V();
+  if(to.lengthSq()>.01)to.normalize();
+  let best=null;
+  for(let i=0;i<16;i++){
+    const g=i/16*6.2832,d=V(Math.sin(g),0,Math.cos(g)),x=a.pos.x+d.x*3,z=a.pos.z+d.z*3;
+    const k=d.dot(to)*(hunts(a)?1:-1)-(Math.abs(x)>R-.6||Math.abs(z)>R-.6?3:0)-(clearLine(a.pos.x+d.x*1.6,a.pos.z+d.z*1.6,x,z)?0:1.2)-(sure&&obstacles().some(b=>b.max.y>.3&&b.min.y<1.7&&b.distanceToPoint(V(a.pos.x+d.x*.7,a.pos.y+.8,a.pos.z+d.z*.7))<.28)?4:0);
+    const kk=k-(a.outN&&clock-a.cameT<.1&&d.dot(a.outN)<-.05?2.5:0);
+    if(!best||kk>best.k)best={k:kk,d};
+  }
+  a.commit={d:best.d,t:sure?.6:2.2,on:sure?-.5:0};
+  const push=a.leave||sure?0:4.5;a.v.x+=best.d.x*push;a.v.z+=best.d.z*push;a.yaw=Math.atan2(-best.d.x,-best.d.z);
+}
+/* eyes ahead: doors and holes in the way are weighed up once each (through, or round the nearer edge?), people are passed, and a hunter at arm's length is sidestepped */
+const looked={seen:0,round:0,through:0,blind:0,juke:0};
+function weave(a,w){
+  const sp=w.length();if(sp<1||a.goDoor||a.commit||a.perch||!a.ground)return w;
+  const dir=w.clone().divideScalar(sp), wit=lv(a).wit, plan=(a.path||[]).slice(a.k,a.k+4).map(n=>n.q);
+  for(const q of portals){
+    const back=barred(a,q);if(q.off||isCeil(q)||q.host||(plan.includes(q)&&!back))continue;
+    let edge=null,side=1;
+    if(flat(q)){
+      const l=local(q,V(a.pos.x,q.p.y,a.pos.z)), n=dir.dot(q.n);
+      if(l.d<=(back?-.05:0)||l.d>(back?1.6:3)||n>-.2||Math.abs(a.pos.y+1-q.p.y)>PH/2)continue;
+      const x=l.x+dir.dot(q.t)*l.d/-n;if(Math.abs(x)>PW/2+.15)continue;
+      side=x>=0?1:-1;edge=k=>q.p.clone().addScaledVector(q.t,k*(PW/2+.6));
+    }else{
+      if(a.pos.y>.5||over(a,q,0))continue;
+      let hit=false;for(let k=.4;k<=3&&!hit;k+=.4){const l=local(q,V(a.pos.x+dir.x*k,q.p.y,a.pos.z+dir.z*k));hit=Math.abs(l.x)<PW/2+.15&&Math.abs(l.y)<PH/2+.15}
+      if(!hit)continue;
+      const along=Math.abs(dir.dot(q.u))>Math.abs(dir.dot(q.t)), axis=along?q.t:q.u, half=(along?PW:PH)/2+.6, off=a.pos.clone().sub(q.p).setY(0).dot(axis);
+      side=off>=0?1:-1;edge=k=>q.p.clone().addScaledVector(axis,k*half);
+    }
+    const m=a.minds||(a.minds={});let c=m[q.i];
+    if(back&&(!c||c.act!=='round'||c.born!==q.born)){
+      const p=edge(side);if(Math.abs(p.x)>R-.5||Math.abs(p.z)>R-.5||blocked[cellOf(p.x,p.z)])side=-side;c=m[q.i]={born:q.born,act:'round',side};
+    }
+    if(!c||c.born!==q.born){
+      c=m[q.i]={born:q.born,act:'blind'};looked.seen++;
+      if(Math.random()<.3+.68*wit){
+        const o=q.other,out=o.off?a.pos:o.p.clone().addScaledVector(o.n,1), goal=hunts(a)?(a.prey?a.prey.pos:scent.seen):it.pos;
+        const now=goal?Math.hypot(goal.x-a.pos.x,goal.z-a.pos.z):0, then=goal?Math.hypot(goal.x-out.x,goal.z-out.z):0;
+        c.act=!o.off&&goal&&(hunts(a)?then<now-3-(q.by!==a?1.5:0):now<9&&then>now+3)?'through':'round';
+        if(c.act==='round'){const p=edge(side);if(Math.abs(p.x)>R-.5||Math.abs(p.z)>R-.5||blocked[cellOf(p.x,p.z)])side=-side;c.side=side}
+      }
+      looked[c.act]++;
+    }
+    if(c.act==='round'){const p=edge(c.side).sub(a.pos).setY(0);if(p.length()>.2)return p.normalize().multiplyScalar(sp)}
+    if(c.act==='through'&&flat(q)&&linked(q)){a.goDoor=q;a.goT=1.2}
+  }
+  if(!hunts(a)){
+    const to=a.pos.clone().sub(it.pos).setY(0), d=to.length();
+    if(a.jukeT>0)return a.jukeD.clone().multiplyScalar(sp);
+    if(d<3.2&&d>.1&&!(it.numb>0)&&!(before===a&&noBack>0)&&clock>(a.jukeN||0)){
+      to.divideScalar(d);const f=V(-Math.sin(it.yaw),0,-Math.cos(it.yaw));
+      if(f.dot(to)>.75){
+        a.jukeN=clock+.55+Math.random()*.4;
+        if(Math.random()<wit*.8){
+          const s1=V(-to.z,0,to.x), k=[1,-1].sort(()=>Math.random()-.5).find(k=>clearLine(a.pos.x,a.pos.z,a.pos.x+s1.x*k*1.8,a.pos.z+s1.z*k*1.8));
+          if(k){a.jukeD=s1.multiplyScalar(k*.9).addScaledVector(to,.45).normalize();a.jukeT=.26;looked.juke++;return a.jukeD.clone().multiplyScalar(sp)}
+        }
+      }
+    }
+  }
+  /* step round whoever is in the way */
+  for(const b of cast()){
+    if(b===a||(hunts(a)&&!hunts(b)&&!(b===before&&noBack>0)))continue;
+    const r=b.pos.clone().sub(a.pos).setY(0), d=r.length();if(d>1.5||d<.01||Math.abs(b.pos.y-a.pos.y)>1.5||r.dot(dir)<.2*d)continue;
+    const s1=V(-dir.z,0,dir.x), k=r.dot(s1)>0?-1:1;return dir.addScaledVector(s1,k*(1.5-d)*.9).normalize().multiplyScalar(sp);
+  }
+  return w;
+}
+/* jumping about, by habit. Same legs and same gravity as you: what they have is timing */
+const moves={hop:0,zig:0};
+function bounce(a,w){
+  a.landT=a.ground?(a.landT||0)+1/60:0;a.hopT=(a.hopT||0)-1/60;
+  const sp=w.length();
+  if(level<3||mode!=='play'||!a.habit||a.habit==='leap'||sp<4||a.goDoor||a.commit||a.dodgeHole||a.perch||a.leave||a.reel>0||a.pos.y<-.05)return w;
+  if((a.path||[]).slice(a.k,a.k+4).some(n=>n.q))return w;
+  const foe=hunts(a)?a.prey:it, gap=foe?foe.pos.distanceTo(a.pos):99, u=w.clone().divideScalar(sp);
+  const open=(d,l)=>Math.abs(a.pos.x+d.x*l)<R-.5&&Math.abs(a.pos.z+d.z*l)<R-.5&&clearLine(a.pos.x,a.pos.z,a.pos.x+d.x*l,a.pos.z+d.z*l);
+  if(a.habit==='hop'){
+    if(a.ground&&a.hopT<=0&&(!hunts(a)||gap>2.6)&&open(u,3)){a.jump=true;moves.hop++;a.hopT=gap<6?.72+Math.random()*.35:.9+Math.random()*1.3}
+    return w;
+  }
+  /* zigzag: plant a foot, cut the other way, leave the ground again */
+  if(hunts(a)&&gap<5)return w;
+  const turn=(hunts(a)?.3:gap<5?.85:gap<10?.6:.4);
+  if(a.ground&&a.landT<.02){a.zig=-a.zig;if(!open(u.clone().applyAxisAngle(Y,a.zig*turn),3.2))a.zig=-a.zig}
+  const d=u.clone().applyAxisAngle(Y,a.zig*turn);if(!open(d,2.4))return w;
+  if(a.ground&&a.landT>.11){a.jump=true;moves.zig++}
+  return d.multiplyScalar(sp);
+}
+function stepBot(a,dt){
+  a.jukeT=Math.max(0,(a.jukeT||0)-dt);
+  const w=playing()?bounce(a,weave(a,steer(a,dt))):V();
+  w.multiplyScalar(pace(a));
+  if(!a.pace_)a.pace_=6;
+  if(a.ground&&w.lengthSq()>1){
+    const u=w.clone().normalize(),x=a.pos.x+u.x*.75,z=a.pos.z+u.z*.75;
+    if(obstacles().some(b=>{const up=b.max.y-a.pos.y;return up>.25&&up<HOP+.02&&b.min.y<a.pos.y+1&&x>b.min.x-.1&&x<b.max.x+.1&&z>b.min.z-.1&&z<b.max.z+.1})){a.jump=true;climbs.hop++}
+  }
+  if(a.perch&&a.perch.hop&&a.ground)a.jump=true;
+  a.moving=w.lengthSq()>.01;if(a.moving)a.walk=w.clone().normalize();
+  const n=a.warped;stepBody(a,w,a.jump,dt);
+  if(a.warped!==n){if(!a.perch)land(a);else{a.commit=null;const b=topUnder(a.pos),h=b?Math.max(b.max.x-b.min.x,b.max.z-b.min.z)/2:1,v=Math.hypot(a.v.x,a.v.z)||1,k=Math.min(1,(.4+h*1.3)/v);a.v.x*=k;a.v.z*=k}a.exitT=a.commit?0:hunts(a)?.16:.35;a.path=null;a.goDoor=null;a.think=0}
+  if(a.moving&&!(a===pl)){const want=a.walk?Math.atan2(-a.walk.x,-a.walk.z):Math.atan2(-a.v.x,-a.v.z);a.yaw+=Math.atan2(Math.sin(want-a.yaw),Math.cos(want-a.yaw))*Math.min(1,dt*10)}
+  else if(a===pl&&a.moving)a.yaw=Math.atan2(-a.v.x,-a.v.z);
+  if(playing())botStrike(a,dt);
+}
+/* a floating mage: cloth and hat trail behind every move, hands act on their own */
+const HV=V(), mixTo=(p,x,y,z,w)=>{p.x+=(x-p.x)*w;p.y+=(y-p.y)*w;p.z+=(z-p.z)*w};
+function pose(a,dt){
+  const g=a.t.group, sp=Math.hypot(a.v.x,a.v.z), ease=k=>1-Math.exp(-dt*k), hunter=hunts(a)&&(playing()||inGame()), own=a===pl;
+  a.gait+=(Math.min(1.1,sp/6.2)-a.gait)*ease(8);a.arms+=((hunter?1:0)-a.arms)*ease(6);
+  const was=a.stride;a.stride+=sp*dt*(2.9-.09*sp);
+  if(a.ground&&sp>1&&Math.floor(was/Math.PI)!==Math.floor(a.stride/Math.PI)&&mode!=='free')step_(a,sp);
+  a.air=(a.air||0)+((a.ground?0:1)-(a.air||0))*ease(10);a.wob=Math.max(a.reel>0?a.reel/REEL:0,(a.numb||0)/NUMB*.8);a.castL=Math.max(0,(a.castL||0)-dt);a.castR=Math.max(0,(a.castR||0)-dt);
+  /* motion as the body feels it: ahead / sideways / up, followed by springs so cloth swings past and settles */
+  const cy=Math.cos(a.yaw), sy=Math.sin(a.yaw), fwd=-(a.v.x*sy+a.v.z*cy), lat=a.v.x*cy-a.v.z*sy, d1=Math.min(dt,.03);
+  const turn=clamp(Math.atan2(Math.sin(a.yaw-(a.yawWas===undefined?a.yaw:a.yawWas)),Math.cos(a.yaw-(a.yawWas===undefined?a.yaw:a.yawWas)))/Math.max(dt,1e-3),-9,9);a.yawWas=a.yaw;
+  const S=a.sway||(a.sway={x:0,z:0,y:0,vx:0,vz:0,vy:0});
+  for(const [k,to] of [['x',clamp(fwd,-8,8)*.085],['z',clamp(lat,-8,8)*.075+turn*.045],['y',clamp(a.v.y,-10,10)*.06]]){S['v'+k]+=((to-S[k])*95-S['v'+k]*9)*d1;S[k]+=S['v'+k]*d1}
+  const p=a.stride, G=a.gait, sn=Math.sin(p), t=clock*1.7+a.pair*1.3, float=Math.sin(t)*.028+Math.sin(p*2)*.018*G;
+  const swing=clamp((a.swing||0)/SWING,0,1), hit=swing>0?Math.sin((1-swing)*Math.PI):0, side=swing>0?1-2*(1-swing):0;
+  const pc=Math.sin(Math.min(1,(a.pounce||0)/.75*1.25)*Math.PI/2), sh=Math.min(1,(a.shock||0)*4), fl=a.ground?0:Math.min(1,(a.fall||0)*2), arc=t=>{const e=1-t/CAST;return t>0?(e<.25?e/.25:1-Math.pow((e-.25)/.75,2)):0}, cL=arc(a.castL), cR=arc(a.castR), cast_=Math.max(cL,cR), both=Math.min(cL,cR); /* a quick thrust, then an easy recovery */
+  for(const r of a.rigs){
+    r.rig.position.y=.92+(own?0:float);
+    if(!own){
+      r.rig.rotation.set(-S.x*(.5+.22*a.arms)-.09*a.arms-.4*pc+.4*sh,0,-S.z*.28+Math.sin(clock*15)*.24*a.wob+(fl>0?Math.sin(clock*11)*.5*fl:0));
+      r.rig.scale.setScalar(1+.05*a.arms+.16*pc);
+      r.head.rotation.set(S.x*.42+.1*a.arms+.35*pc-.3*sh,Math.sin(t*.6)*.12*(1-G),S.z*.12+Math.sin(clock*13)*.2*a.wob);
+    }
+    r.skirt1.rotation.set(S.x*.55+S.y*.05,0,S.z*.55+Math.sin(p)*.05*G);
+    r.skirt2.rotation.set(S.x*.6+Math.sin(p*1.0+.8)*.07*G,Math.sin(t*.8)*.08,S.z*.6+Math.sin(p-.7)*.09*G);
+    const puff=1-clamp(S.y,-.5,.5)*.35;r.skirt1.scale.set(puff,1,puff);r.skirt2.scale.set(puff,1,puff);
+    r.wisp.rotation.set(S.x*.5,t*2,S.z*.5);r.wisp.scale.y=1+.25*Math.sin(clock*9+a.pair)+.5*G;
+    r.halo.rotation.z=clock*(.7+2.2*a.arms+5*pc+8*cast_);r.halo.scale.setScalar(1+.05*Math.sin(t*2)+.28*pc+.3*cast_);
+    r.hat1.rotation.set(S.x*.2-S.y*.06,0,S.z*.16);
+    r.hat2.rotation.set(.22+S.x*.45-S.y*.16,0,S.z*.4+Math.sin(t)*.05);
+    r.hat3.rotation.set(.38+S.x*.7-S.y*.3+Math.sin(t*1.1)*.06,0,S.z*.6+.18);
+    for(const [h,k] of [[r.handL,-1],[r.handR,1]]){
+      const drift=Math.sin(t*1.2+k)*.018, c=h.position, act=k>0?1:.35;
+      if(own){c.set(k*(.265+.012*G),.36+drift*.5+Math.abs(sn)*.014*G,-.5+k*sn*.035*G);h.rotation.set(.5,k*.16,k*-.22)}
+      else{
+        c.set(k*(.33+.03*G),.06+drift+.09*G*Math.max(0,k*sn),-.1-k*sn*.24*G+S.x*.1);h.rotation.set(-.5+.5*G,k*.1,k*-.35);
+        mixTo(c,k*.27,.3+drift+k*sn*.04*G,-.46,a.arms);h.rotation.x+=(.35-h.rotation.x)*a.arms;
+      }
+      /* each hand throws its own door: left for blue and green, right for orange and pink; a quick door takes both, sweeping apart */
+      const cs=k<0?cL:cR, rest=(k<0?cR:cL)*(1-cs), e=1-(k<0?a.castL:a.castR)/CAST;
+      if(cs>0){mixTo(c,k*(both>.05?.1+.24*e:own?.12:.14),(own?.47:.38)+(both>.05?.05:0),own?-.68:-.62,cs*.95);h.rotation.x+=(1.35-h.rotation.x)*cs;h.rotation.z+=(k*(both>.05?-.7*e:.35)-h.rotation.z)*cs;h.rotation.y+=(k*-.12-h.rotation.y)*cs}
+      else if(rest>.02){c.z+=.09*rest;c.y-=.05*rest;c.x+=k*.04*rest}
+      const ru=h.userData.rune;if(ru){ru.visible=cs>.02;if(ru.visible){ru.material.color.setHex((k<0?a.runeL:a.runeR)||a.color);ru.material.opacity=Math.min(1,cs*1.15);ru.rotation.y=k*e*5;ru.scale.setScalar(.35+1.05*Math.min(1,e*2.6))}}
+      if(pc>0){mixTo(c,k*(own?.36:.58),own?.52:.66,own?-.46:-.4,pc);h.rotation.x+=(1.1-h.rotation.x)*pc;h.rotation.z+=(k*-.5-h.rotation.z)*pc}
+      if(sh>0){mixTo(c,k*(own?.17:.14),own?.6:.58,own?-.4:-.3,sh);h.rotation.x+=(1.45-h.rotation.x)*sh}
+      if(fl>0)mixTo(c,k*(own?.4:.55)+Math.sin(clock*19+k)*.08,(own?.5:.72)+Math.sin(clock*17+k*1.7)*.16,own?-.42:-.05,fl);
+      const ch=Math.min(1,(a.cheer||0)*5);if(ch>0&&k>0&&hit<=0){mixTo(c,own?.2:.34,(own?.56:.78)+Math.sin(clock*16)*.03,own?-.5:-.12,ch);h.rotation.x+=(1.5-h.rotation.x)*ch;h.rotation.z+=(.3-h.rotation.z)*ch}
+      if(hit>0&&k>0){mixTo(c,.55*side,own?.44:.32,own?-.58:-.62,hit);h.rotation.y+=side*.8*hit}
+    }
+  }
+  g.position.copy(a.pos);g.rotation.y=a.yaw;
+}
+
+/* ---------- sound ---------- */
+let ac=null, mute=false, main=null, mood=null, moody=false;
+const WIDE=107, tune={vol:80,mood:100,fov:WIDE}, SPAN={vol:[0,100,5],mood:[0,100,5],fov:[80,130,1]};       /* fov is counted across a 16:9 screen, as shooters do */
+let calmMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lens=()=>2*Math.atan(Math.tan(tune.fov*Math.PI/360)*9/16)*180/Math.PI;
+try{const m=JSON.parse(localStorage.getItem('portal-set')||'{}');for(const k in tune)if(m[k]!==undefined)tune[k]=clamp(+m[k]||0,SPAN[k][0],SPAN[k][1]);mute=!!m.mute;if(m.calm!==undefined)calmMotion=!!m.calm}catch(_){}
+const keepTune=()=>{try{localStorage.setItem('portal-set',JSON.stringify({vol:tune.vol,mood:tune.mood,fov:tune.fov,mute,calm:calmMotion}))}catch(_){}};
+/* the ear hears in ratios, so the sliders are squared; 80 is the loudness the game was made at */
+function mix(){if(!main)return;const t=ac.currentTime;main.gain.setTargetAtTime(mute?0:(tune.vol/80)**2,t,.02);mood.gain.setTargetAtTime((tune.mood/100)**2,t,.02)}
+function wake(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(!main){main=ac.createGain();mood=ac.createGain();mood.connect(main);main.connect(ac.destination);mix()}if(ac.state==='suspended')ac.resume()}catch(_){}}
+function tone(f0,f1,len,vol,type='sine',delay=0){
+  if(!ac||mute||vol<.005)return;
+  const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(g).connect(moody?mood:main);o.start(t);o.stop(t+len+.02);
+}
+function sound(kind,at){
+  const vol=at?clamp(1.15-at.distanceTo(pl.pos)/16,0,1):1;
+  if(kind==='crack'){tone(2400,180,.09,.22*vol,'square');tone(700,90,.16,.18*vol,'sawtooth',.02)}
+  if(kind==='door'){tone(1300,900,.05,.1*vol,'square');tone(180,420,.12,.14*vol,'triangle')}
+  if(kind==='open'){tone(260,760,.2,.16*vol,'triangle');hiss(.18,1800,.1*vol)}
+  if(kind==='warp'){hiss(.3,700,.25);tone(420,120,.28,.14,'sine')}
+  if(kind==='hit'){tone(150,38,.4,.75*vol);hiss(.16,900,.5*vol);tone(90,45,.6,.35*vol,'sawtooth',.03)}
+  if(kind==='scare'){[196,207,311,466].forEach((f,i)=>tone(f*1.5,f*(i%2?1.62:1.3),.55,.17*vol,'sawtooth',i*.008));tone(120,30,.8,.7*vol);hiss(.5,1500,.4*vol)}
+  if(kind==='rift'){tone(60,320,.5,.45*vol,'sawtooth');tone(90,480,.5,.2*vol,'square',.04);hiss(.5,500,.4*vol)}
+  if(kind==='kill'||kind==='slay'){
+    const S=kind==='slay';
+    tone(190,34,.42,.95);tone(95,30,.7,.6,'triangle');hiss(.09,3600,.5);hiss(.22,900,.55);tone(2100,240,.07,.32,'square');            /* crack and thump */
+    [784,1175].forEach((f,i)=>tone(f,f,.16,.2,'triangle',.07+i*.07));                                                        /* confirm */
+    if(S){tone(60,26,1.2,.8,'sine',.03);[523,784,1047,1568].forEach((f,i)=>{tone(f,f*1.003,.5-.05*i,.17,'sawtooth',.16+i*.075);tone(f*2,f*2,.28,.06,'sine',.16+i*.075)});hiss(.7,5200,.16)}
+  }
+  if(kind==='charged'){tone(620,620,.07,.1,'triangle');tone(930,930,.1,.1,'triangle',.06)}
+  if(kind==='zap'){tone(1900,300,.12,.16*vol,'square');tone(2600,500,.09,.1*vol,'sawtooth',.05);hiss(.14,3200,.16*vol)}
+  if(kind==='take')tone(320,520,.09,.12,'triangle');
+  if(kind==='toss'){hiss(.16,1100,.14);tone(300,140,.12,.08,'triangle')}
+  if(kind==='trap')[0,.13,.26,.39].forEach(d=>tone(880,620,.08,.2*vol,'square',d));
+  if(kind==='hunter'){tone(70,46,1.1,.5,'sawtooth');tone(105,70,1.1,.25,'sawtooth')}
+  if(kind==='tick')tone(660,640,.09,.2);
+  if(kind==='go')tone(660,990,.3,.25);
+}
+let noise=null;
+function hiss(len,freq,vol){
+  if(!ac||mute||vol<.004)return;
+  if(!noise){noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noise;f.type='bandpass';f.frequency.value=freq;f.Q.value=.9;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  s.connect(f).connect(g).connect(main);s.start(t,Math.random()*.5,len+.02);
+}
+/* footsteps: you hear the hunter's heavy ones from much further off */
+function step_(a,sp){
+  const own=a===pl, heavy=hunts(a)&&!own, d=own?0:a.pos.distanceTo(pl.pos), v=own?.05:clamp(1-d/(heavy?15:8),0,1)*(heavy?.5:.1);
+  if(v<.004)return;hiss(heavy?.12:.06,heavy?170:420,v*(own?1:sp/6));if(heavy)tone(85,40,.13,v*.7);
+}
+/* a low chord under everything, swelling with danger */
+let drone=null;
+function hum(dt){
+  if(!ac)return;
+  if(!drone){
+    const g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=160;g.gain.value=0;
+    [55,55.6,82.6].forEach(q=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=q;o.connect(f);o.start()});f.connect(g).connect(mood);drone={g,f};
+  }
+  const live=playing()&&!mute&&mode!=='learn', hunter=hunts(pl), k=hunter?.45:fear.k;
+  drone.g.gain.setTargetAtTime(live?.018+.1*k+(left<15?.03:0):0,ac.currentTime,.4);drone.f.frequency.setTargetAtTime(150+380*k+(left<15?120:0),ac.currentTime,.4);
+}
+/* lub-dub: harder and faster the closer the hunter is */
+function beat(k){moody=true;tone(95,48,.16,.25+.65*k,'sine');tone(190,80,.07,.06+.2*k,'triangle');tone(80,42,.18,.18+.5*k,'sine',.16-.05*k);moody=false}
+
+/* ---------- bursting out of a door ---------- */
+const NEAR=6.5, bursts=[];
+const burstMat=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,
+  blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
+for(let i=0;i<6;i++){
+  const g=new THREE.Group(), m=burstMat(0xff2414), rings=[0,1].map(()=>{const r=new THREE.Mesh(new THREE.RingGeometry(.86,1,48),m);g.add(r);return r});
+  const bits=Array.from({length:22},()=>{const b=new THREE.Mesh(new THREE.OctahedronGeometry(.07,0),m);b.v=V();g.add(b);return b});
+  g.visible=false;scene.add(g);bursts.push({g,m,rings,bits,t:0});
+}
+let numbed=0, nextBurst=0, scareCd=0, jolt=0;
+function burst(q,red){
+  const b=bursts[nextBurst=(nextBurst+1)%bursts.length];b.t=.7;b.g.visible=true;b.g.position.copy(q.p);b.g.quaternion.copy(q.quat);b.m.color.setHex(red?0xff2414:q.color);
+  for(const p of b.bits){const a=Math.random()*6.283;p.position.set(Math.cos(a)*.75,Math.sin(a)*1.2,.05);p.v.set(Math.cos(a)*(1+Math.random()*3),Math.sin(a)*(1+Math.random()*3)+1,2+Math.random()*7);p.rotation.set(a,a*2,0)}
+}
+function tickBursts(dt){
+  scareCd-=dt;jolt=Math.max(0,jolt-dt*2.2);
+  for(const a of agents){a.pounce=Math.max(0,(a.pounce||0)-dt);a.shock=Math.max(0,(a.shock||0)-dt);a.fall=a.ground&&a.fall<1.1?0:Math.max(0,(a.fall||0)-dt);a.cheer=Math.max(0,(a.cheer||0)-dt)}
+  for(const b of bursts){
+    if(b.t<=0)continue;b.t-=dt;const k=1-Math.max(0,b.t)/.7;b.g.visible=b.t>0;b.m.opacity=.95*Math.pow(1-k,1.4);
+    b.rings.forEach((r,i)=>{const e=1-Math.pow(1-k,3);r.scale.set((.7+(1.7+i)*e),(1.1+(2+i)*e),1);r.position.z=.1+e*(1.6-i*1.2)});
+    for(const p of b.bits){p.v.y-=6*dt;p.position.addScaledVector(p.v,dt);p.rotation.x+=dt*9;p.scale.setScalar(Math.max(.01,1-k))}
+  }
+}
+/* someone has just come out of door b, having gone in through q */
+const NUMB=.45;
+function arrive(a,q,b){
+  if(hunts(a)&&q.by&&q.by!==a){a.numb=NUMB;a.swing=0;a.wind=0;sound('zap',a.pos);if(a===pl)numbed=.6}
+  if(q.kind&&q.by!==a&&!isFloor(q)){
+    if(a===pl)say(q.by.name+(q.kind==='prank'?'วาปคุณไปหาผู้ล่า!':hunts(q.by)?'ดูดคุณมาหาตัว!':'เอาประตูมาดักคุณ!'));
+    else if(q.by===pl)say('ส่ง'+a.name+'ไปอีกฝั่งแล้ว');
+    else if(hunts(a)&&a.pos.distanceTo(pl.pos)<7.5)say(q.by.name+'ส่งผู้ล่ามาหาคุณ!');
+    if(hunts(q.by)&&!hunts(a))reward(q.by,'trap');
+  }
+  a.cameBy=q.pair;a.cameT=clock;a.outN=flat(b)?b.n.clone():null;
+  if(hunts(a)&&q.by===a){a.sprung=clock;a.sprungBy=q.pair>=RIFT?'rift':isCeil(b)?'sky':'door'}
+  if(hunts(a)||hunters.some(h=>h.scent&&h.scent.target===a))hfT=0;
+  if(a===pl&&hunts(a))pl.guide=isFloor(b)||isCeil(b)?.9:.5;
+  if(isFloor(q)&&q.by&&q.by!==a){
+    a.fall=1.3;burst(b,false);
+    if(q.by===pl){stats.drops++;say('ส่ง'+a.name+'ไปอีกฝั่งแล้ว')}else if(a===pl)say(hunts(q.by)?q.by.name+'ดูดคุณลงหลุม!':'ตกหลุมของ'+q.by.name);
+    if(hunts(q.by)&&!hunts(a)){reward(q.by,'trap');if(a===pl){slow=.3;jolt=.8;sound('scare')}}
+    else if(hunts(a)&&q.by!==pl&&a.pos.distanceTo(pl.pos)<7.5)say(q.by.name+'ส่งผู้ล่ามาหาคุณ!');
+  }
+  if(!hunts(a))return;
+  const face=b.n, prey=cast().filter(c=>!hunts(c)&&!(c===before&&noBack>0)).map(c=>({c,d:c.pos.distanceTo(a.pos)})).filter(x=>x.d<NEAR&&(isFloor(b)||isCeil(b)||x.c.pos.clone().sub(a.pos).dot(face)>-.5)).sort((x,y)=>x.d-y.d)[0];
+  if(!prey){burst(b,true);return}
+  a.pounce=.75;burst(b,true);prey.c.shock=.55;reward(a,'ambush');if(prey.c.bot&&clock-(prey.c.stunAt||-9)>3){prey.c.stun=.2;prey.c.stunAt=clock}
+  if(scareCd>0)return;
+  if(prey.c===pl){scareCd=2.5;slow=.38;jolt=1;punch=1.2;flash=1;sound('scare');beat(1);stats.scares++}
+  else if(a===pl){scareCd=2.5;slow=.2;jolt=.35;punch=1;sound('scare');stats.ambush++;say('ดักหน้า'+prey.c.name+'!')}
+  else sound('scare',a.pos);
+}
+
+/* ---------- what you feel ---------- */
+const fear={k:0,on:false,next:0,pulse:0};
+let guideOn=true;try{guideOn=localStorage.getItem('portal-guide')!=='off'}catch(_){}
+/* the direction the scent leaves your feet in (null when there is none) */
+function scentWay(){
+  if(!shown||!shown.length)return null;
+  const r=shown[0];let len=0,i=1;for(;i<NP;i++){len+=Math.hypot(r[i].x-r[i-1].x,r[i].z-r[i-1].z);if(len>2.2)break}
+  const p=r[Math.min(i,NP-1)], d=V(p.x-pl.pos.x,0,p.z-pl.pos.z);
+  if(d.length()<.45){const q=usedDoor;return q&&flat(q)?q.n.clone().negate():null}
+  return d.normalize();
+}
+let rush=0, turnV=0; /* turnV = how fast the view is being turned: it gathers speed and settles, never snaps */
+function setGuide(on){guideOn=on;try{localStorage.setItem('portal-guide',on?'on':'off')}catch(_){}}
+function guide(dt){
+  const d=hunts(pl)&&playing()&&scent.show?scentWay():null, el=$('way');
+  let off=0;if(d){const want=Math.atan2(-d.x,-d.z);off=Math.atan2(Math.sin(want-pl.yaw),Math.cos(want-pl.yaw))}
+  if(pl.guide>0){
+    pl.guide-=dt;
+    if(d&&guideOn){const h=Math.min(dt,.04);turnV+=(off*150-turnV*23)*h;turnV=clamp(turnV,-9,9);const go=turnV*h;pl.yaw+=go;off-=go;pl.pitch+=(-.1-pl.pitch)*(1-Math.exp(-h*6))}else turnV=0;
+  }else turnV=0;
+  const away=d&&Math.abs(off)>.6;
+  el.style.opacity=away?1:0;if(away)el.style.transform=`rotate(${(-off*57.3).toFixed(0)}deg)`;
+}
+let pale=0, flash=0, punch=0, fov=75, wasWarps=0;
+function feel(dt){
+  let hunted=false,want=0;
+  if(playing()&&!hunts(pl))for(const h of hunters)if(h.scent&&h.scent.target===pl){hunted=true;focus(h);if(h.scent.lock>0)want=Math.max(want,clamp((SNIFF-reachOf(pl))/(SNIFF-RANGE),0,1))}
+  if(playing())attend(pl);
+  fear.on=hunted;fear.k+=(want-fear.k)*Math.min(1,dt*4);
+  fear.next-=dt;fear.pulse=Math.max(0,fear.pulse-dt*3);
+  if(hunted&&fear.next<=0){beat(fear.k);fear.pulse=1;fear.next=1.05-.72*fear.k}
+  flash=Math.max(0,flash-dt*1.4);punch=Math.max(0,punch-dt*2.6);hum(dt);
+  if(warps!==wasWarps){wasWarps=warps;stats.warps++;sound('warp');if(!calmMotion)rush=1}
+  rush=Math.max(0,rush-dt*2.6);
+  const sp=Math.hypot(pl.v.x,pl.v.z), wide=calmMotion?lens():Math.min(112,lens()+clamp((sp-4)/3,0,1)*7+(hunts(pl)&&playing()?3:0)+punch*6+9*Math.sin(Math.PI*rush));
+  fov+=(wide-fov)*Math.min(1,dt*7);if(Math.abs(camera.fov-fov)>.02){camera.fov=fov;camera.updateProjectionMatrix()}
+  /* the hunter glows; in the dark that is how you see them coming */
+  embers.forEach((l,i)=>{const h=hunters[i], lit=playing()&&h&&h!==pl;l.intensity+=((lit?(scene.fog.far<100?2.2:.7):0)-l.intensity)*Math.min(1,dt*5);if(h)l.position.set(h.pos.x,h.pos.y+1.5,h.pos.z)});
+  embers.forEach((l,i)=>{neon.E.value[i].copy(l.position);neon.K.value[i]=clamp(l.intensity*(neon.dim?.9:1.6),0,2)});
+  {const t=clock*1.7,f=Math.sin(t*3.1)*Math.sin(t*7.7)*Math.sin(t*1.3);neon.power.value=neon.dim?(f>.55?.12:.42):1}
+  const target=((inGame()||mode==='learn')&&hunts(pl)?PALE:PALE*.5*fear.k)*(MAPS[mapNow].neon?.5:1); /* leave the neon some colour */
+  pale+=(target-pale)*Math.min(1,dt*3);
+}
+
+/* ---------- rounds ---------- */
+const SPOTS=[[12,-6],[-7,-13.5],[-13,6.5],[6,13]];
+const PLAN=[[3,0],[1,0],[2,0],[1,1],[3,1]]; /* map, lights out */
+const HABITS={hop:'ชอบกระโดด',bhop:'ชอบกระโดดหักหลบ',leap:'ชอบวาปไปข้างหน้า'};
+function dealHabits(){const l=['hop','bhop','leap',['hop','bhop','leap'][Math.floor(Math.random()*3)]].sort(()=>Math.random()-.5);bots.forEach((b,i)=>{b.habit=l[i];b.zig=1;b.landT=0;b.hopT=Math.random()})}
+function startGame(){
+  dealHabits();
+  document.body.classList.remove('help');clean();log.length=0;gained=0;feed=[];tally={};bots.forEach(b=>b.out=false);
+  agents.forEach(a=>a.score=0);round=0;order=agents.slice().sort(()=>Math.random()-.5);startRound();
+}
+function startRound(){
+  const [map,dark]=PLAN[round%PLAN.length];buildMap(map,dark);reset();buildGrid();mode='ready';wait=3.99;left=ROUND;scareCd=0;jolt=0;slow=0;
+  const first=order[round%order.length], pair=[first,order[(round+1)%order.length]].slice(0,hunterCount());let k=0;const spots=SPOTS.slice().sort(()=>Math.random()-.5), dens=[[-2,2],[2.5,-2.5]];
+  for(const a of agents){
+    const at=pair.includes(a)?dens[pair.indexOf(a)]:spots[k++], c=openCell(at[0],at[1]), x=cx(c), z=cz(c);
+    a.pos.set(x,0,z);a.v.set(0,0,0);a.yaw=Math.atan2(x-0,z-0);if(pair.includes(a))a.yaw=Math.random()*6.28;a.whip=a.reel=a.swing=a.numb=0;a.lastTag=a.lastFoe=a.oldFoe=a.sprung=undefined;a.cheer=0;a.trickT=Math.random()*1.5;a.last='';
+    if(a.bot){a.t.group.visible=true;a.path=null;a.commit=a.perch=null;a.goDoor=a.dodgeHole=null;a.stun=0;a.trickT=Math.random()*1.2;a.doorCd=2+Math.random()*3;a.prey=null;a.stuck=0;a.think=Math.random()*.3;a.fear=99}
+  }
+  become(first);
+  for(const h of pair.slice(1)){hunters.push(h);h.stint=0;h.back=0;h.rage=.25;h.cameBy=-1;h.scent=newScent();h.hf=null;h.before=null;h.noBack=0;paint(h,true);if(h===pl)sound('hunter')}
+  attend(pl);showOverlay();
+  card(MAPS[map].name+(dark?' · ไฟดับ':''),'ผู้ล่า: '+names(pair),2.6);
+}
+let cardT=0;
+function card(title,sub,len){$('card').innerHTML='<b>'+title+'</b><span>'+sub+'</span>';$('card').style.opacity=1;cardT=len}
+function freePlay(map=0){mode='free';hunters=[];it=null;buildMap(map,false);reset();resetScent();bots.forEach(b=>{b.out=true;b.t.group.visible=b.t.ghost.visible=false});paint(pl);showOverlay()}
+const tone_=(c,to,k)=>new THREE.Color(c).lerp(new THREE.Color(to),k);
+function paint(a,red=false){
+  const k=red?{shirt:new THREE.Color(0x4a0708),trim:new THREE.Color(0x8d1210),deep:new THREE.Color(0x190405),glove:new THREE.Color(0x2b0b0b),gold:new THREE.Color(0xff5a2a)}
+    :{shirt:new THREE.Color(a.color),trim:tone_(a.color,0xffffff,.45),deep:tone_(a.color,0x0c1024,.45),glove:new THREE.Color(0xf4f1e8),gold:new THREE.Color(0xffd873)};
+  const glow=red?new THREE.Color(0xff2a16):tone_(a.color,0xffffff,.55);
+  for(const [g,mats] of [[a.t.group,a.t.a],[a.t.ghost,a.t.b]])skins(g).forEach((m,i)=>{
+    const r=m.userData.role;
+    if(r==='light'||r==='visor')mats[i].color.copy(glow);
+    if(r==='solid'){
+      const at=m.geometry.attributes.color;
+      m.geometry.userData.spans.forEach(p=>{const t=k[p.role];if(t)for(let i=p.from;i<p.from+p.count;i++)at.setXYZ(i,t.r,t.g,t.b)});at.needsUpdate=true;
+    }
+    if(r==='horn')m.visible=red;
+  });
+}
+function menu(){freePlay(3);mode='menu';if(document.exitPointerLock)document.exitPointerLock();showOverlay()}
+function tickGame(dt){
+  if(mode==='learn')tickLearn(dt);
+  if(mode==='ready'){const n=Math.ceil(wait);wait-=dt;if(Math.ceil(wait)<n&&wait>0)sound('tick');if(wait<=0){mode='play';sound('go');showOverlay()}return}
+  if(mode==='between'){wait-=dt;if(wait<=0)startRound();return}
+  if(!playing())return;
+  for(const h of hunters)h.noBack=(h.noBack||0)-dt;
+  if(mode==='learn'){}
+  else{const was=Math.ceil(left);left-=dt;for(const h of hunters)h.score+=dt;if(left<10&&Math.ceil(left)<was)sound('tick');if(!hunts(pl)){stats.safe+=dt;stats.best=Math.max(stats.best,stats.safe)}}
+  numbed=Math.max(0,numbed-dt);
+  for(const a of cast()){a.numb=Math.max(0,(a.numb||0)-dt);a.whip-=dt;a.reel=Math.max(0,(a.reel||0)-dt)}
+  if(hunts(pl)&&keys.KeyV)lash(pl);
+  for(const a of cast())if(a.swing>0){
+    a.swing-=dt;if(hunts(a)&&strike(a))continue;
+    if(a.swing<=0&&hunts(a)&&!a.grazed){const g=cast().some(b=>!hunts(b)&&!(b===a.before&&a.noBack>0)&&whipTo(a,b,RANGE+.9));if(g){a.grazed=true;reward(a,'graze')}}
+    if(a.swing<=0&&a!==pl&&hunts(a)&&!hunts(pl)&&!(a.before===pl&&a.noBack>0)){const r=whipTo(a,pl,RANGE+1);if(r){stats.close++;slow=.22;punch=.5;say('เฉียดไปนิดเดียว!')}}
+  }
+  tickScent(dt);
+  for(const h of hunters){const was=hunger(h);h.stint+=dt;h.rage=Math.min(1,h.rage+dt/(h.scent.lock>0?9:24));
+    if(hunger(h)>was&&h===pl)say(['','กระหายล่า I','กระหายล่า II','กระหายล่า III'][hunger(h)]+' เร็วขึ้น')}
+  if(mode==='play'){if(hunts(pl)){if(scent.lock>0)gained+=dt/4}else gained+=dt/10}
+  if(mode==='play'&&left<=0){
+    left=0;for(const h of hunters)h.score+=PENALTY;round++;sound('hunter');
+    if(round>=ROUNDS){mode='end';settle();if(document.exitPointerLock)document.exitPointerLock()}else{mode='between';wait=5}
+    trail.visible=false;showOverlay();
+  }
+}
+
+/* ---------- lessons ---------- */
+let lesson=0, mem={}, shownLesson='';
+const touchy=()=>$('btns').style.display==='flex';
+const alone=()=>{hunters=[];it=null;resetScent();bots.forEach(b=>{b.out=true;b.t.group.visible=b.t.ghost.visible=false});paint(pl)};
+function pupil(x,z,hunter){
+  const b=bots[0];b.out=false;b.t.group.visible=true;b.pos.set(x,0,z);b.v.set(0,0,0);Object.assign(b,{path:null,goDoor:null,dodgeHole:null,stun:0,prey:null,think:0,doorCd:99,whip:0,reel:hunter?2:0,swing:0,fear:99});
+  become(hunter?b:pl);
+}
+const LESSONS=[
+  {say:'<b>WASD</b> เดิน กด <b>Shift</b> ค้างเพื่อวิ่ง ขยับเมาส์เพื่อหัน',touch:'ลากฝั่งซ้ายเพื่อเดิน ลากฝั่งขวาเพื่อหัน',go(){mem.d=0;mem.p=pl.pos.clone()},part(){mem.d+=mem.p.distanceTo(pl.pos)*(touchy()||keys.ShiftLeft||keys.ShiftRight?1:.3);mem.p.copy(pl.pos);return mem.d/18}},
+  {say:'<b>คลิกซ้าย</b>ที่กำแพงหนึ่ง <b>คลิกขวา</b>ที่อีกกำแพง แล้วเดินเข้าประตู',touch:'กด <b>ฟ้า</b> ที่กำแพงหนึ่ง กด <b>ส้ม</b> ที่อีกกำแพง แล้วเดินเข้าประตู',go(){mem.w=warps},part:()=>warps>mem.w?1:portals.filter(q=>!q.off).length*.3},
+  {say:'วิ่งไปทางไหนก็ได้ แล้ว<b>คลิกกลาง</b> ประตูจะเปิดดักหน้า ไปโผล่ตรงที่คุณเล็ง ทำให้ได้ 3 ครั้ง',touch:'วิ่งแล้วกด <b>ด่วน</b> ประตูจะเปิดดักหน้า ทำให้ได้ 3 ครั้ง',go(){mem.w=warps},part:()=>(warps-mem.w)/3},
+  {say:'กด <b>Q</b> ค้าง แล้วคลิกที่พื้น ประตูจะตั้งตรงแทนที่จะนอนราบ',touch:'กด <b>ตั้ง</b> แล้วกด <b>ฟ้า</b> ที่พื้น ประตูจะตั้งตรง',go(){mem.s=used.stand},part:()=>used.stand>mem.s?1:0},
+  {say:'กด <b>E</b> ค้าง แล้ววิ่งพร้อม<b>คลิกกลาง</b> บานปลายทางจะหันไปทางที่เล็ง โผล่แล้ววิ่งต่อทางเดิมได้เลย ทำให้ได้ 2 ครั้ง',touch:'กด <b>ตั้ง</b> จนขึ้นว่าบานพลิก แล้ววิ่งพร้อมกด <b>ด่วน</b> ทำให้ได้ 2 ครั้ง',go(){mem.s=used.flip;mem.w=warps},part:()=>Math.min(used.flip-mem.s,warps-mem.w)/2},
+  {say:'เปิดประตูหนึ่งคู่ แล้ว<b>เล็งผ่านประตู</b> วางบานของอีกคู่ไว้ฝั่งโน้น',go(){mem.s=used.beyond;touchUp=0},part:()=>used.beyond>mem.s?1:portals.filter(q=>!q.off).length*.3},
+  {say:'คุณคือผู้ล่า ตาม<b>เส้นแดง</b>ไป แล้วกด <b>V</b> ฟาดเมื่อวงเล็บใหญ่สองข้างจอเป็นสีแดง ใครอยู่ในวงเล็บคือโดน',touch:'คุณคือผู้ล่า ตาม<b>เส้นแดง</b>ไป แล้วกด <b>ฟาด</b> เมื่อวงเล็บใหญ่สองข้างจอเป็นสีแดง',go(){pupil(9,-13,false);mem.t=tags},part:()=>tags>mem.t?1:0},
+  {say:'คราวนี้คุณถูกล่า เสียงหัวใจบอกว่าเขาใกล้แค่ไหน <b>หนีให้รอด 20 วินาที</b>',go(){reset();pupil(11,-13,true);mem.s=20;mem.t=tags},part(dt){if(hunts(pl)){say('โดนแล้ว ลองใหม่อีกครั้ง');this.go()}mem.s-=dt;return 1-mem.s/20}}
+];
+const used={stand:0,beyond:0,flip:0};
+function learn(n=0){
+  if(mode!=='learn'){mode='learn';buildMap(0,false);reset();level=0}
+  lesson=n;alone();
+  if(n>=LESSONS.length){trained=true;keep();mode='taught';if(document.exitPointerLock)document.exitPointerLock();showOverlay();return}
+  mem={};LESSONS[n].go();showOverlay();
+}
+function tickLearn(dt){
+  const part=clamp(LESSONS[lesson].part(dt),0,1);mem.part=part;
+  if(part>=1&&!mem.done){mem.done=.9;sound('go');say('เยี่ยม')}
+  if(mem.done){mem.done-=dt;if(mem.done<=0)learn(lesson+1)}
+}
+
+/* what this game was worth, and how it compares with the last one at this level */
+function settle(){
+  const place=ranked().indexOf(pl), last=past[level], bonus=[60,35,20,10,10][place], from=xp;
+  gained=Math.round(gained+bonus);xp+=gained;life.games++;if(place===0)life.wins++;life.tags+=stats.tags;life.ambush+=stats.ambush;
+  report={gained,from,lvl:levelAt(xp).l-levelAt(from).l,rank:rankOf(xp),up:rankOf(xp)>rankOf(from),diff:last===undefined?null:last-pl.score,best:past['b'+level]===undefined||pl.score<past['b'+level]};
+  past[level]=pl.score;if(report.best)past['b'+level]=pl.score;keep();
+}
+/* the profile card; from = where the bar starts filling */
+function rankBar(from=null,full=false){
+  const a=levelAt(xp), b=from===null?a:levelAt(from), pct=v=>clamp(v.into/v.need*100,0,100).toFixed(1);
+  if(from!==null)setTimeout(()=>{const i=document.querySelector('#over .rank i.fill');if(i)i.style.width=pct(a)+'%'},120);
+  return `<div class="rank"><i class="badge" style="background:${hex(RANKS[robe][2])}">${a.l}</i><section><div><b>${RANKS[rankOf(xp)][1]}</b><span>เลเวล ${a.l}</span></div>
+    <em><i class="fill" style="width:${from===null?pct(a):a.l>b.l?0:pct(b)}%"></i></em><div><span>${Math.round(a.into)} / ${a.need} แต้ม</span>${full?`<span>เล่น ${life.games} · ชนะ ${life.wins} · ฟาดโดน ${life.tags}</span>`:''}</div></section></div>`;
+}
+/* ---------- panels ---------- */
+const $=id=>document.getElementById(id);
+const ranked=()=>agents.slice().sort((a,b)=>a.score-b.score);
+const table=()=>'<ol>'+ranked().map((a,i)=>`<li class="${a===pl?'you':''}"><b>${i+1}</b><i style="background:${hex(a.color)}"></i>${a.name}<span>${a.score.toFixed(1)} วิ</span></li>`).join('')+'</ol>';
+function showOverlay(){
+  const o=$('over');document.body.classList.toggle('game',inGame());document.body.classList.toggle('home',mode==='menu');
+  o.style.display=['menu','between','end','taught'].includes(mode)?'flex':'none';
+  document.body.classList.toggle('learn',mode==='learn');$('lesson').style.display=mode==='learn'?'block':'none';
+  if(mode==='menu')o.innerHTML=`<div><h1>ประตูคร่อมมิติ</h1><p>ผู้ล่า ${hunterCount()} ต่อเหยื่อ ${5-hunterCount()} ผ่านประตูมิติ รอบละ 90 วินาที 5 รอบ<br>ใครเป็นผู้ล่ารวมน้อยที่สุดชนะ · ประตูคู่ละ 3 วิ แล้วชาร์จ 3.5 วิ</p>
+    <div class="levels">${LEVELS.map((l,i)=>`<button data-level="${i}" class="${i===level?'pick':''}">${l.name}<small>${l.note}</small></button>`).join('')}</div>
+    ${trained?'<button data-go="game">เริ่มเล่น</button><button data-go="learn" class="soft">บทฝึก</button>':'<button data-go="learn">บทฝึกสำหรับผู้เล่นใหม่</button><button data-go="game" class="soft">เริ่มเล่น</button>'}<button data-go="free" class="soft">เล่นอิสระ</button><button data-go="set" class="soft">ตั้งค่า</button>
+    ${rankBar(null,true)}<div class="robes">${RANKS.map((r,i)=>`<button data-robe="${i}" class="${i===robe?'pick':''}" ${i>rankOf(xp)?'disabled':''} title="${r[3]}${i>rankOf(xp)?' ปลดล็อกที่เลเวล '+r[0]:''}" aria-label="ชุดสี${r[3]}" style="background:${hex(r[2])}"></button>`).join('')}</div>
+    <p class="keys"><b>V</b> ฟาดแส้ (กดค้างได้) · <b>R</b> ฉีกมิติตอนเป็นผู้ล่า · <b>Shift</b> วิ่ง · <b>คลิกกลาง</b> ประตูด่วน · <b>Q ค้าง</b> บานตั้งตรง · <b>E ค้าง</b> บานพลิกไปข้างหน้า<br><b>H</b> ดูปุ่มทั้งหมด · <b>O</b> ตั้งค่า · <b>M</b> ปิดเสียง · มีเสียงหัวใจ จอสั่น และรอบไฟดับ</p></div>`;
+  if(mode==='taught')o.innerHTML='<div><h1>ผ่านบทฝึกแล้ว</h1><p>ในเกมจริง ประตูแต่ละคู่ต้องชาร์จ 3.5 วิหลังปิด ใช้ให้คุ้ม<br>เลือกระดับไหนก็ได้ที่เมนู</p><button data-go="game">เริ่มเล่น</button><button data-go="menu" class="soft">เมนู</button></div>';
+  if(mode==='between')o.innerHTML=`<div><h2>จบรอบ ${round} จาก ${ROUNDS}</h2><p>${names(hunters)} เป็นผู้ล่าตอนหมดเวลา +${PENALTY} วิ</p>${table()}<p class="keys">รอบต่อไปเริ่มเอง</p></div>`;
+  if(mode==='end'){const w=ranked()[0];o.innerHTML=`<div><h1>${w===pl?'คุณชนะ':w.name+' ชนะ'}</h1><p>${names(hunters)} เป็นผู้ล่าตอนหมดเวลา +${PENALTY} วิ</p>${table()}${report?`<div class="gain"><b>+${report.gained} แต้มเวท</b>${report.lvl?`<p class="lvl">เลเวลอัป! เลเวล ${levelAt(xp).l}</p>`:''}${report.up?`<p>เลื่อนขั้นเป็น <b>${RANKS[report.rank][1]}</b> ได้ชุดสี${RANKS[report.rank][3]}</p>`:''}${report.diff===null?'':`<p>${Math.abs(report.diff)<.5?'ทำได้เท่าครั้งก่อน':report.diff>0?'ดีขึ้น '+report.diff.toFixed(0)+' วิ จากครั้งก่อน':'แย่ลง '+(-report.diff).toFixed(0)+' วิ จากครั้งก่อน'}${report.best&&report.diff>0?' ดีที่สุดของคุณ':''}</p>`}${tally.back>.5?`<p>ล่าดีจนได้เวลาคืน ${tally.back.toFixed(0)} วิ</p>`:''}</div>${rankBar(report.from)}`:''}<div class="facts"><span>รอดนานสุด<b>${stats.best.toFixed(0)} วิ</b></span><span>ฟาดโดน<b>${stats.tags} ครั้ง</b></span><span>เฉียดตาย<b>${stats.close} ครั้ง</b></span><span>ผ่านประตู<b>${stats.warps} ครั้ง</b></span><span>วาปฟาด<b>${stats.slay||0} ครั้ง</b></span><span>ส่งคนลงหลุม<b>${stats.drops} ครั้ง</b></span></div>${fresh?`<p>ปลดล็อกระดับ <b>${LEVELS[unlocked].name}</b> แล้ว</p><button data-go="next">ไประดับ ${LEVELS[unlocked].name}</button>`:''}<button data-go="game" class="${fresh?'soft':''}">เล่นอีกครั้ง</button><button data-go="menu" class="soft">เมนู</button></div>`}
+}
+$('over').addEventListener('click',e=>{
+  const dye=e.target.closest('[data-robe]');if(dye&&!dye.disabled){robe=+dye.dataset.robe;pl.color=RANKS[robe][2];paint(pl);keep();return showOverlay()}
+  const pick=e.target.closest('[data-level]');if(pick){level=chosen=+pick.dataset.level;keep();return showOverlay()}
+  const go=e.target.dataset&&e.target.dataset.go;if(!go)return;
+  wake();e.target.blur();
+  if(go==='set')return openSet();
+  if(go==='menu'){level=chosen;return menu()}
+  if(go!=='learn')level=chosen;
+  go==='free'?freePlay(3):go==='learn'?learn():startGame();
+  if(!matchMedia('(pointer:coarse)').matches){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}
+});
+let setOpen=false, relock=false;
+function openSet(){
+  if(setOpen)return;
+  relock=!!document.pointerLockElement;setOpen=true;for(const k in keys)keys[k]=0;wake();
+  if(document.pointerLockElement)document.exitPointerLock();if(drone)drone.g.gain.setTargetAtTime(0,ac.currentTime,.1);
+  const slide=(k,name,note)=>`<label><span>${name}<b id="n-${k}">${tune[k]}</b></span><input type="range" min="${SPAN[k][0]}" max="${SPAN[k][1]}" step="${SPAN[k][2]}" value="${tune[k]}" data-tune="${k}">${note?`<small>${note}</small>`:''}</label>`;
+  const flip=(k,name,on,note)=>`<label><span>${name}<input type="checkbox" data-flip="${k}" ${on?'checked':''}></span>${note?`<small>${note}</small>`:''}</label>`;
+  $('set').innerHTML='<div><h2>ตั้งค่า</h2>'+flip('sound','เปิดเสียง',!mute)+slide('vol','ความดังรวม')+slide('mood','เสียงหัวใจและเสียงบรรยากาศ')
+    +slide('fov','มุมมองกว้าง (FOV)','ยิ่งมากยิ่งเห็นรอบตัวกว้าง ค่าปกติ '+WIDE+' ถ้าเวียนหัวลองเพิ่มทีละนิด')
+    +flip('calm','ลดจอสั่นและจอซูม',calmMotion,'ช่วยเรื่องเวียนหัวได้อีกแรง')
+    +flip('guide','หันหน้าตามกลิ่นหลังวาป',guideOn,'ตอนเป็นผู้ล่า พอโผล่จากประตู กล้องจะหันไปทางเหยื่อให้เอง ปิดแล้วคุณหันเองทั้งหมด')+'<button id="setok">'+(inGame()||mode==='learn'?'เล่นต่อ':'เสร็จแล้ว')+'</button></div>';
+  $('set').style.display='flex';$('setok').focus({preventScroll:true});$('set').firstChild.scrollTop=0;
+}
+function closeSet(){
+  if(!setOpen)return;setOpen=false;$('set').style.display='none';last=performance.now();
+  if(relock&&!matchMedia('(pointer:coarse)').matches){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}
+}
+$('gear').addEventListener('click',()=>{$('gear').blur();openSet();relock=mode!=='menu'});
+for(const k of ['mousedown','mouseup','click','touchstart','touchmove','touchend','pointerdown','contextmenu','wheel'])$('set').addEventListener(k,e=>{e.stopPropagation();if(k==='click'&&(e.target.id==='setok'||e.target.id==='set'))closeSet()});
+$('set').addEventListener('input',e=>{const k=e.target.dataset.tune;if(!k)return;tune[k]=+e.target.value;$('n-'+k).textContent=tune[k];if(k==='fov'){fov=camera.fov=lens();camera.updateProjectionMatrix()}mix();keepTune()});
+for(const [k,on] of [['pointerdown',1],['pointerup',0],['pointercancel',0],['focusout',0]])$('set').addEventListener(k,e=>{if(!on||e.target.dataset.tune==='fov')$('set').classList.toggle('see',!!on)});
+$('set').addEventListener('change',e=>{
+  const d=e.target.dataset;
+  if(d.flip==='guide')setGuide(e.target.checked);
+  if(d.flip==='calm'){calmMotion=e.target.checked;keepTune()}
+  if(d.flip==='sound'){mute=!e.target.checked;mix();keepTune()}
+  if(d.tune==='mood')beat(.7);else if(d.tune==='vol'||(d.flip==='sound'&&!mute))sound('kill');      /* let them hear what they picked */
+});
+/* first in line for every key while the panel is up, so nothing happens in the game behind it */
+window.addEventListener('keydown',e=>{
+  if(setOpen){if(e.code==='Escape'||(e.code==='KeyO'&&!e.repeat)){e.preventDefault();closeSet()}e.stopImmediatePropagation();return}
+  if(e.code==='KeyO'&&!e.repeat&&mode!=='menu'){e.stopImmediatePropagation();openSet()}
+},true);
+$('menu').addEventListener('click',()=>{level=chosen;menu()});
+if(!document.fullscreenEnabled){$('full').style.display='none';document.body.classList.add('nofull')}
+$('full').addEventListener('click',async()=>{$('full').blur();try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen()}}catch(_){say('หน้านี้เปิดเต็มจอไม่ได้')}});
+addEventListener('keydown',e=>{if(e.repeat)return;
+  if(e.code==='KeyV')lash(pl);
+  if(e.code==='KeyT'){setGuide(!guideOn);say(guideOn?'หันตามกลิ่นเอง: เปิด':'หันตามกลิ่นเอง: ปิด')}
+  if(e.code==='KeyR'&&hunts(pl))rift(pl);
+  if(e.code==='KeyN'&&mode==='learn')learn(lesson+1);
+  if(e.code==='KeyH')document.body.classList.toggle('help');
+  if(e.code==='KeyM'){mute=!mute;mix();keepTune();say(mute?'ปิดเสียงแล้ว':'เปิดเสียงแล้ว')}});
+tap('bv',()=>lash(pl));tap('br',()=>rift(pl));
+const seen={};
+const put_=(id,key,val)=>{if(seen[id+key]!==val){seen[id+key]=val;key==='html'?$(id).innerHTML=val:key==='class'?$(id).className=val:$(id).style[key]=val}};
+let hudDt=.016;
+function hud(){
+  const veil=()=>put_('fear','opacity',(Math.max(flash*.8,fear.on?.12+fear.k*(.45+.4*fear.pulse):0)).toFixed(2));
+  if(mode==='learn'&&LESSONS[lesson]){const l=LESSONS[lesson];put_('lesson','html',`<small>บทฝึก ${lesson+1}/${LESSONS.length}</small>${touchy()&&l.touch||l.say}<em><i style="width:${Math.round((mem.part||0)*100)}%"></i></em><small>${touchy()?'':'กด N เพื่อข้าม'}</small>`);veil();return}
+  const g=inGame();if(!g){put_('fear','opacity',0);return}
+  if(killT>0&&(killT-=hudDt)<=0)$('kill').className='';
+  for(const l of log)l.t-=hudDt;while(log.length&&log[log.length-1].t<=0)log.pop();
+  put_('log','html',log.map(l=>`<div class="${l.me?'me':''}">${l.html}</div>`).join(''));
+  const hunter=hunts(pl);
+  put_('clock','html',mode==='ready'?String(Math.ceil(wait)):Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0'));
+  if(feed.length){feed.forEach(f=>f.t-=hudDt);feed=feed.filter(f=>f.t>0)}
+  put_('feed','html',feed.map(f=>`<div>${f.html}</div>`).join(''));
+  put_('rage','display',hunter&&playing()?'block':'none');
+  if(hunter){put_('rage','class',pl.rage>=1?'full':'');put_('ragebar','width',Math.round(pl.rage*100)+'%');put_('ragetext','html',(pl.rage>=1?'<b>R</b> ฉีกมิติไปดักหน้าเหยื่อ':'พลังล่า ใกล้เหยื่อยิ่งเต็มไว')+(hunger(pl)?' · กระหายล่า '+['','I','II','III'][hunger(pl)]:''))}
+  put_('role','html',hunter?(numbed>0?'<b>ชา!</b> ผ่านประตูคนอื่น ฟาดไม่ได้ชั่วครู่':'คุณคือผู้ล่า'+(hunters.length>1?'คู่กับ '+names(hunters.filter(h=>h!==pl)):'')+(pl.before&&pl.noBack>0&&!hunts(pl.before)?' ฟาด'+pl.before.name+'กลับไม่ได้':'')+' <b>กด V ฟาด</b>'):hunters.every(h=>spared(h,pl))?`ปลอดภัยชั่วคราว <b>${names(hunters)}</b> ฟาดคุณกลับไม่ได้`:`หนี! ผู้ล่าคือ <b>${names(hunters.filter(h=>!spared(h,pl)))}</b>`);
+  put_('role','class',hunter?'hunt':fear.on?'hunted':'');
+  put_('round','html','รอบ '+Math.min(ROUNDS,round+(mode==='play'||mode==='ready'?1:0))+'/'+ROUNDS);
+  put_('score','html',agents.map(a=>`<div class="${hunts(a)?'it':''}"><i style="background:${hex(a.color)}"></i>${a.name}<span>${Math.floor(a.score)}</span></div>`).join(''));
+  put_('fear','opacity',(Math.max(flash*.8,fear.on?.12+fear.k*(.45+.4*fear.pulse):0)).toFixed(2));
+}
+/* one call per drawn frame */
+function present(dt){
+  if(cardT>0&&(cardT-=dt)<=0)$('card').style.opacity=0;
+  feel(dt);
+  const show=playing()&&hunts(pl)&&scent.show&&hf;
+  trail.visible=!!show;lineMat.uniforms.time.value=clock;
+  if(show){layTrail(dt)}else{shown=null;oldMat.uniforms.fade.value=0}
+  const hunting=playing()&&hunts(pl);auraMats.forEach(m=>m.visible=hunting);if(hunting)for(const b of bots){const v=!spared(pl,b)&&!hunts(b);if(b.auras[0].visible!==v)b.auras.forEach(s=>s.visible=v)}
+  const mark=hunting&&!(pl.numb>0)?inCone(pl):null;
+  $('dot').className=hunting?mark?'reach':'hunt':'';
+  put_('cone','display',hunting?'block':'none');put_('prey','display',mark?'block':'none');
+  if(hunting){
+    /* CONE is an angle, so on screen its edge is a circle whose size follows the lens */
+    const r=Math.min(innerWidth/2-10,innerHeight/2*Math.tan(Math.acos(CONE))/Math.tan(camera.fov*Math.PI/360)), e=$('cone').firstChild;
+    put_('cone','class',pl.numb>0?'numb':mark?'reach':pl.whip>0?'wait':'');
+    const d=Math.round(r*2)+'px';if(e.style.width!==d){e.style.width=e.style.height=d;e.style.left=e.style.top=-Math.round(r)+'px'}
+    if(mark){const p=eye().add(mark.r.dir.clone().multiplyScalar(2)).project(camera);$('prey').style.transform=`translate(${((p.x+1)/2*innerWidth).toFixed(0)}px,${((1-p.y)/2*innerHeight).toFixed(0)}px)`}
+  }
+  guide(dt);hudDt=dt;hud();
+}
+/* final pass: fade the colours, except what was marked red */
+const postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1), postScene=new THREE.Scene();
+const postRT=renderer.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(4,4,{stencilBuffer:true}):new THREE.WebGLRenderTarget(4,4,{stencilBuffer:true});
+const postMat=new THREE.ShaderMaterial({depthTest:false,uniforms:{map:{value:postRT.texture},pale:{value:0}},
+  vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:'uniform sampler2D map;uniform float pale;varying vec2 u;void main(){vec4 c=texture2D(map,u);float g=dot(c.rgb,vec3(.3,.59,.11));gl_FragColor=vec4(mix(c.rgb,vec3(g)*(1.-.18*pale),pale*c.a),1.);}'});
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat));
+function finish(){
+  if(pale<.01){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
+  if(postRT.width!==res.x||postRT.height!==res.y)postRT.setSize(res.x,res.y);
+  postMat.uniforms.pale.value=pale;
+  renderer.setRenderTarget(postRT);renderer.render(scene,camera);
+  renderer.setRenderTarget(null);renderer.render(postScene,postCam);
+}
+
+const stateEl=document.getElementById('state');
+const pairsEl=document.getElementById('pairs'), btnsEl=document.getElementById('btns');
+let pairsShown='';
+pairsEl.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-slot]');if(b){e.preventDefault();toss(+b.dataset.slot)}});
+function drawPairs(){
+  let html=[0,1].map(k=>{
+    const chips=[0,1].map(i=>{const q=portals[2*k+i],c='#'+q.color.toString(16).padStart(6,'0');
+      return `<i style="border-color:${c};background:${q.off?'transparent':c}"></i>`}).join('');
+    const text=lockT[k]>0?'เปิดอยู่ '+lockT[k].toFixed(1)+' วิ':coolT[k]>0?'ชาร์จ '+coolT[k].toFixed(1)+' วิ':k===active?'ใช้อยู่ · ซ้าย/ขวา':'รอถัดไป';
+    return `<div class="${coolT[k]>0?'rest':k===active?'on':''}"><b>คู่ ${k+1}</b>${chips}<span>${text}</span><em style="width:${(coolT[k]>0?1-coolT[k]/RECHARGE:Math.min(1,lockT[k]/HOLD))*100}%"></em></div>`;
+  }).join('');
+  const note=flipped()?'<p>บานพลิก หันไปทางที่เล็ง</p>':upright()?'<p>บานตั้งตรง หันหาเรา</p>':'';html=note+'<nav>'+pockets.map((it,k)=>`<button data-slot="${k}" class="${it?'full':''}"><small>${k+1}</small>${it?it.icon:''}</button>`).join('')+'</nav>'+html;
+  if(html!==pairsShown)pairsEl.innerHTML=pairsShown=html;
+  pairsEl.style.bottom=btnsEl.style.display==='flex'?btnsEl.offsetHeight+28+'px':'10px';
+}
+function frame(dt){
+  if(mode==='menu')return;
+  step(dt);
+  bots.forEach(b=>{if(!b.out)pose(b,dt)});
+  agents.forEach((a,i)=>drawLash(i,dt));tickBursts(dt);
+  pose(pl,dt);
+  travellers.forEach(updateTraveller);
+  drawPairs();drawDials();
+  toast.t-=dt;
+  const msg=toast.t>0?toast.text:mode!=='free'?'':me.through?'คุณกำลังคร่อมสองฝั่ง':held&&held.t&&held.t.through?'ของในมือกำลังคาประตู':'';
+  stateEl.style.display=msg?'block':'none';stateEl.textContent=msg;
+}
+let last=performance.now(), running=true, lag=.016, drawn=0, sharp=Math.min(devicePixelRatio,1.5);
+function loop(now){
+  if(!running)return;
+  requestAnimationFrame(loop);                                /* asked for first, so one bad frame can never stop the game */
+  const dt=clamp((now-last)/1000,0,.05);last=now;
+  slow=Math.max(0,slow-dt);const pace=slow>0?.25:1; /* the blow hangs in the air for a moment */
+  if(!setOpen){for(let i=0;i<3;i++)frame(dt/3*pace);present(dt)}render();
+  /* a slow machine gets a softer picture instead of a jerky one */
+  lag+=(dt-lag)*.03;if(++drawn>90&&lag>.021&&sharp>.75){sharp-=.15;drawn=0;renderer.setPixelRatio(sharp);resize()}
+}
+menu();
+
+function warmUp(){
+  const tiny=new THREE.WebGLRenderTarget(4,4,{stencilBuffer:true}), was=[], plane=[new THREE.Plane(V(0,1,0),50)];
+  for(const m of [1,3]){
+    buildMap(m,false);
+    scene.traverse(o=>{was.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});
+    auraMats.forEach(a=>a.visible=true);
+    for(const cut of [plane,null]){travellers.forEach(t=>{t.a.concat(t.b).forEach(k=>k.clippingPlanes=cut)});renderer.setRenderTarget(tiny);renderer.render(scene,camera)}
+    was.reverse().forEach(([o,v,f])=>{o.visible=v;o.frustumCulled=f});was.length=0;
+  }
+  auraMats.forEach(a=>a.visible=false);postRT.setSize(res.x,res.y);renderer.setRenderTarget(postRT);renderer.render(postScene,postCam);renderer.setRenderTarget(null);tiny.dispose();
+}
+try{warmUp()}catch(e){console.warn(e)}
+last=performance.now();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
