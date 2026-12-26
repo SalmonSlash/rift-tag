@@ -631,7 +631,7 @@ function turnView(rot){
   if(Math.abs(f.y)>.65&&Math.abs(Math.asin(clamp(f.y,-1,1))-was)>.4){h=V(0,1,0).applyQuaternion(full);if(f.y>0)h.negate()}
   pl.yaw=Math.atan2(-h.x,-h.z);pl.pitch=clamp(Math.asin(clamp(f.y,-1,1)),-1.5,1.5);
   pl.tilt=full.multiply(Q().setFromEuler(new THREE.Euler(pl.pitch,pl.yaw,0,'YXZ')).invert());
-  {const lean=2*Math.acos(clamp(Math.abs(pl.tilt.w),0,1)), most=calmMotion?0:.45;if(lean>most)pl.tilt.slerp(Q(),1-most/lean)}
+  {const lean=2*Math.acos(clamp(Math.abs(pl.tilt.w),0,1)), most=calm()?0:.45;if(lean>most)pl.tilt.slerp(Q(),1-most/lean)}
   pl.settle=Math.abs(pl.pitch-was)>.5?.8:0; /* left staring at the sky or the floor: bring the view level by itself */
 }
 /* which door does the move a -> b go into? */
@@ -1184,7 +1184,7 @@ const crop=(t,r,cam)=>{
 function render(){
   camera.position.copy(eye());camera.quaternion.copy(view());
   if(fear.k>.01||jolt>.01){ /* trembling, worst at arm's length */
-    const a=fear.k*fear.k*(calmMotion?.005:.028)+jolt*jolt*(calmMotion?.008:.075), t=performance.now()/1000;
+    const a=fear.k*fear.k*(calm()?.005:.028)+jolt*jolt*(calm()?.008:.075), t=performance.now()/1000;
     camera.quaternion.multiply(Q().setFromEuler(new THREE.Euler(a*Math.sin(t*47)*Math.cos(t*13),a*Math.sin(t*41+1)*Math.cos(t*17),a*.8*Math.sin(t*37+2))));
   }
   camera.updateMatrixWorld();camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
@@ -1287,8 +1287,8 @@ let xp=0, robe=0, past={}, report=null, life={games:0,wins:0,tags:0,ambush:0};
 /* profile level: 60 points for the first step, 30 more for each one after */
 const levelAt=x=>{let l=1,need=60;while(x>=need){x-=need;l++;need+=30}return {l,into:x,need}};
 const rankOf=x=>RANKS.reduce((r,k,i)=>levelAt(x).l>=k[0]?i:r,0);
-let level=1, chosen=1, unlocked=3, trained=false; /* every level is open; the one picked is remembered */
-try{const m=JSON.parse(localStorage.getItem('portal-tag')||'{}');trained=!!m.trained;chosen=level=clamp(m.lvl===undefined?(m.life&&m.life.games>0?3:1):m.lvl|0,0,3);xp=Math.max(0,+m.xp||0);robe=clamp(m.robe|0,0,rankOf(xp));past=m.past&&typeof m.past==='object'?m.past:{};for(const k in life)life[k]=Math.max(0,+(m.life||{})[k]||0)}catch(_){}
+let level=0, chosen=0, unlocked=3, trained=false; /* every level is open; the one picked is remembered */
+try{const m=JSON.parse(localStorage.getItem('portal-tag')||'{}');trained=!!m.trained;chosen=level=clamp(m.lvl===undefined?(m.life&&m.life.games>0?3:0):m.lvl|0,0,3);xp=Math.max(0,+m.xp||0);robe=clamp(m.robe|0,0,rankOf(xp));past=m.past&&typeof m.past==='object'?m.past:{};for(const k in life)life[k]=Math.max(0,+(m.life||{})[k]||0)}catch(_){}
 const keep=()=>{try{localStorage.setItem('portal-tag',JSON.stringify({lvl:chosen,trained,xp:Math.round(xp),robe,past,life}))}catch(_){}};
 pl.color=RANKS[robe][2];
 const lv=a=>LEVELS[a===pl?1:level];
@@ -1939,7 +1939,7 @@ function mischief(a,dt){
   if(a.perch&&a.pos.y>.6)return; /* busy showing off */
   if(a.trickT>0||a.goDoor||a.commit||a.reel>0||!a.ground||!hf||freePair(a)===undefined||(a.warmup=a.warmup||0)>0)return;
   const L=lv(a), d=hunts(a)?0:reachOf(a), pick=[];
-  const fan=(a.habit==='leap'?2:1)*[.1,.35,.7,1][level], add=(name,w)=>{if(w>0&&(name!==a.last||name==='leap'))pick.push([name,w])};
+  const fan=(a.habit==='leap'?2:1)*[.1,.35,.7,1][level], add=(name,w)=>{if(w>0&&!(level===0&&['snare','pit','prank','swallow'].includes(name))&&(name!==a.last||name==='leap'))pick.push([name,w])};
   if(hunts(a)){
     const b=a.prey, k=b?reachOf(b):0;
     if(b&&b.pos.y>1.2){if(a.last==='storm')a.last='';if(a.upT>[4,1.6,.8,.3][level])add('storm',9)}
@@ -2204,6 +2204,7 @@ function pose(a,dt){
 let ac=null, mute=false, main=null, mood=null, moody=false;
 const WIDE=107, tune={vol:80,mood:100,fov:WIDE,sens:100}, SPAN={sens:[10,300,5],vol:[0,100,5],mood:[0,100,5],fov:[80,130,1]};       /* fov is counted across a 16:9 screen, as shooters do */
 let calmMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm=()=>calmMotion||level===0;      /* no shaking or zooming while somebody is still finding their feet */
 const lens=()=>2*Math.atan(Math.tan(tune.fov*Math.PI/360)*9/16)*180/Math.PI;
 try{const m=JSON.parse(localStorage.getItem('portal-set')||'{}');for(const k in tune)if(m[k]!==undefined)tune[k]=clamp(+m[k]||0,SPAN[k][0],SPAN[k][1]);mute=!!m.mute;if(m.calm!==undefined)calmMotion=!!m.calm;if(m.raw!==undefined)rawMouse=!!m.raw;if(m.binds&&typeof m.binds==='object')for(const [a] of ACTS)if(typeof m.binds[a]==='string')binds[a]=m.binds[a]}catch(_){}
 const keepTune=()=>{try{localStorage.setItem('portal-set',JSON.stringify({vol:tune.vol,mood:tune.mood,fov:tune.fov,sens:tune.sens,mute,calm:calmMotion,raw:rawMouse,binds}))}catch(_){}};
@@ -2341,6 +2342,10 @@ function guide(dt){
     pl.guide-=dt;
     if(d&&guideOn){const h=Math.min(dt,.04);turnV+=(off*150-turnV*23)*h;turnV=clamp(turnV,-9,9);const go=turnV*h;pl.yaw+=go;off-=go;pl.pitch+=(-.1-pl.pitch)*(1-Math.exp(-h*6))}else turnV=0;
   }else turnV=0;
+  if(!d&&level===0&&playing()&&!hunts(pl)&&it&&hunts(it)&&!spared(it,pl)&&it.pos.distanceTo(pl.pos)<16){
+    const x=it.pos.x-pl.pos.x,z=it.pos.z-pl.pos.z,w=Math.atan2(-x,-z),a=Math.atan2(Math.sin(w-pl.yaw),Math.cos(w-pl.yaw));
+    el.style.opacity=Math.abs(a)>.5?.95:0;el.style.transform=`rotate(${(-a*57.3).toFixed(0)}deg)`;return;
+  }
   const away=d&&Math.abs(off)>.6;
   el.style.opacity=away?1:0;if(away)el.style.transform=`rotate(${(-off*57.3).toFixed(0)}deg)`;
 }
@@ -2353,9 +2358,9 @@ function feel(dt){
   fear.next-=dt;fear.pulse=Math.max(0,fear.pulse-dt*3);
   if(hunted&&fear.next<=0){beat(fear.k);fear.pulse=1;fear.next=1.05-.72*fear.k}
   flash=Math.max(0,flash-dt*1.4);punch=Math.max(0,punch-dt*2.6);hum(dt);
-  if(warps!==wasWarps){wasWarps=warps;stats.warps++;sound('warp');if(!calmMotion)rush=1}
+  if(warps!==wasWarps){wasWarps=warps;stats.warps++;sound('warp');if(!calm())rush=1}
   rush=Math.max(0,rush-dt*2.6);
-  const sp=Math.hypot(pl.v.x,pl.v.z), wide=calmMotion?lens():Math.min(112,lens()+clamp((sp-4)/3,0,1)*7+(hunts(pl)&&playing()?3:0)+punch*6+9*Math.sin(Math.PI*rush));
+  const sp=Math.hypot(pl.v.x,pl.v.z), wide=calm()?lens():Math.min(112,lens()+clamp((sp-4)/3,0,1)*7+(hunts(pl)&&playing()?3:0)+punch*6+9*Math.sin(Math.PI*rush));
   fov+=(wide-fov)*Math.min(1,dt*7);if(Math.abs(camera.fov-fov)>.02){camera.fov=fov;camera.updateProjectionMatrix()}
   /* the hunter glows; in the dark that is how you see them coming */
   embers.forEach((l,i)=>{const h=hunters[i], lit=playing()&&h&&h!==pl;l.intensity+=((lit?(scene.fog.far<100?2.2:.7):0)-l.intensity)*Math.min(1,dt*5);if(h)l.position.set(h.pos.x,h.pos.y+1.5,h.pos.z)});
@@ -2367,7 +2372,7 @@ function feel(dt){
 
 /* ---------- rounds ---------- */
 const SPOTS=[[12,-6],[-7,-13.5],[-13,6.5],[6,13]];
-const PLAN=[[3,0],[1,0],[2,0],[1,1],[3,1]]; /* map, lights out */
+const PLAN=[[3,0],[1,0],[2,0],[1,1],[3,1]], GENTLE=[[1,0],[3,0],[2,0],[1,0],[3,0]]; /* map, lights out */
 const HABITS={hop:'ชอบกระโดด',bhop:'ชอบกระโดดหักหลบ',leap:'ชอบวาปไปข้างหน้า'};
 function dealHabits(){const l=['hop','bhop','leap',['hop','bhop','leap'][Math.floor(Math.random()*3)]].sort(()=>Math.random()-.5);bots.forEach((b,i)=>{b.habit=l[i];b.zig=1;b.landT=0;b.hopT=Math.random()})}
 function startGame(){
@@ -2376,7 +2381,7 @@ function startGame(){
   agents.forEach(a=>a.score=0);round=0;order=agents.slice().sort(()=>Math.random()-.5);startRound();
 }
 function startRound(){
-  const [map,dark]=PLAN[round%PLAN.length];buildMap(map,dark);reset();buildGrid();mode='ready';wait=3.99;left=ROUND;scareCd=0;jolt=0;slow=0;
+  const [map,dark]=(level===0?GENTLE:PLAN)[round%PLAN.length];buildMap(map,dark);reset();buildGrid();mode='ready';wait=3.99;left=ROUND;scareCd=0;jolt=0;slow=0;
   const first=order[round%order.length], pair=[first,order[(round+1)%order.length]].slice(0,hunterCount());let k=0;const spots=SPOTS.slice().sort(()=>Math.random()-.5), dens=[[-2,2],[2.5,-2.5]];
   for(const a of agents){
     const at=pair.includes(a)?dens[pair.indexOf(a)]:spots[k++], c=openCell(at[0],at[1]), x=cx(c), z=cz(c);
@@ -2453,14 +2458,16 @@ const LESSONS=[
   {say:'คราวนี้คุณถูกล่า เสียงหัวใจบอกว่าเขาใกล้แค่ไหน <b>หนีให้รอด 20 วินาที</b>',go(){reset();pupil(11,-13,true);mem.s=20;mem.t=tags},part(dt){if(hunts(pl)){say('โดนแล้ว ลองใหม่อีกครั้ง');this.go()}mem.s-=dt;return 1-mem.s/20}}
 ];
 const used={stand:0,beyond:0,flip:0};
-function learn(n=0){
+const BASIC=[0,2,6,7], FINER=[1,3,4,5];let course=BASIC;
+function learn(n=0,which=null){
+  if(which)course=which;
   if(mode!=='learn'){mode='learn';buildMap(0,false);reset();level=0}
   lesson=n;alone();
-  if(n>=LESSONS.length){trained=true;keep();mode='taught';if(document.exitPointerLock)document.exitPointerLock();showOverlay();return}
-  mem={};LESSONS[n].go();showOverlay();
+  if(n>=course.length){trained=true;keep();mode='taught';if(document.exitPointerLock)document.exitPointerLock();showOverlay();return}
+  mem={};LESSONS[course[n]].go();showOverlay();
 }
 function tickLearn(dt){
-  const part=clamp(LESSONS[lesson].part(dt),0,1);mem.part=part;
+  const part=clamp(LESSONS[course[lesson]].part(dt),0,1);mem.part=part;
   if(part>=1&&!mem.done){mem.done=.9;sound('go');say('เยี่ยม')}
   if(mem.done){mem.done-=dt;if(mem.done<=0)learn(lesson+1)}
 }
@@ -2483,18 +2490,22 @@ function rankBar(from=null,full=false){
 const $=id=>document.getElementById(id);
 const ranked=()=>agents.slice().sort((a,b)=>a.score-b.score);
 const table=()=>'<ol>'+ranked().map((a,i)=>`<li class="${a===pl?'you':''}"><b>${i+1}</b><i style="background:${hex(a.color)}"></i>${a.name}<span>${a.score.toFixed(1)} วิ</span></li>`).join('')+'</ol>';
+/* top two: ready for more. last two: a gentler game is one press away */
+const stepNext=()=>{const p=ranked().indexOf(pl);return p<2&&level<3?`<p>ฝีมือเกินระดับนี้แล้ว</p><button data-go="up">ขึ้นระดับ${LEVELS[level+1].name}</button>`:p>2&&level>0?`<p>ถ้าตามไม่ทัน ลดระดับก่อนได้</p><button data-go="down">ลองระดับ${LEVELS[level-1].name}</button>`:''};
 function showOverlay(){
   const o=$('over');document.body.classList.toggle('game',inGame());document.body.classList.toggle('home',mode==='menu');
   o.style.display=['menu','between','end','taught'].includes(mode)?'flex':'none';
   document.body.classList.toggle('learn',mode==='learn');$('lesson').style.display=mode==='learn'?'block':'none';
   if(mode==='menu')o.innerHTML=`<div><h1>ประตูคร่อมมิติ</h1><p>ผู้ล่า ${hunterCount()} ต่อเหยื่อ ${5-hunterCount()} ผ่านประตูมิติ รอบละ 90 วินาที 5 รอบ<br>ใครเป็นผู้ล่ารวมน้อยที่สุดชนะ · ประตูคู่ละ 3 วิ แล้วชาร์จ 3.5 วิ</p>
     <div class="levels">${LEVELS.map((l,i)=>`<button data-level="${i}" class="${i===level?'pick':''}">${l.name}<small>${l.note}</small></button>`).join('')}</div>
-    ${trained?'<button data-go="game">เริ่มเล่น</button><button data-go="learn" class="soft">บทฝึก</button>':'<button data-go="learn">บทฝึกสำหรับผู้เล่นใหม่</button><button data-go="game" class="soft">เริ่มเล่น</button>'}<button data-go="free" class="soft">เล่นอิสระ</button><button data-go="set" class="soft">ตั้งค่า</button>
+    ${trained?'<button data-go="game">เริ่มเล่น</button><button data-go="learn" class="soft">บทฝึก</button><button data-go="finer" class="soft">ท่าขั้นสูง</button>':'<button data-go="learn">ผู้เล่นใหม่ เริ่มตรงนี้ · 1 นาที</button><button data-go="game" class="soft">เริ่มเล่น</button>'}<button data-go="free" class="soft">เล่นอิสระ</button><button data-go="set" class="soft">ตั้งค่า</button>
     ${rankBar(null,true)}<div class="robes">${RANKS.map((r,i)=>`<button data-robe="${i}" class="${i===robe?'pick':''}" ${i>rankOf(xp)?'disabled':''} title="${r[3]}${i>rankOf(xp)?' ปลดล็อกที่เลเวล '+r[0]:''}" aria-label="ชุดสี${r[3]}" style="background:${hex(r[2])}"></button>`).join('')}</div>
     <p class="keys">${keyed(`<b>V</b> ฟาดแส้ (กดค้างได้) · <b>R</b> ฉีกมิติ ฟาดคนเวลาน้อยสุดโดนแน่นอน · <b>Shift</b> วิ่ง · <b>คลิกกลาง</b> ประตูด่วน · <b>Q ค้าง</b> บานตั้งตรง · <b>E ค้าง</b> บานพลิกไปข้างหน้า<br><b>H</b> ดูปุ่มทั้งหมด · <b>O</b> ตั้งค่า · <b>M</b> ปิดเสียง · มีเสียงหัวใจ จอสั่น และรอบไฟดับ`)}</p></div>`;
-  if(mode==='taught')o.innerHTML='<div><h1>ผ่านบทฝึกแล้ว</h1><p>ในเกมจริง ประตูแต่ละคู่ต้องชาร์จ 3.5 วิหลังปิด ใช้ให้คุ้ม<br>เลือกระดับไหนก็ได้ที่เมนู</p><button data-go="game">เริ่มเล่น</button><button data-go="menu" class="soft">เมนู</button></div>';
+  if(mode==='taught')o.innerHTML=course===BASIC
+    ?`<div><h1>พร้อมเล่นแล้ว</h1><p>เกมแรกเป็นระดับ<b>ง่าย</b> ผู้ล่าคนเดียว วิ่งช้ากว่าคุณ มีลูกศรบอกว่าเขาอยู่ทางไหน<br>ประตูแต่ละคู่เปิด 3 วิ แล้วต้องชาร์จ 3.5 วิ</p><button data-go="first">เริ่มเกมแรก</button><button data-go="finer" class="soft">ฝึกท่าขั้นสูงต่อ</button><button data-go="menu" class="soft">เมนู</button></div>`
+    :`<div><h1>ครบทุกท่าแล้ว</h1><p>ลองใช้ในเกมจริงได้เลย</p><button data-go="game">เริ่มเล่น · ${LEVELS[chosen].name}</button><button data-go="menu" class="soft">เมนู</button></div>`;
   if(mode==='between')o.innerHTML=`<div><h2>จบรอบ ${round} จาก ${ROUNDS}</h2><p>${names(hunters)} เป็นผู้ล่าตอนหมดเวลา +${PENALTY} วิ</p>${table()}<p class="keys">รอบต่อไปเริ่มเอง</p></div>`;
-  if(mode==='end'){const w=ranked()[0];o.innerHTML=`<div><h1>${w===pl?'คุณชนะ':w.name+' ชนะ'}</h1><p>${names(hunters)} เป็นผู้ล่าตอนหมดเวลา +${PENALTY} วิ</p>${table()}${report?`<div class="gain"><b>+${report.gained} แต้มเวท</b>${report.lvl?`<p class="lvl">เลเวลอัป! เลเวล ${levelAt(xp).l}</p>`:''}${report.up?`<p>เลื่อนขั้นเป็น <b>${RANKS[report.rank][1]}</b> ได้ชุดสี${RANKS[report.rank][3]}</p>`:''}${report.diff===null?'':`<p>${Math.abs(report.diff)<.5?'ทำได้เท่าครั้งก่อน':report.diff>0?'ดีขึ้น '+report.diff.toFixed(0)+' วิ จากครั้งก่อน':'แย่ลง '+(-report.diff).toFixed(0)+' วิ จากครั้งก่อน'}${report.best&&report.diff>0?' ดีที่สุดของคุณ':''}</p>`}${tally.back>.5?`<p>ล่าดีจนได้เวลาคืน ${tally.back.toFixed(0)} วิ</p>`:''}</div>${rankBar(report.from)}`:''}<div class="facts"><span>รอดนานสุด<b>${stats.best.toFixed(0)} วิ</b></span><span>ฟาดโดน<b>${stats.tags} ครั้ง</b></span><span>เฉียดตาย<b>${stats.close} ครั้ง</b></span><span>ผ่านประตู<b>${stats.warps} ครั้ง</b></span><span>วาปฟาด<b>${stats.slay||0} ครั้ง</b></span><span>ส่งคนลงหลุม<b>${stats.drops} ครั้ง</b></span></div>${fresh?`<p>ปลดล็อกระดับ <b>${LEVELS[unlocked].name}</b> แล้ว</p><button data-go="next">ไประดับ ${LEVELS[unlocked].name}</button>`:''}<button data-go="game" class="${fresh?'soft':''}">เล่นอีกครั้ง</button><button data-go="menu" class="soft">เมนู</button></div>`}
+  if(mode==='end'){const w=ranked()[0];o.innerHTML=`<div><h1>${w===pl?'คุณชนะ':w.name+' ชนะ'}</h1><p>${names(hunters)} เป็นผู้ล่าตอนหมดเวลา +${PENALTY} วิ</p>${table()}${report?`<div class="gain"><b>+${report.gained} แต้มเวท</b>${report.lvl?`<p class="lvl">เลเวลอัป! เลเวล ${levelAt(xp).l}</p>`:''}${report.up?`<p>เลื่อนขั้นเป็น <b>${RANKS[report.rank][1]}</b> ได้ชุดสี${RANKS[report.rank][3]}</p>`:''}${report.diff===null?'':`<p>${Math.abs(report.diff)<.5?'ทำได้เท่าครั้งก่อน':report.diff>0?'ดีขึ้น '+report.diff.toFixed(0)+' วิ จากครั้งก่อน':'แย่ลง '+(-report.diff).toFixed(0)+' วิ จากครั้งก่อน'}${report.best&&report.diff>0?' ดีที่สุดของคุณ':''}</p>`}${tally.back>.5?`<p>ล่าดีจนได้เวลาคืน ${tally.back.toFixed(0)} วิ</p>`:''}</div>${rankBar(report.from)}`:''}<div class="facts"><span>รอดนานสุด<b>${stats.best.toFixed(0)} วิ</b></span><span>ฟาดโดน<b>${stats.tags} ครั้ง</b></span><span>เฉียดตาย<b>${stats.close} ครั้ง</b></span><span>ผ่านประตู<b>${stats.warps} ครั้ง</b></span><span>วาปฟาด<b>${stats.slay||0} ครั้ง</b></span><span>ส่งคนลงหลุม<b>${stats.drops} ครั้ง</b></span></div>${fresh?`<p>ปลดล็อกระดับ <b>${LEVELS[unlocked].name}</b> แล้ว</p><button data-go="next">ไประดับ ${LEVELS[unlocked].name}</button>`:''}${stepNext()}<button data-go="game" class="${/data-go/.test(stepNext())?'soft':''}">เล่นอีกครั้ง · ${LEVELS[level].name}</button><button data-go="menu" class="soft">เมนู</button></div>`}
 }
 $('over').addEventListener('click',e=>{
   const dye=e.target.closest('[data-robe]');if(dye&&!dye.disabled){robe=+dye.dataset.robe;pl.color=RANKS[robe][2];paint(pl);keep();return showOverlay()}
@@ -2503,8 +2514,9 @@ $('over').addEventListener('click',e=>{
   wake();e.target.blur();
   if(go==='set')return openSet();
   if(go==='menu'){level=chosen;return menu()}
-  if(go!=='learn')level=chosen;
-  go==='free'?freePlay(3):go==='learn'?learn():startGame();
+  if(go==='first'||go==='up'||go==='down'){chosen=go==='first'?0:clamp(chosen+(go==='up'?1:-1),0,3);keep()}
+  if(go!=='learn'&&go!=='finer')level=chosen;
+  go==='free'?freePlay(3):go==='learn'?learn(0,BASIC):go==='finer'?learn(0,FINER):startGame();
   if(!matchMedia('(pointer:coarse)').matches){catchMouse()}
 });
 let setOpen=false, relock=false;
@@ -2582,7 +2594,7 @@ const put_=(id,key,val)=>{if(seen[id+key]!==val){seen[id+key]=val;key==='html'?$
 let hudDt=.016;
 function hud(){
   const veil=()=>put_('fear','opacity',(Math.round(Math.max(flash*.8,fear.on?.12+fear.k*(.45+.4*fear.pulse):0)*25)/25).toFixed(2));
-  if(mode==='learn'&&LESSONS[lesson]){const l=LESSONS[lesson];put_('lesson','html',`<small>บทฝึก ${lesson+1}/${LESSONS.length}</small>${touchy()&&l.touch||keyed(l.say)}<em><i style="width:${Math.round((mem.part||0)*100)}%"></i></em><small>${touchy()?'':'กด N เพื่อข้าม'}</small>`);veil();return}
+  if(mode==='learn'&&LESSONS[course[lesson]]){const l=LESSONS[course[lesson]];put_('lesson','html',`<small>บทฝึก ${lesson+1}/${course.length}</small>${touchy()&&l.touch||keyed(l.say)}<em><i style="width:${Math.round((mem.part||0)*100)}%"></i></em><small>${touchy()?'':'กด N เพื่อข้าม'}</small>`);veil();return}
   const g=inGame();if(!g){put_('fear','opacity',0);return}
   if(killT>0&&(killT-=hudDt)<=0)$('kill').className='';
   for(const l of log)l.t-=hudDt;while(log.length&&log[log.length-1].t<=0)log.pop();
