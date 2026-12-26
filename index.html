@@ -4480,21 +4480,24 @@ document.body.classList.remove('first');document.body.classList.add('loading');b
 /* ---------- ?live: the bots play one game after another for a camera. P takes the wheel and gives it back ---------- */
 if(LIVE)whenReady(()=>{
   const SHOW=[[2,false],[3,'last'],[4,false],[2,'last'],[3,false],[4,'last']];let at=0,nextIn=0,mine_=false;
-  const off=Q(),q0=Q(),pos0=V();let had=false,t0=0,open_=false;
+  const off=Q(),q0=Q(),pos0=V();let had=false,t0=0,open_=false,lastYaw=0;
   /* the bots jerk their heads around; the camera follows softly, and keeps its offset through a door */
-  liveCam=()=>{const v=view(),e=eye(),t=clock,dt=clamp(t-t0,0,.1);t0=t;
-    if(mine_&&!pl.dead){had=false;return v}
+  liveCam=()=>{const w=view(),d=V(0,0,-1).applyQuaternion(w),level_=Math.abs(d.y)>.96?lastYaw:(lastYaw=Math.atan2(-d.x,-d.z)),v=Q().setFromEuler(new THREE.Euler(clamp(Math.asin(clamp(d.y,-1,1)),-.7,.7),level_,0,'YXZ')),e=eye(),t=clock,dt=clamp(t-t0,0,.1);t0=t;
+    if(mine_&&!pl.dead){had=false;return w}
     if(!had||e.distanceTo(pos0)>1.6){if(!had)off.set(0,0,0,1)}
     else off.premultiply(v.clone().invert().multiply(q0));
     if(!had)had=true;off.slerp(Q(),1-Math.exp(-dt*4.5));
     /* never look too far away from where the bot looks */
     const a=2*Math.acos(Math.min(1,Math.abs(off.w)));if(a>1.1)off.slerp(Q(),1-1.1/a);
     q0.copy(v);pos0.copy(e);return v.clone().multiply(off)};
-  document.body.classList.add('live');life.games=Math.max(9,life.games);trained=true;speak();
+  document.body.classList.add('live');life.games=Math.max(9,life.games);trained=true;lang=new URLSearchParams(location.search).get('live')==='en'?'en':'th';speak();
   const bar=document.createElement('div');bar.id='livebar';document.body.append(bar);
   const go=()=>{const [t,k]=SHOW[at++%SHOW.length];nextIn=0;pickLevel(t);autopilot=!mine_;startGame(k);showOverlay()};
   const words=()=>[tx('ใครจะชนะ? พิมพ์สีในแชต','Who wins? Type a colour'),lastOne?tx('โดนครั้งที่ 4 = ตาย · เหลือคนสุดท้ายชนะ','4th hit = dead · last one wins'):tx('เป็นผู้ล่าน้อยสุดชนะ','Least time as hunter wins'),tx('ตัวดำเขาแดง = ผู้ล่า','Black with horns = the hunter')];
   let shown_='';
+  /* the bot's own hands hang on its head, not on this camera: only the doors show them while a bot plays */
+  const own=[];me.group.traverse(m=>{if((m.isMesh||m.isSprite)&&m.layers.test(camera.layers))own.push(m)});
+  const hands=on=>own.forEach(m=>m.layers.set(on?0:1));hands(false);
   setInterval(()=>{if(!open_)return;
     document.body.classList.toggle('over_',mode==='end'||mode==='between');
     if(mode==='end'){if(!nextIn){nextIn=performance.now()+11000;const o=$('over'),w=lastOne?null:ranked()[0];o.innerHTML='<div><h1>'+(w||ranked()[0]).name+tx(' ชนะ',' wins')+'</h1>'+table()+'<p>'+tx('ใครทายถูกบ้าง? เกมต่อไปกำลังเริ่ม','Who called it? Next game starting')+'</p></div>'}if(performance.now()>nextIn)go()}
@@ -4502,7 +4505,7 @@ if(LIVE)whenReady(()=>{
     const who=mine_&&!pl.dead?tx('คนทำเกมกำลังเล่น','The maker is playing'):tx('บอตเล่นเอง · กล้อง','Bots are playing · camera')+' '+(pl.dead&&watch?watch.name:pl.name);
     const l=words(),h='<b>'+who+'</b><span>'+l[Math.floor(performance.now()/7000)%l.length]+'</span>';if(h!==shown_)bar.innerHTML=shown_=h;
   },250);
-  addEventListener('keydown',e=>{if(typing(e))return;if(e.code==='KeyP'&&!e.repeat){mine_=!mine_;autopilot=!mine_;had=false;if(mine_)catchMouse();else if(document.exitPointerLock)document.exitPointerLock()}if(e.code==='KeyL'&&!e.repeat){at--;speak(lang==='th'?'en':'th');at++}});
+  addEventListener('keydown',e=>{if(typing(e))return;if(e.code==='KeyP'&&!e.repeat){mine_=!mine_;autopilot=!mine_;had=false;hands(mine_);if(mine_)catchMouse();else if(document.exitPointerLock)document.exitPointerLock()}if(e.code==='KeyL'&&!e.repeat){lang=lang==='th'?'en':'th';speak()}});
   /* one click first: browsers keep a page silent until it is touched */
   const gate=document.createElement('div');gate.id='livegate';
   gate.innerHTML='<div><h1>'+tx('โหมดไลฟ์','Live mode')+'</h1><p>'+tx('บอตเล่นต่อกันไม่หยุด<br>กด <b>P</b> เล่นเองหรือคืนให้บอต · <b>M</b> ปิดเสียง<br>อย่าย่อหน้าต่างนี้ ไม่งั้นภาพจะหยุด','Bots play without a break<br><b>P</b> take over or hand back · <b>M</b> mute<br>Do not minimise this window or the picture stops')+'</p><button data-l="tall">'+tx('เปิดหน้าต่างแนวตั้ง','Open a tall window')+'</button><button data-l="here">'+tx('เริ่มในหน้าต่างนี้','Start here')+'</button></div>';
