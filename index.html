@@ -2033,7 +2033,7 @@ function step(dt){
   if(playing())attend(pl);
   /* a door in the floor or ceiling may lean your head over, never turn it over */
   pl.tilt.slerp(Q(),Math.min(1,dt*7));
-  if(pl.dead&&mode==='play')spectate(dt);else if(ripping(pl,dt));else if(autopilot&&(playing()||liveStep))(liveStep||stepBot)(pl,dt);else stepPlayer(dt);
+  if(pl.dead&&mode==='play')spectate(dt);else if(ripping(pl,dt));else if(liveStep&&liveStep(dt));else if(autopilot&&playing())stepBot(pl,dt);else stepPlayer(dt);
   for(const b of bots)if(!b.out){if(playing()){attend(b);if(b.prey&&hunts(b.prey))b.prey=null}if(b.net||NET.client)puppet(b,dt);else if(!ripping(b,dt))stepBot(b,dt)}
   if(playing())attend(pl);
   solidNow=null;
@@ -2315,7 +2315,7 @@ const bangs=[0,1].map(()=>{const c=document.createElement('canvas');c.width=c.he
   const o=new THREE.Group();o.add(new THREE.Sprite(vivid(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,fog:false}))));o.visible=false;scene.add(o);return o});
 const guards=agents.map(()=>{const g=new THREE.Group(),m=vivid(new THREE.MeshBasicMaterial({color:0x8ff0ff,wireframe:true,transparent:true,opacity:.85,depthWrite:false,fog:false}));g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),m));g.visible=false;scene.add(g);return g});
 const bots=agents.slice(1), hex=c=>'#'+c.toString(16).padStart(6,'0');
-let liveCam=null, liveStep=null, liveMid=null, liveCast=null, fresh=false, mode='menu', it=null, before=null, noBack=0, round=0, order=[], left=0, wait=0, autopilot=false, tags=0;
+let liveCam=null, liveStep=null, fresh=false, mode='menu', it=null, before=null, noBack=0, round=0, order=[], left=0, wait=0, autopilot=false, tags=0;
 const cast=()=>agents.filter(a=>!a.out);
 /* two hunters at a time. Each carries its own trail, prey, power and grace period;
    focus() points the shared names (it, scent, hf, before, noBack) at whichever hunter matters to the one now acting */
@@ -2828,7 +2828,6 @@ function inSight(a,p,d){
   return !obstacles().some(b=>ray.intersectBox(b,h)&&h.distanceTo(o)<len-.3);
 }
 function openPair(a,dir,want,face){
-  if(liveCast&&a===pl)return a.doorCd<=0&&liveCast.plan({ahead:dir},{p:want,n:face,free:true},true,'');
   const pair=freePair(a);if(pair===undefined||a.doorCd>0)return false;
   const near=portals[2*pair], far=near.other;
   const at=fit(want,Y,face,true,c=>apart(far)(c));if(!at||!inSight(a,at,{free:true,n:face}))return false;
@@ -2868,7 +2867,7 @@ function think(a){
   for(let i=-1;i<L.look;i++){
     if(i<0&&(a.goalC===undefined||f.dist[a.goalC]*.05<2))continue;
     const c=i<0?a.goalC:openCell((Math.random()-.5)*29,(Math.random()-.5)*29);if(f.dist[c]>=1e9)continue;
-    const away=Math.min(farFrom(c),1200)*.05, mine=f.dist[c]*.05, s=away-mine*(d<12?.75:.35)+(away<mine?-8:0)+(i<0?7:Math.random()*3)-(f.dist[c]*.05<5?6:0)-(liveMid&&a===pl&&a.walk?2.6*Math.abs(Math.atan2(a.walk.z*(cx(c)-a.pos.x)-a.walk.x*(cz(c)-a.pos.z),a.walk.x*(cx(c)-a.pos.x)+a.walk.z*(cz(c)-a.pos.z))):0);
+    const away=Math.min(farFrom(c),1200)*.05, mine=f.dist[c]*.05, s=away-mine*(d<12?.75:.35)+(away<mine?-8:0)+(i<0?7:Math.random()*3)-(f.dist[c]*.05<5?6:0);
     if(!best||s>best.s)best={s,c};
   }
   if(best&&(d<13||!a.path||a.k>=a.path.length-3)){
@@ -3013,7 +3012,6 @@ function windNoise(){
    conjure() puts up any two doors: each is given a place, a facing and whether it stands free or lies in a surface */
 const UP=V(0,1,0), DOWN=V(0,-1,0);
 function conjure(a,near,far,enter,kind=''){
-  if(liveCast&&a===pl&&!liveCast.now)return liveCast.plan(near,far,enter,kind);
   const pair=freePair(a);if(pair===undefined)return false;
   const A=portals[2*pair], B=A.other;
   const settleAt=(q,d,not)=>fit(d.p,d.u||Y,d.n,!!d.free,c=>(!not||c.distanceTo(not)>2.4)&&portals.every(x=>x===q||x.off||c.distanceTo(x.p)>=(!d.free&&!x.free&&x.n.dot(d.n)>.9?3.1:1.3)),d.reach||1.5);
@@ -3309,11 +3307,9 @@ function bounce(a,w,dt){
   if(a.ground&&a.landT>.11){a.jump=true;moves.zig++}
   return d.multiplyScalar(sp);
 }
-/* the filmed one turns the way feet do, unless something has to be dodged at once */
-const tamed=V();function tame(w,dt){const a=pl;const l=w.length();if(l<1||pl.warped!==tame.w){tame.w=pl.warped;tamed.copy(w);return w}const a_=Math.atan2(tamed.x,tamed.z),b=Math.atan2(w.x,w.z),d=Math.atan2(Math.sin(b-a_),Math.cos(b-a_)),y0=a_,m=dt*(liveCast.busy()?.6:liveCast.air(a,y0)<1?14:Math.abs(d)>2?8:4.6),y=a_+clamp(d,-m,m);tamed.set(Math.sin(y)*l,w.y,Math.cos(y)*l);return tamed.clone()}
 function stepBot(a,dt){
   a.jukeT=Math.max(0,(a.jukeT||0)-dt);
-  const w=playing()?bounce(a,liveMid&&a===pl?tame(steer(a,dt),dt):weave(a,steer(a,dt)),dt):V();
+  const w=playing()?bounce(a,weave(a,steer(a,dt)),dt):V();
   w.multiplyScalar(pace(a));
   if(!a.pace_)a.pace_=6;
   if(a.ground&&w.lengthSq()>1){
@@ -3322,7 +3318,7 @@ function stepBot(a,dt){
   }
   if(a.perch&&a.perch.hop&&a.ground)a.jump=true;
   a.moving=w.lengthSq()>.01;if(a.moving)a.walk=w.clone().normalize();
-  const n=a.warped;stepBody(a,w,a.jump,dt);if(liveMid&&a===pl)liveMid();
+  const n=a.warped;stepBody(a,w,a.jump,dt);
   if(a.warped!==n){if(!a.perch)land(a);else{a.commit=null;const b=topUnder(a.pos),h=b?Math.max(b.max.x-b.min.x,b.max.z-b.min.z)/2:1,v=Math.hypot(a.v.x,a.v.z)||1,k=Math.min(1,(.4+h*1.3)/v);a.v.x*=k;a.v.z*=k}a.exitT=a.commit?0:hunts(a)?.16:.35;a.path=null;a.goDoor=null;a.think=0}
   if(a.moving&&!(a===pl)){const want=a.walk?Math.atan2(-a.walk.x,-a.walk.z):Math.atan2(-a.v.x,-a.v.z);a.yaw+=Math.atan2(Math.sin(want-a.yaw),Math.cos(want-a.yaw))*Math.min(1,dt*10)}
   else if(a===pl&&a.moving)a.yaw=Math.atan2(-a.v.x,-a.v.z);
@@ -4484,69 +4480,137 @@ document.body.classList.remove('first');document.body.classList.add('loading');b
 /* ---------- ?live: the bots play one game after another for a camera. P takes the wheel and gives it back ---------- */
 if(LIVE)whenReady(()=>{
   const SHOW=[[2,false],[3,'last'],[4,false],[2,'last'],[3,false],[4,'last']];let at=0,nextIn=0,mine_=false;
-  /* the bot decides with its feet; this is the person holding the mouse. It looks where the body really goes (not where it pushes),
-     keeps walls out of its face, flicks to the prey, steals a glance at the hunter, and is never perfectly still */
-  let open_=false, vy=0,vp=0,goalY=0,goalP=0,next_=0,glance=0,nextGlance=5,strike=0,strikeY=0,last_=pl.pos.clone(),went=V(),mid=null,onto_=false;
-  const near_=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)), yawOf=d=>Math.atan2(-d.x,-d.z), ray_=new THREE.Ray(), hit_=V();
-  const room=(y,far=7)=>{const o=eye().setY(pl.pos.y+1),d=V(-Math.sin(y),0,-Math.cos(y));let s=far;for(const k of ['x','z'])if(Math.abs(d[k])>.01)s=Math.min(s,Math.max(0,((d[k]>0?R:-R)-o[k])/d[k]));ray_.set(o,d);for(const b of obstacles())if(ray_.intersectBox(b,hit_))s=Math.min(s,hit_.distanceTo(o));return s};
-  liveMid=()=>{ /* right after the body moved: a door has turned the view by now */
-    const f=forward();if(Math.abs(f.y)<.97)pl.yaw=yawOf(f);pl.pitch=clamp(Math.asin(clamp(f.y,-1,1)),-.9,.9);pl.tilt.identity();mid=[pl.yaw,pl.pitch]};
-  /* opening a door the way a hand does it: see the place, look at it, raise the hands, and only then does it open */
-  let job=null;const LOOK=.2,HOLD_=.3;
-  liveCast={now:false,busy:()=>!!job,air:(a,g)=>room(g+Math.PI,3),
-    plan(near,far,enter,kind){
-      if(job||kind||!near.ahead||Math.abs(far.n.y)>.5||pl.reel>0||pl.numb>0)return false;
-      const d=far.p.clone().sub(eye()),l=Math.hypot(d.x,d.z),y=yawOf(d);
-      if(l<3.5||Math.abs(near_(y,pl.yaw))>.75||Math.abs(Math.atan2(d.y,l))>.6||room(pl.yaw,3)<2.4)return false;
-      if(!inSight(pl,far.p,far))return false;
-      job={near,far,enter,t:0,p:far.p.clone(),fired:false,prey:hunts(pl)&&pl.prey||null};return true}};
-  const work=dt=>{ /* runs after the body moved */
-    if(!job)return;const J=job;J.t+=dt;
-    if(!playing()||pl.reel>0||pl.turnT>0||pl.dead||J.w!==undefined&&J.w!==warps){job=null;return}J.w=warps;
-    if(!J.fired&&J.prey&&!J.prey.dead)J.p.addScaledVector(J.prey.v,dt*.9).setY(J.far.p.y);
-    if(J.t>LOOK){const e=Math.min(.27,(J.t-LOOK)/CAST*1.15);if(J.t<LOOK+HOLD_+.12){pl.castL=pl.castR=CAST*(1-e);if(!J.fired){const c=hunts(pl)?WOUNDS:LIGHTS,k=freePair(pl);if(k!==undefined){pl.runeL=c[(2*k)&3];pl.runeR=c[(2*k+1)&3]}}}}
-    if(!J.fired&&J.t>LOOK+HOLD_*.75){J.fired=true;const l=pl.castL,r=pl.castR;liveCast.now=true;seer=pl;J.far.p=J.p;
-      const ok=conjure(pl,{ahead:(pl.moving&&pl.walk?pl.walk:heading()).clone()},J.far,J.enter,'');seer=null;liveCast.now=false;pl.castL=l;pl.castR=r;if(!ok){pl.trickT=.25;job=null;return}}
-    if(J.t>LOOK+HOLD_+.12)job=null};
-  liveStep=(a,dt)=>{
-    const w0=warps,s0=pl.swing||0;mid=null;stepBot(pl,dt);const botYaw=pl.yaw;if(!mid)mid=[pl.yaw,pl.pitch];
-    if(warps!==w0){went.set(pl.v.x,0,pl.v.z);next_=0;vy*=.3;goalY=mid[0]}
-    else if(dt>0){const g=pl.pos.clone().sub(last_).setY(0).divideScalar(dt);if(g.length()<16)went.lerp(g,1-Math.exp(-dt*10))}
-    last_.copy(pl.pos);
-    if((pl.swing||0)>s0){strike=.24;strikeY=botYaw}strike-=dt;next_-=dt;glance-=dt;nextGlance-=dt;
-    const speed=went.length(),me_=hunts(pl)&&playing(),run=speed>1?yawOf(went):goalY;
-    const blind_=!job&&strike<=0&&room(mid[0],2.4)<2.2&&room(run,3)>2.6;
-    const lost=speed>2&&!onto_&&glance<=0&&strike<=0&&!job&&Math.abs(near_(run,mid[0]))>.8;
-    if(next_<=0||(lost||blind_)&&next_<.12){next_=.16+Math.random()*.16; /* a few decisions a second, and most of them are "stay" */
-      let y=run,p=-.06,sure=false;onto_=false;
-      /* the far end of the way ahead, not the next step */
-      const P=pl.path,n=P&&P[Math.min(pl.k,P.length-1)];
-      if(pl.goDoor&&flat(pl.goDoor)){const d=pl.goDoor.p.clone().sub(pl.pos);if(Math.hypot(d.x,d.z)>1)y=yawOf(d)}
-      else if(n&&!pl.commit){let k=Math.min(pl.k,P.length-1);while(k<P.length-1&&!P[k].q&&Math.hypot(P[k].x-pl.pos.x,P[k].z-pl.pos.z)<4)k++; /* round the corner before the feet get there */
-        const d=V(P[k].x-pl.pos.x,0,P[k].z-pl.pos.z);if(d.length()>1.5&&Math.abs(near_(yawOf(d),run))<1.5)y=yawOf(d)}
-      const prey=me_&&pl.scent&&pl.scent.target;
-      if(prey){const d=prey.pos.clone().sub(pl.pos),l=Math.hypot(d.x,d.z);if(l<14&&(l<4.5||speed<2||Math.abs(near_(yawOf(d),run))<.8)&&clearLine(pl.pos.x,pl.pos.z,prey.pos.x,prey.pos.z)){y=yawOf(d);p=clamp(Math.atan2(d.y,l),-.5,.5)-.03;onto_=true}}
-      const seen=()=>agents.filter(b=>b!==pl&&!b.dead&&!b.gone).map(b=>({b,d:b.pos.distanceTo(pl.pos),y:yawOf(b.pos.clone().sub(pl.pos))})).filter(o=>o.d<16&&o.d>1&&Math.abs(near_(o.y,run))<1.5&&clearLine(pl.pos.x,pl.pos.z,o.b.pos.x,o.b.pos.z)).sort((a,b)=>(hunts(b.b)-hunts(a.b))||a.d-b.d)[0];
-      if(!onto_&&!pl.goDoor){
-        const ahead_=room(y,6);
-        if(ahead_<2.6){ /* nothing to see in a wall: somebody in the open, or the side with air */
-          const o=seen();if(o&&Math.abs(near_(o.y,mid[0]))<1.4){y=o.y;p=-.04}
-          else{let best=y,top=-9;for(const o of [0,.4,-.4,.8,-.8,1.2,-1.2,1.6,-1.6]){const s=Math.min(6,room(y+o,6))-Math.abs(o)*1.1-Math.abs(near_(y+o,mid[0]))*.9;if(s>top){top=s;best=y+o}}y=best}
-          sure=true}
-        else if(nextGlance<=0&&speed>2){const o=seen();nextGlance=9+Math.random()*8;if(o&&hunts(o.b)&&!me_)glance=.55}
-        if(glance>0){const o=seen();if(o)y=o.y}
-        if(!playing()){y=goalY+(Math.random()-.5)*.4;next_=.9+Math.random()*.9}}
-      if(!pl.ground)p=pl.v.y<-3?-.22:.03;
-      /* a small difference is not worth moving the mouse for */
-      if(sure||onto_||pl.goDoor||Math.abs(near_(y,goalY))>.2)goalY=y+(Math.random()-.5)*.05;
-      if(Math.abs(p-goalP)>.05)goalP=p+(Math.random()-.5)*.03}
-    work(dt);
-    let to=goalY,tp=goalP;if(job&&!job.fired){const d=job.p.clone().sub(eye());to=yawOf(d);tp=clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-.5,.5)}
-    if(strike>0)to=strikeY;
-    const fast=strike>0,brisk=job||lost||onto_||blind_,K=fast?200:brisk?52:26,C=fast?25:brisk?13:9.6,top=fast?8:blind_?5.2:brisk?4.2:2.8;
-    for(let k=0;k<2;k++){const h=Math.min(dt,.05)/2;vy=clamp(vy+(near_(to,mid[0])*K-vy*C)*h,-top,top);mid[0]+=vy*h;vp=clamp(vp+((tp-mid[1])*30-vp*10.5)*h,-2.5,2.5);mid[1]+=vp*h}
-    pl.yaw=mid[0];pl.pitch=mid[1]};
+  /* ---- a player, not a bot: it only has a mouse, a stick and the keys. It looks at a spot, clicks, and the same Quick Door
+     you use opens where the crosshair is. Every move belongs to one plan, and a plan is kept until it is done or has failed ---- */
+  let open_=false,vy=0,vp=0,say_='';
+  const near_=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)), yawOf=d=>Math.atan2(-d.x,-d.z), dirOf=y=>V(-Math.sin(y),0,-Math.cos(y)), ray_=new THREE.Ray(), hit_=V();
+  const flatD=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  const clearRay=(o,p,slack=.25)=>{const d=p.clone().sub(o),l=d.length();ray_.set(o,d.divideScalar(l));for(const b of obstacles())if(ray_.intersectBox(b,hit_)&&hit_.distanceTo(o)<l-slack)return false;
+    for(const q of portals)if(linked(q)){const h=hitRect(o,ray_.direction,q,PW/2,PH/2);if(h&&h.s<l-.1)return false}return true};
+  const room=(y,far=7)=>{const o=V(pl.pos.x,pl.pos.y+1,pl.pos.z),d=dirOf(y);let s=far;for(const k of ['x','z'])if(Math.abs(d[k])>.01)s=Math.min(s,Math.max(0,((d[k]>0?R:-R)-o[k])/d[k]));ray_.set(o,d);for(const b of obstacles())if(b.max.y>pl.pos.y+HOP&&ray_.intersectBox(b,hit_))s=Math.min(s,hit_.distanceTo(o));return s};
+  /* the way on foot. Standing doors are things to walk round, never a short cut it stumbles into */
+  const onFoot=(from,avoid)=>{const L=links,mark=[];links=new Map();
+    for(const q of portals)if(linked(q)&&q.p.y<4){const e=isFloor(q)?1.9:1.3;for(let x=-e;x<=e;x+=CS)for(let z=-e;z<=e;z+=CS){const p=V(q.p.x+x,q.p.y,q.p.z+z),l=local(q,p);if(isFloor(q)?Math.abs(l.x)<PW/2+.35&&Math.abs(l.y)<PH/2+.35:flat(q)&&Math.abs(l.x)<PW/2+.35&&Math.abs(l.d)<.75){const c=cellOf(p.x,p.z);if(!blocked[c]){blocked[c]=1;mark.push(c)}}}}
+    const f=routes(from,avoid);links=L;mark.forEach(c=>blocked[c]=0);return f};
+  const B={goal:null,path:null,k:0,plan:'run',prey:null,act:null,re:0,exit:0,exitYaw:0,lastPos:V(),stuck:0,hold:0,react:0,goalAge:0,bad:new Map(),rest:0,look:null};
+  const brainReset=()=>Object.assign(B,{goal:null,path:null,plan:'run',prey:null,act:null,re:0,exit:0,stuck:0,look:null,rest:0});
+  const foes=()=>hunters.filter(h=>h!==pl&&!h.dead&&!h.gone);
+  const setGoal=(f,c)=>{const p=pathTo(f,c);B.path=p.length?p:null;B.k=0;B.cell=c};
+  /* the next corner, and the one after it: the eyes are already round the bend */
+  const steerPath=()=>{const P=B.path;if(!P||!P.length)return null;
+    let j=B.k;for(let m=Math.min(P.length-1,B.k+44);m>B.k;m--)if(clearLine(pl.pos.x,pl.pos.z,P[m].x,P[m].z)){j=m;break}
+    B.k=j;let w=P[j];if(flatD(w,pl.pos)<.6&&j<P.length-1){B.k=j+1;w=P[j+1]}
+    let n=B.k;for(let m=Math.min(P.length-1,B.k+44);m>B.k;m--)if(clearLine(w.x,w.z,P[m].x,P[m].z)){n=m;break}
+    const d=flatD(w,pl.pos),e=clamp(1-d/3.2,0,1),v=P[n];return {to:w,see:V(w.x+(v.x-w.x)*e,0,w.z+(v.z-w.z)*e),left:P.length-B.k}};
+  const doorFree=()=>mine().some(k=>lockT[k]<=0&&coolT[k]<=0);
+  const eyeAt=(x,z,y=0)=>V(x,y+EYE,z);
+  /* a spot on the floor (or the ceiling over somebody) worth clicking: it must be in plain sight, and there must be ground to land on */
+  const spotOk=(p,d)=>Math.abs(p.x)<R-1.3&&Math.abs(p.z)<R-1.3&&!blocked[cellOf(p.x,p.z)]&&rise[cellOf(p.x,p.z)]<.25&&clearLine(p.x,p.z,clamp(p.x+d.x*2.2,-R+.6,R-.6),clamp(p.z+d.z*2.2,-R+.6,R-.6))&&portals.every(q=>q.off||q.p.distanceTo(V(p.x,PH/2,p.z))>1.9);
+  const aimAt=(p,why,up=false,hot=false)=>{B.act={kind:'aim',p,why,up,hot,t:0,on:0};if(why!=='away')B.path=null};
+  function doorEscape(H,urgent){const e=eye();let best=null;const h0=Math.min(...H.map(h=>flatD(h.pos,pl.pos)));
+    const hot=h0<4.5;for(let i=0;i<(hot?90:50);i++){const off=(Math.random()-.5)*2*(hot?2.3:urgent?1.7:.8),y=pl.yaw+off,l=(hot?4.6:5.5)+Math.random()*15,d=dirOf(y),p=V(pl.pos.x+d.x*l,0,pl.pos.z+d.z*l);
+      if(!spotOk(p,d))continue;const h=Math.min(...H.map(h=>flatD(h.pos,p)));if(h<(hot?5:7)||h<h0+2)continue;
+      if(H.some(h=>{const v=h.pos.clone().sub(pl.pos).setY(0),s=v.length();return s<4.5&&v.dot(d)/s>(hot?.8:.6)}))continue;
+      const s=Math.min(h,22)+l*.12-Math.abs(off)*(hot?2.6:4);if((!best||s>best.s)&&room(y,3)>2.3&&clearRay(e,p))best={s,p}}
+    return best&&best.p}
+  function doorToward(p,spread=.6){const e=eye(),y0=yawOf(V(p.x-pl.pos.x,0,p.z-pl.pos.z)),L=flatD(p,pl.pos);let best=null;
+    for(const o of [0,.12,-.12,.25,-.25,.4,-.4,.6,-.6])for(const l of [Math.min(L,14),Math.min(L*.8,12),Math.min(L*.62,10)]){if(Math.abs(o)>spread||l<4.5)continue;const d=dirOf(y0+o),q=V(pl.pos.x+d.x*l,0,pl.pos.z+d.z*l);
+      if(!spotOk(q,d)||room(y0+o,3)<2.3||!clearRay(e,q))continue;const s=-flatD(q,p)-Math.abs(o)*2;if(!best||s>best.s)best={s,p:q}}
+    return best&&best.p}
+  const overhead=b=>V(clamp(b.pos.x+b.v.x*.3,-R+1.2,R-1.2),H,clamp(b.pos.z+b.v.z*.3,-R+1.6,R-1.6));
+  /* somewhere to stand from which the ceiling over them can be seen: out from under the roof first, then up */
+  function vantage(f,b){const t=overhead(b);let best=null;
+    for(let i=0;i<90;i++){const a=i*2.399,l=2.5+(i%15)*.6,x=b.pos.x+Math.cos(a)*l,z=b.pos.z+Math.sin(a)*l;if(Math.abs(x)>R-1||Math.abs(z)>R-1)continue;const c=cellOf(x,z);if(blocked[c]||rise[c]>.25||f.dist[c]>=1e9)continue;
+      const s=f.dist[c]*.05;if((!best||s<best.s)&&clearRay(eyeAt(cx(c),cz(c)),t,.4))best={s,c}}
+    return best&&best.c}
+
+  function decide(){ /* a few times a second, and it sticks with what it chose */
+    B.re=.28;const H=foes(),me_=hunts(pl);
+    if(me_){
+      const f=onFoot(pl.pos,false),A_=cast().filter(b=>!hunts(b)),L=(A_.some(b=>!spared(pl,b))?A_.filter(b=>!spared(pl,b)):A_);if(!L.length){B.plan='wait';B.path=null;return}
+      const cost=b=>f.dist[reachCell(f,b.pos)]*.05+(b.pos.y>1.2?doorFree()?7:14:0)-(b===B.prey?6:0)-(lastOne&&pl.stint<12?b.marks*7+(b.marks>=LIVES?6:0):0)-(clearRay(eye(),b.pos.clone().setY(b.pos.y+1),.6)?3:0)+(B.bad.get(b)>clock?14:0);
+      const b=L.map(b=>[cost(b),b]).sort((x,y)=>x[0]-y[0])[0][1];if(b!==B.prey){B.prey=b;B.rest=Math.max(B.rest,.1)}
+      const walk=f.dist[reachCell(f,b.pos)]*.05,high=b.pos.y>1.2&&b.ground&&pl.pos.y<b.pos.y-1;say_=lastOne&&b.marks>=LIVES?tx('ปิดฉาก ','Finishing ')+b.name:tx('ไล่ ','Chasing ')+b.name;
+      if(pl.rage>=1&&walk>8&&!high&&leader(pl)===b&&rift(pl)){say_='Rift → '+b.name;return}
+      if(high){B.plan='climb';say_=tx('หาทางขึ้นไปหา ','Getting up to ')+b.name;const t=overhead(b),see=clearRay(eye(),t,.4);
+        if(see&&doorFree()&&B.rest<=0&&pl.ground&&flatD(t,pl.pos)>1.2&&room(yawOf(t.clone().sub(pl.pos)),3)>1.7){say_=tx('เปิดประตูลงหัว ','Dropping on ')+b.name;return aimAt(t,'above',true)}
+        if(see&&!doorFree()){B.path=null;return}
+        const c=vantage(f,b);if(c!=null)setGoal(f,c);else{B.bad.set(b,clock+5);B.path=null}return}
+      B.plan='chase';
+      if(doorFree()&&B.rest<=0&&pl.ground&&walk>7.5){ /* click the floor just short of them, and arrive running at their back */
+        const lead=b.pos.clone().addScaledVector(b.v,.5),d=lead.clone().sub(pl.pos).setY(0),l=d.length();d.normalize();const p=doorToward(lead.clone().addScaledVector(d,-2),.4);
+        if(p&&flatD(p,lead)<l*.45){say_=tx('เปิดประตูไปดัก ','Cutting off ')+b.name;return aimAt(p,'prey')}}
+      const lead=b.pos.clone().addScaledVector(b.v,clamp(walk/7,0,.8));setGoal(f,reachCell(f,V(clamp(lead.x,-R+1,R-1),b.pos.y,clamp(lead.z,-R+1,R-1))));return}
+    /* prey */
+    B.prey=null;if(!H.length){B.plan='wait';B.path=null;return}
+    const h=H.slice().sort((x,y)=>flatD(x.pos,pl.pos)-flatD(y.pos,pl.pos))[0],hd=flatD(h.pos,pl.pos),onMe=H.some(x=>x.scent&&x.scent.target===pl&&flatD(x.pos,pl.pos)<13&&!spared(x,pl)),soon=H.some(x=>{const d=pl.pos.clone().sub(x.pos).setY(0),l=d.length();return !spared(x,pl)&&l<8&&x.v.dot(d)/Math.max(.1,l)>3.5&&clearLine(x.pos.x,x.pos.z,pl.pos.x,pl.pos.z)}),danger=hd<6||soon||onMe&&hd<11;
+    say_=danger?tx('หนี ','Running from ')+h.name:tx('ย้ายไปที่ปลอดภัย','Finding a safer spot');B.plan=danger?'flee':'move';
+    if(doorFree()&&B.rest<=0&&pl.ground&&danger&&(hd<4.2||soon&&hd<6.5)){const p=doorEscape(H,hd<5);if(p){say_=tx('เปิดประตูหนี ','Door away from ')+h.name;return aimAt(p,'away',false,hd<5)}}
+    const f=onFoot(pl.pos,false),F=H.map(x=>[onFoot(x.pos,false),7.2*(x.numb>0?.6:1),x.numb>0?.5:0]);let best=null;B.re=danger?.16:.34;
+    const reach_=c=>Math.min(...F.map(([q,s,w])=>Math.min(q.dist[c],1600)*.05/s+w));
+    const judge=c=>{if(f.dist[c]>=1e9)return null;const m=f.dist[c]*.05;let lead=9,k=c,i=0,head=c;while(k>=0){if(f.dist[k]>12){if(i++%3===0)lead=Math.min(lead,reach_(k)-f.dist[k]*.05/6.5);if(f.dist[k]>40)head=k}k=f.par[k]}
+      const d=V(cx(head)-pl.pos.x,0,cz(head)-pl.pos.z),turn_=d.length()>.3?Math.abs(near_(yawOf(d),pl.yaw)):0,edge=Math.min(R-Math.abs(cx(c)),R-Math.abs(cz(c)));
+      return Math.min(lead,danger?1.4:2)*(danger?9:6)+Math.min(reach_(c)*6.9,22)*(danger?.7:.9)-m*(danger?.12:.3)-turn_*(danger?1:2.6)+Math.min(edge,3)*.7};
+    const keep_=B.path&&B.k<B.path.length-2&&B.cell!==undefined?judge(B.cell):null;
+    for(let i=0;i<(danger?56:36);i++){const c=openCell((Math.random()-.5)*30,(Math.random()-.5)*30);if(rise[c]>.25||f.dist[c]*.05<(danger?3:7))continue;const s=judge(c);if(s!==null&&(!best||s>best.s))best={s,c}}
+    if(keep_!==null&&best&&best.s<keep_+(danger?2.2:9))setGoal(f,B.cell);else if(best)setGoal(f,best.c);
+    if(!danger&&best&&mine().filter(k=>lockT[k]<=0&&coolT[k]<=0).length>1&&B.rest<=0&&pl.ground&&f.dist[best.c]*.05>11){const p=doorToward(V(cx(best.c),0,cz(best.c)),.4);if(p&&Math.abs(near_(yawOf(p.clone().sub(pl.pos)),pl.yaw))<.9&&Math.min(...H.map(x=>flatD(x.pos,p)))>8){say_=tx('เปิดประตูไปอีกฝั่ง','Door to the far side');B.rest=0;return aimAt(p,'travel')}}
+  }
+
+  let wWas=0;
+  liveStep=dt=>{
+    if(mine_||pl.dead)return false;autopilot=false;const D=Math.min(dt,.05);
+    let go_=null,see=null,aim=false,fast=true,run_=1,hop=false;B.rest-=D;B.exit-=D;B.re-=D;
+    if(warps!==wWas){wWas=warps;const f=forward().setY(0);B.exitYaw=f.lengthSq()>.05?yawOf(f):pl.yaw;if(B.act&&B.act.kind==='go')B.rest=.2;B.act=null;B.path=null;B.exit=clamp((room(B.exitYaw,5)-1.6)/6.5,.05,.28);B.re=0;vy*=.4;B.stuck=0;B.goalAge=0;B.look=null}
+    const busy=!playing()||pl.reel>0&&pl.turnT>0||pl.stun>0;
+    if(!busy){
+      const A=B.act;
+      if(!A&&B.exit<=0&&B.re<=0)decide();
+      const T=B.act;
+      if(T&&T.kind==='aim'){ /* 1: look at the spot. 2: click it */
+        T.t+=D;const e=eye(),d=T.p.clone().sub(e),y=yawOf(d),p=Math.atan2(d.y,Math.hypot(d.x,d.z)),off=Math.hypot(near_(y,pl.yaw)*Math.cos(p),p-pl.pitch);see={y,p};aim=true;
+        const f=dirOf(y);if(!T.up&&room(y,3)>2.1&&Math.abs(near_(y,pl.yaw))<1)go_=f;run_=T.hot?1:.72;
+        if(!go_&&T.why==='away'){const s=steerPath();if(s){const v=V(s.to.x-pl.pos.x,0,s.to.z-pl.pos.z);if(v.length()>.2){go_=v.normalize();run_=1}}}
+        if(T.why==='prey'&&B.prey){const b=B.prey,l=b.pos.clone().addScaledVector(b.v,.45),u=l.clone().sub(pl.pos).setY(0),n=u.length();u.normalize();const q=l.addScaledVector(u,-Math.min(2,n*.35)).setY(0);if(spotOk(q,u))T.p.lerp(q,1-Math.exp(-D*10))}
+        if(T.why==='above'&&B.prey)T.p.lerp(overhead(B.prey),1-Math.exp(-D*8));
+        const r=off<.2?trace():null,h=r&&r.hit,good=h&&!h.hops&&h.h.distanceTo(T.p)<(T.up?1.9:T.why==='prey'?1.7:Math.max(1,flatD(T.p,pl.pos)*.13));T.on=good?T.on+D:0;
+        if(T.on>.04){
+          if(good&&ready()){const k=active,was=sameWay;sameWay=!T.up;if(!go_){pl.moving=false}else pl.walk=f.clone();quick();sameWay=was;const q=portals[2*k];
+            if(!q.off&&!portals[2*k+1].off){opened_++;B.log&&B.log('ok '+T.why);B.act={kind:'go',q,t:0,hot:T.hot,y:yawOf(q.n.clone().negate()),why:T.why,prey:B.prey}}else{B.log&&B.log('noplace '+T.why+' '+toast.text);B.act=null;B.rest=T.hot?.05:.5;B.re=0}}
+          else{B.log&&B.log((good?'notready ':'miss ')+T.why+(h?' hops'+h.hops+' d'+Math.min(9,Math.round(h.h.distanceTo(T.p))):' nohit'));B.act=null;B.rest=T.hot?.05:.4;B.re=0}}
+        else if(T.t>(T.up?1.5:.9)||T.t>.3&&!clearRay(eye(),T.p,.5)||hunts(pl)!==(T.why==='prey'||T.why==='above')){B.log&&B.log('timeout '+T.why+' off'+off.toFixed(2));B.act=null;B.rest=T.hot?.05:.35;B.re=0}}
+      else if(T&&T.kind==='go'){ /* 3: straight through it */
+        T.t+=D;const q=T.q,l=local(q,V(pl.pos.x,q.p.y,pl.pos.z)),to=q.p.clone().addScaledVector(q.n,Math.abs(l.x)<.5||l.d>.5?-.7:.6).addScaledVector(q.t,clamp(l.x,-.35,.35)).sub(pl.pos).setY(0);
+        if(q.off||T.t>1.5){B.act=null;B.re=0}else{go_=to.normalize();see={y:T.y,p:-.05};run_=T.t<.2&&!T.hot?.6:1}}
+      else if(B.exit>0){go_=dirOf(B.exitYaw);see={y:B.exitYaw,p:-.05}}
+      else{
+        const b=B.prey,s=steerPath();if(s){go_=V(s.to.x-pl.pos.x,0,s.to.z-pl.pos.z);if(go_.length()>.12)go_.normalize();else go_=null;const v=V(s.see.x-pl.pos.x,0,s.see.z-pl.pos.z);if(v.length()>.9)see={y:yawOf(v),p:-.05}}
+        if(b&&hunts(pl)&&!b.dead){const d=b.pos.clone().sub(pl.pos),l=Math.hypot(d.x,d.z),vis=clearRay(eye(),b.pos.clone().setY(b.pos.y+1),.6);
+          if(vis&&(l<9||B.plan==='climb')){see={y:yawOf(d),p:clamp(Math.atan2(d.y+(l<3?0:-.3),Math.max(.6,l)),-.7,.8)};aim=l<5;
+            if(l<6&&Math.abs(d.y)<1.3&&clearLine(pl.pos.x,pl.pos.z,b.pos.x,b.pos.z)){const g=b.pos.clone().addScaledVector(b.v,Math.min(.25,l/9)).sub(pl.pos).setY(0);if(g.length()>.5)go_=g.normalize()}}}
+      }
+      if(!pl.ground&&hunts(pl)&&B.prey&&pl.pos.y>1.5&&(!T||T.kind!=='go')){const d=B.prey.pos.clone().sub(pl.pos);see={y:yawOf(d),p:clamp(Math.atan2(d.y,Math.max(.5,Math.hypot(d.x,d.z))),-1.1,.3)};go_=d.setY(0).length()>.3?d.normalize():null;aim=true}
+      /* keys: whip when they are in reach, untouchable when the claws come */
+      if(hunts(pl)&&!(pl.whip>0)&&!(pl.numb>0)){const c0=inCone(pl),c=c0&&lastOne&&pl.stint<11&&B.prey&&c0.b!==B.prey&&c0.b.marks<B.prey.marks?null:c0;B.react=c?B.react+D:0;if(B.react>.07){lash(pl);B.react=0}}
+      if(!hunts(pl)&&!(pl.parryCd>0)&&!(pl.parryT>0)){const h=foes().find(h=>!spared(h,pl)&&!(h.numb>0)&&h.pos.distanceTo(pl.pos)<(h.wind>0?3.4:2.1)&&(h.wind>0||h.v.dot(pl.pos.clone().sub(h.pos))>0));if(h){B.hold+=D;if(B.hold>.045){B.hold=0;useF();B.rest=0;B.re=0}}else B.hold=0}
+      /* a low box in the way is hopped, anything else that stops it is a reason to think again */
+      if(go_&&pl.ground){const x=pl.pos.x+go_.x*.75,z=pl.pos.z+go_.z*.75;hop=obstacles().some(b=>{const u=b.max.y-pl.pos.y;return u>.25&&u<HOP+.02&&b.min.y<pl.pos.y+1&&x>b.min.x-.1&&x<b.max.x+.1&&z>b.min.z-.1&&z<b.max.z+.1})}
+      if(go_&&run_>.9){B.stuck=pl.pos.distanceTo(B.lastPos)<D*1.6?B.stuck+D:Math.max(0,B.stuck-D*2);if(B.stuck>.35){hop=true;B.act=null;B.path=null;B.re=0;B.goalAge=0;B.stuck=0;B.rest=Math.max(B.rest,.2)}}
+      B.lastPos.copy(pl.pos);
+    }
+    if(see)B.look=see;else if(!B.look)B.look={y:pl.yaw,p:-.05};
+    /* one hand on the mouse: a smooth pull to where it wants to look, no overshoot, no fidgeting */
+    const ey=near_(B.look.y,pl.yaw),hot_=B.act&&B.act.hot,w=aim?hot_?17:13:Math.abs(ey)>.7?9:5.5,top=aim?hot_?9:6.5:Math.abs(ey)>.7?5:2.6;
+    for(let k=0;k<2;k++){const h=D/2,e=near_(B.look.y,pl.yaw),f=clamp(B.look.p,-1.2,1.35)-pl.pitch;vy=clamp(vy+(e*w*w-vy*2*w)*h,-top,top);vp=clamp(vp+(f*w*w-vp*2*w)*h,-4,4);pl.yaw+=vy*h;pl.pitch=clamp(pl.pitch+vp*h,-1.45,1.45)}
+    if(aim)pl.settle=0;
+    /* about to run the other way: turn round first, then go */
+    if(go_&&!aim&&B.plan!=='flee'&&Math.abs(near_(yawOf(go_),pl.yaw))>2)run_*=.35;
+    if(go_){const a=near_(yawOf(go_),pl.yaw);move.x=-Math.sin(a)*run_;move.y=-Math.cos(a)*run_}else move.x=move.y=0;
+    if(hop)jumpNow=true;
+    stepPlayer(dt);move.x=move.y=0;return true};
+  let opened_=0;
   /* every step is felt: the head dips and leans, and rolls a touch into a turn */
+  addEventListener('pointerdown',e=>{if(!mine_&&open_&&!setOpen)e.stopImmediatePropagation()},true);addEventListener('mousedown',e=>{if(!mine_&&open_&&!setOpen)e.stopImmediatePropagation()},true);
   let dip=0,lean=0,t0=0,fallV=0;
   liveCam=()=>{if(mine_||pl.dead)return view();const dt=clamp(clock-t0,0,.1);t0=clock;const G=pl.ground?pl.gait||0:0,p=pl.stride||0;
     if(!pl.ground)fallV=Math.min(fallV,pl.v.y);else if(fallV<-2){dip=Math.min(.16,-fallV*.016);fallV=0}dip*=Math.exp(-dt*8);
@@ -4554,25 +4618,26 @@ if(LIVE)whenReady(()=>{
     camera.position.y+=-.03*Math.abs(Math.sin(p))*G-dip+.006*Math.sin(clock*1.9);
     const side=V(1,0,0).applyQuaternion(view());camera.position.addScaledVector(side,.012*Math.sin(p)*G);
     return view().multiply(Q().setFromEuler(new THREE.Euler(.0035*Math.sin(clock*2.3)+.004*Math.sin(p*2)*G,.003*Math.sin(clock*1.7+1),lean+.003*Math.sin(p)*G)))};
+  Object.assign(build.run,{speed:2,cool:0,phase:-2,pair:0});Object.assign(build.hunt,{speed:2,cool:0,reach:0,rift:-2,pair:0}); /* its own build; yours is never saved over */
   document.body.classList.add('live');life.games=Math.max(9,life.games);trained=true;lang=new URLSearchParams(location.search).get('live')==='en'?'en':'th';speak();
   const bar=document.createElement('div');bar.id='livebar';document.body.append(bar);
-  const go=()=>{const [t,k]=SHOW[at++%SHOW.length];nextIn=0;pickLevel(t);autopilot=!mine_;startGame(k);showOverlay()};
+  const go=()=>{const [t,k]=SHOW[at++%SHOW.length];nextIn=0;pickLevel(t);autopilot=false;brainReset();startGame(k);showOverlay()};
   const words=()=>[tx('ใครจะชนะ? พิมพ์สีในแชต','Who wins? Type a colour'),lastOne?tx('โดนครั้งที่ 4 = ตาย · เหลือคนสุดท้ายชนะ','4th hit = dead · last one wins'):tx('เป็นผู้ล่าน้อยสุดชนะ','Least time as hunter wins'),tx('ตัวดำเขาแดง = ผู้ล่า','Black with horns = the hunter')];
   let shown_='';
   setInterval(()=>{if(!open_)return;
     document.body.classList.toggle('over_',mode==='end'||mode==='between');
     if(mode==='end'){if(!nextIn){nextIn=performance.now()+11000;const o=$('over'),w=lastOne?null:ranked()[0];o.innerHTML='<div><h1>'+(w||ranked()[0]).name+tx(' ชนะ',' wins')+'</h1>'+table()+'<p>'+tx('ใครทายถูกบ้าง? เกมต่อไปกำลังเริ่ม','Who called it? Next game starting')+'</p></div>'}if(performance.now()>nextIn)go()}
     if(!['play','ready','between'].includes(mode)&&mode!=='end'&&!setOpen)go();
-    const who=mine_&&!pl.dead?tx('คนทำเกมกำลังเล่น','The maker is playing'):tx('บอตเล่นเอง · กล้อง','Bots are playing · camera')+' '+(pl.dead&&watch?watch.name:pl.name);
+    const who=mine_&&!pl.dead?tx('คนทำเกมกำลังเล่น','The maker is playing'):tx('บอตเล่นเอง · ','Bots are playing · ')+(pl.dead&&watch?tx('กล้อง ','camera ')+watch.name:say_||pl.name);
     const l=words(),h='<b>'+who+'</b><span>'+l[Math.floor(performance.now()/7000)%l.length]+'</span>';if(h!==shown_)bar.innerHTML=shown_=h;
   },250);
-  addEventListener('keydown',e=>{if(typing(e))return;if(e.code==='KeyP'&&!e.repeat){mine_=!mine_;autopilot=!mine_;if(mine_)catchMouse();else if(document.exitPointerLock)document.exitPointerLock()}if(e.code==='KeyL'&&!e.repeat){lang=lang==='th'?'en':'th';speak()}});
+  addEventListener('keydown',e=>{if(typing(e))return;if(e.code==='KeyP'&&!e.repeat){mine_=!mine_;autopilot=false;brainReset();if(mine_)catchMouse();else if(document.exitPointerLock)document.exitPointerLock()}if(e.code==='KeyL'&&!e.repeat){lang=lang==='th'?'en':'th';speak()}});
   /* one click first: browsers keep a page silent until it is touched */
   const gate=document.createElement('div');gate.id='livegate';
   gate.innerHTML='<div><h1>'+tx('โหมดไลฟ์','Live mode')+'</h1><p>'+tx('บอตเล่นต่อกันไม่หยุด<br>กด <b>P</b> เล่นเองหรือคืนให้บอต · <b>M</b> ปิดเสียง<br>อย่าย่อหน้าต่างนี้ ไม่งั้นภาพจะหยุด','Bots play without a break<br><b>P</b> take over or hand back · <b>M</b> mute<br>Do not minimise this window or the picture stops')+'</p><button data-l="tall">'+tx('เปิดหน้าต่างแนวตั้ง','Open a tall window')+'</button><button data-l="here">'+tx('เริ่มในหน้าต่างนี้','Start here')+'</button></div>';
   gate.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;e.stopPropagation();if(b.dataset.l==='tall'){const h=Math.min(960,screen.availHeight-80),w=open(location.pathname+'?live','_blank','popup,width='+Math.round(h*9/16)+',height='+h);if(w){gate.querySelector('p').textContent=tx('เปิดแล้ว ปิดแท็บนี้ได้','Opened. You can close this tab');return}}gate.remove();open_=true;wake();go()});
   document.body.append(gate);
-  window.liveGo=go;window.liveDbg=()=>({strike,glance,onto:onto_,job});
+  window.liveGo=go;window.liveDbg=()=>({act:B.act,plan:B.plan,path:!!B.path,say:say_,opened:opened_,exit:B.exit,B});
 });
 last=performance.now();requestAnimationFrame(loop);
 </script>
