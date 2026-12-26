@@ -78,7 +78,9 @@ body.learn #help{display:none} body.learn.help #help{display:block;top:130px}
 #dot.numb{width:22px;height:22px;margin:-14px;background:none;border:3px dashed #8fd3ff}
 #set{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(5,7,14,.6)} #set.see{background:none}
 #set>div{box-sizing:border-box;width:min(420px,94vw);max-height:94vh;overflow:auto;padding:22px 24px;border-radius:14px;background:#141a29;color:#fff;font-size:15px;line-height:1.45}
-#set h2{margin:0 0 14px;font-size:22px} #set label{display:block;padding:11px 0;border-top:1px solid #2a3348;cursor:pointer} #set label>span{display:flex;justify-content:space-between;align-items:center;gap:14px;font-weight:600} #set label b{color:#ffc53d;font-variant-numeric:tabular-nums} #set small{display:block;margin-top:3px;font-size:13px;color:#aab4c8}
+#set h2{margin:0 0 14px;font-size:22px} #set label{display:block;padding:11px 0;border-top:1px solid #2a3348;cursor:pointer} #set label>span{display:flex;justify-content:space-between;align-items:center;gap:14px;font-weight:600} #set label b{color:#ffc53d;font-variant-numeric:tabular-nums} #set h3{margin:18px 0 6px;font-size:14px;color:#ffc53d} #set #binds{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px} #set #binds div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+#set #binds button{width:auto;min-width:74px;margin:0;padding:7px 9px;background:#2a3348;font-size:13px;font-weight:600;white-space:nowrap} #set #binds button.own{background:#5a4a16;color:#ffe08a} #set #binds button.wait{background:#ffc53d;color:#141a29} #set #binds .back{grid-column:1/-1;width:100%;margin-top:6px} #bindnote{min-height:20px;margin:8px 0 0;font-size:13px;color:#ffd873} @media (max-width:420px){#set #binds{grid-template-columns:1fr}}
+#set small{display:block;margin-top:3px;font-size:13px;color:#aab4c8}
 #set input[type=range]{width:100%;height:26px;margin:4px 0 0;accent-color:#ffc53d;cursor:pointer}
 #set input[type=checkbox]{flex:none;appearance:none;-webkit-appearance:none;width:46px;height:26px;margin:0;border-radius:13px;background:#3a455f;position:relative;cursor:pointer;transition:background .15s} #set input[type=checkbox]:before{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s} #set input[type=checkbox]:checked{background:#2fb673} #set input[type=checkbox]:checked:before{transform:translateX(20px)}
 #set input:focus-visible,#set button:focus-visible{outline:2px solid #ffc53d;outline-offset:2px}
@@ -105,7 +107,7 @@ body.learn #help{display:none} body.learn.help #help{display:block;top:130px}
 </style>
 </head>
 <body>
-<div id="help"><b>ประตูคร่อมมิติ</b><br>คลิกจอเพื่อหันมอง (หรือลากเมาส์)<br>WASD เดิน · Shift วิ่ง · Space กระโดด<br><b>คลิกซ้าย</b> แปะประตูฟ้า · <b>คลิกขวา</b> แปะประตูส้ม<br><b>F</b> หยิบของเข้าช่อง · <b>1–4</b> ขว้างของในช่อง · R เริ่มใหม่ (โหมดอิสระ)<br><b>V</b> ฟาดแส้ · <b>R</b> ฉีกมิติ · <b>T</b> เปิด/ปิดกล้องหันตามกลิ่น ตอนเป็นผู้ล่า · H ซ่อน/แสดงปุ่ม · M ปิดเสียง · O ตั้งค่า<br>แปะได้: พื้น · เพดาน · ผนัง · แผ่นป้ายม่วง (หยิบได้) · ป้ายเหลืองที่เลื่อน<br>เล็งทะลุประตู = แปะไปอีกฝั่ง<br><b>คลิกกลาง</b> ประตูด่วน (ตามทิศที่เดิน ยืนนิ่งเปิดตรงหน้า → จุดที่เล็ง)<br>ครบคู่แล้วเปิดค้าง 3 วิ แล้วสลับไปใช้อีกคู่ (ดูมุมซ้ายล่าง)<br><b>Q ค้าง</b> บานตั้งตรงหันหาเรา · <b>E ค้าง</b> บานพลิกหันไปทางที่เล็ง โผล่แล้ววิ่งต่อได้ · <b>C</b> เรียกคืน</div>
+<div id="help"><b>ประตูคร่อมมิติ</b><br>คลิกจอเพื่อหันมอง (หรือลากเมาส์)<br><b>WASD</b> เดิน · <b>Shift</b> วิ่ง · <b>Space</b> กระโดด<br><b>คลิกซ้าย</b> แปะประตูฟ้า · <b>คลิกขวา</b> แปะประตูส้ม<br><b>F</b> หยิบของเข้าช่อง · <b>1–4</b> ขว้างของในช่อง · <b>R</b> เริ่มใหม่ (โหมดอิสระ)<br><b>V</b> ฟาดแส้ · <b>R</b> ฉีกมิติ · <b>T</b> เปิด/ปิดกล้องหันตามกลิ่น ตอนเป็นผู้ล่า · H ซ่อน/แสดงปุ่ม · M ปิดเสียง · O ตั้งค่า<br>แปะได้: พื้น · เพดาน · ผนัง · แผ่นป้ายม่วง (หยิบได้) · ป้ายเหลืองที่เลื่อน<br>เล็งทะลุประตู = แปะไปอีกฝั่ง<br><b>คลิกกลาง</b> ประตูด่วน (ตามทิศที่เดิน ยืนนิ่งเปิดตรงหน้า → จุดที่เล็ง)<br>ครบคู่แล้วเปิดค้าง 3 วิ แล้วสลับไปใช้อีกคู่ (ดูมุมซ้ายล่าง)<br><b>Q ค้าง</b> บานตั้งตรงหันหาเรา · <b>E ค้าง</b> บานพลิกหันไปทางที่เล็ง โผล่แล้ววิ่งต่อได้</div>
 <div id="state"></div><div id="dot"></div><div id="cone"><i></i></div><div id="prey"><i></i><i></i><i></i><i></i></div>
 <div id="fear"></div>
 <div id="top"><div id="round"></div><div id="clock"></div><div id="role"></div></div>
@@ -114,7 +116,7 @@ body.learn #help{display:none} body.learn.help #help{display:block;top:130px}
 <div id="way"></div><div id="mark"><i></i><i></i><i></i><i></i></div><div id="kill"></div><div id="log"></div><div id="feed"></div><div id="rage"><span id="ragetext"></span><em><i id="ragebar"></i></em></div><div id="lesson"></div><div id="card"></div>
 <div id="over"></div>
 <div id="pairs"></div>
-<div id="btns"><button id="bv" style="background:#ff4438;color:#fff">ฟาด</button><button id="br" style="background:#7a0f0a;color:#fff">ฉีก</button><button id="bj">กระโดด</button><button id="bt">ด่วน</button><button id="bu">ตั้ง</button><button id="bc">เก็บ</button><button id="b1" style="background:#2aa8ff">ฟ้า</button><button id="b2" style="background:#ff8a1f">ส้ม</button><button id="bg">หยิบ</button></div>
+<div id="btns"><button id="bv" style="background:#ff4438;color:#fff">ฟาด</button><button id="br" style="background:#7a0f0a;color:#fff">ฉีก</button><button id="bj">กระโดด</button><button id="bt">ด่วน</button><button id="bu">ตั้ง</button><button id="b1" style="background:#2aa8ff">ฟ้า</button><button id="b2" style="background:#ff8a1f">ส้ม</button><button id="bg">หยิบ</button></div>
 <script src="three.min.js"></script>
 <script>
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), Y=V(0,1,0), Q=()=>new THREE.Quaternion();
@@ -551,19 +553,29 @@ carry.item=carryItem;
 const pl={pos:V(-2,0,2),v:V(),yaw:0,pitch:0,tilt:Q(),ground:true,walk:null};
 let held=null, warps=0;
 const keys={}, move={x:0,y:0};
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;
-  if(e.code==='KeyF')grab();if(/^Digit[1-4]$/.test(e.code))toss(+e.code[5]-1);
-  if(e.code==='KeyC')recall();if(e.code==='KeyR'&&mode==='free')reset();if(e.code==='Space')e.preventDefault()});
-addEventListener('keyup',e=>keys[e.code]=0);
+const ACTS=[['KeyW','เดินหน้า'],['KeyS','ถอยหลัง'],['KeyA','ไปซ้าย'],['KeyD','ไปขวา'],['ShiftLeft','วิ่ง (ค้าง)'],['Space','กระโดด'],['Mouse0','ประตูบานซ้าย'],['Mouse2','ประตูบานขวา'],['Mouse1','ประตูด่วน'],['KeyQ','บานตั้งตรง (ค้าง)'],['KeyE','บานพลิก (ค้าง)'],['KeyV','ฟาด'],['KeyR','ฉีกมิติ'],['KeyF','หยิบของ'],['Digit1','ขว้างช่อง 1'],['Digit2','ขว้างช่อง 2'],['Digit3','ขว้างช่อง 3'],['Digit4','ขว้างช่อง 4'],['KeyT','กล้องตามกลิ่น']];
+let binds={};       /* action -> what is pressed for it, only where it differs */
+const keyFor=a=>binds[a]||a, actOf=c=>{const a=ACTS.find(([a])=>keyFor(a)===c);return a?a[0]:ACTS.some(([a])=>a===c)?'':c}, codeOf=e=>e.raw?e.code:actOf(e.code);
+const KEYNAMES={Mouse0:'คลิกซ้าย',Mouse1:'คลิกกลาง',Mouse2:'คลิกขวา',Mouse3:'เมาส์ข้าง 1',Mouse4:'เมาส์ข้าง 2',ShiftLeft:'Shift',ShiftRight:'Shift ขวา',AltLeft:'Alt',AltRight:'Alt ขวา',Space:'Space',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',CapsLock:'Caps',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\'};
+const keyName=a=>{const c=keyFor(a);return KEYNAMES[c]||c.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ')};
+/* the words on screen always name the key you actually use */
+const keyed=h=>h.replace(/<b>(WASD|Shift|Space|คลิกซ้าย|คลิกขวา|คลิกกลาง|[VRQEFT]|1–4)( ค้าง)?<\/b>/g,(m,k,hold='')=>{
+  const n=k==='WASD'?['KeyW','KeyA','KeyS','KeyD'].map(keyName).join(''):k==='1–4'?[1,2,3,4].map(i=>keyName('Digit'+i)).join(' ').replace('1 2 3 4','1–4'):keyName({Shift:'ShiftLeft',Space:'Space','คลิกซ้าย':'Mouse0','คลิกขวา':'Mouse2','คลิกกลาง':'Mouse1'}[k]||'Key'+k);return `<b>${n}${hold}</b>`});
+const doorKey=b=>b===1?quick(upright()):put(b===2?1:0);
+const fire=(type,c)=>{const e=new KeyboardEvent(type,{code:c,cancelable:true});e.raw=true;dispatchEvent(e)};
+addEventListener('keydown',e=>{const c=codeOf(e);keys[c]=1;if(['Space','AltLeft','AltRight','Slash','Quote'].includes(e.code)&&e.target===document.body)e.preventDefault();if(e.repeat)return;
+  if(c==='KeyF')grab();if(/^Digit[1-4]$/.test(c))toss(+c[5]-1);if(/^Mouse[012]$/.test(c)&&mode!=='menu')doorKey(+c[5]);
+  if(c==='KeyR'&&mode==='free')reset()});
+addEventListener('keyup',e=>keys[codeOf(e)]=0);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const cv=renderer.domElement;
-function look(dx,dy,s){pl.yaw-=dx*s;pl.pitch=clamp(pl.pitch-dy*s,-1.5,1.5)}
+function look(dx,dy,s){s*=tune.sens/100;pl.yaw-=dx*s;pl.pitch=clamp(pl.pitch-dy*s,-1.5,1.5)}
 const ptr={};
 cv.addEventListener('pointerdown',e=>{
   const touch=e.pointerType==='touch';
   ptr[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,stick:touch&&e.clientX<innerWidth/2};
   if(touch)document.getElementById('btns').style.display='flex';
-  else if(document.pointerLockElement===cv){if(e.button===1)quick(upright());else put(e.button===2?1:0)}
+  else if(document.pointerLockElement===cv){}
   else{try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
 });
@@ -577,8 +589,11 @@ addEventListener('pointermove',e=>{
 const up=e=>{const p=ptr[e.pointerId];if(p&&p.stick)move.x=move.y=0;delete ptr[e.pointerId]};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 const tap=(id,f)=>document.getElementById(id).addEventListener('pointerdown',e=>{e.preventDefault();f()});
+/* mouse buttons one by one, so one can be held while another is clicked */
+addEventListener('mousedown',e=>{if(document.pointerLockElement!==cv)return;e.preventDefault();const c=actOf('Mouse'+e.button);if(/^Mouse[012]$/.test(c))doorKey(+c[5]);else if(c)fire('keydown',c)});
+addEventListener('mouseup',e=>{if(e.button>2)e.preventDefault();const c=actOf('Mouse'+e.button);if(c&&!/^Mouse/.test(c))fire('keyup',c)});
 let jumpNow=false;cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});cv.addEventListener('contextmenu',e=>e.preventDefault());
-tap('bj',()=>jumpNow=true);tap('bg',grab);tap('bt',()=>quick(upright()));tap('bu',lockTurn);tap('bc',recall);tap('b1',()=>put(0));tap('b2',()=>put(1));
+tap('bj',()=>jumpNow=true);tap('bg',grab);tap('bt',()=>quick(upright()));tap('bu',lockTurn);tap('b1',()=>put(0));tap('b2',()=>put(1));
 
 const eye=()=>pl.pos.clone().add(V(0,EYE,0));
 const view=()=>pl.tilt.clone().multiply(Q().setFromEuler(new THREE.Euler(pl.pitch,pl.yaw,0,'YXZ')));
@@ -823,11 +838,6 @@ function quick(stood){
   near.off=was;
   const n=dir.clone().negate(), at=launch(dir,near);
   near.host=null;raise(near);near.free=true;setDoor(near,at,Y,n);near.prevP.copy(at);syncDoors();done();
-}
-function recall(){
-  const waiting=lockT.slice(0,2).some(t=>t>0);
-  for(const q of portals)if(q.pair<2&&!q.off&&lockT[q.pair]<=0)lockT[q.pair]=CLOSE;
-  say(waiting?'คู่ที่เปิดค้างอยู่ ปิดเองเมื่อครบเวลา':'เก็บประตูแล้ว');
 }
 /* four pockets: what you pick up goes into the lowest empty one, and its number throws it */
 const pockets=[null,null,null,null];
@@ -1258,7 +1268,7 @@ try{const m=JSON.parse(localStorage.getItem('portal-tag')||'{}');trained=!!m.tra
 const keep=()=>{try{localStorage.setItem('portal-tag',JSON.stringify({lvl:chosen,trained,xp:Math.round(xp),robe,past,life}))}catch(_){}};
 pl.color=RANKS[robe][2];
 const lv=a=>LEVELS[a===pl?1:level];
-const HUNT=1.12, NO_BACK=Infinity, REEL=1.5, ROUND=90, ROUNDS=5, PENALTY=15;
+const HUNT=1.12, NO_BACK=Infinity, SAFE=3, REEL=1.5, ROUND=90, ROUNDS=5, PENALTY=15;
 const SNIFF=10, LOCK=2, PULSE=5, SHOW=1.5;                       /* scent */
 const PALE=.8;                                                   /* how washed out a hunter sees; prey get half at most */
 const agents=[Object.assign(pl,{name:'คุณ',color:0xffc53d,t:me,pair:0,score:0,whip:0,think:0,doorCd:0,stuck:0,fear:99})];
@@ -1307,7 +1317,7 @@ const hunterCount=()=>level===0?1:2, hunts=a=>hunters.includes(a);
 const newScent=()=>({target:null,lock:0,t:PULSE,show:false,fresh:false,seen:null});
 function focus(h){it=h||null;if(!h)return;scent=h.scent||(h.scent=newScent());hf=h.hf||null;before=h.before||null;noBack=h.noBack||0}
 /* the hunter a runner should worry about: the one with the shortest way to them */
-const spared=(h,a)=>h.before===a&&h.noBack>0;      /* h was struck by a, so h may not strike a */
+const spared=(h,a)=>(h.before===a&&h.noBack>0)||a.freeT>clock;      /* h was struck by a, so h may not strike a */
 function threatTo(a){
   if(hunters.length<2)return hunters[0];
   const able=hunters.filter(h=>!spared(h,a)), from=able.length?able:hunters;
@@ -1518,7 +1528,7 @@ function lash(a){
 /* everyone inside the cone counts; the one nearest the eye becomes the hunter */
 function inCone(a){
   const aim=aimOf(a);
-  return cast().filter(b=>!hunts(b)&&!(b===a.before&&a.noBack>0)).map(b=>({b,r:whipTo(a,b,RANGE,aim)})).filter(x=>x.r&&(x.r.dir.dot(aim)>=CONE||x.r.d<.25)).sort((x,y)=>x.r.d-y.r.d)[0];
+  return cast().filter(b=>!hunts(b)&&!spared(a,b)).map(b=>({b,r:whipTo(a,b,RANGE,aim)})).filter(x=>x.r&&(x.r.dir.dot(aim)>=CONE||x.r.d<.25)).sort((x,y)=>x.r.d-y.r.d)[0];
 }
 /* checked all through the swing, not just at the first instant */
 /* what made this one special; big = it was earned with a door */
@@ -1558,6 +1568,7 @@ function strike(a){const hit=inCone(a);return hit?blow(a,hit):false}
 function blow(a,hit){
   const medals=medalsFor(a,hit), sprung=medals.some(m=>m.big);
   payTag(a,medals,sprung);logKill(a,hit.b,medals);shatter(hit.b,a,sprung);
+  a.freeT=clock+SAFE;hit.b.freeT=0;
   hit.b.oldFoe=hit.b.lastFoe;hit.b.lastFoe=a;a.lastTag=clock;a.cheer=sprung?.9:.55;
   a.swing=0;tags++;become(hit.b,a);hit.b.reel=REEL;
   if(a===pl){slow=sprung?.85:.5;punch=sprung?-1.6:-1;jolt=sprung?.55:.3;sound(sprung?'slay':'kill');stats.tags++;if(sprung)stats.slay=(stats.slay||0)+1;killCard(hit.b,medals,sprung)}
@@ -1582,13 +1593,13 @@ const PAY={tag:{s:2,xp:6,rage:0,say:'ฟาดโดน'},ambush:{s:.8,xp:4,rage
 let gained=0, feed=[], tally={};
 function reward(a,kind){
   const r=PAY[kind], s=Math.max(0,Math.min(r.s,a.stint*.35-a.back,a.score));
-  a.back+=s;a.score-=s;a.rage=Math.min(1,(a.rage||0)+r.rage);
+  a.back+=s;a.score-=s;a.rage=Math.min(1,(a.rage||0)+r.rage*.5);
   if(a===pl&&mode==='play'){gained+=r.xp;tally[kind]=(tally[kind]||0)+1;tally.back=(tally.back||0)+s;feed.unshift({t:2.6,html:`<b>${r.say}</b> +${r.xp}${s>=.1?` <span>คืนเวลา ${s.toFixed(1)} วิ</span>`:''}`});feed.length=Math.min(feed.length,3)}
 }
 /* a hunter who cannot catch anyone gets hungrier, and faster */
 const hunger=a=>hunts(a)&&!(a.bot&&level===0)?clamp(Math.floor((a.stint-8)/6),0,3):0;
 function become(a,from=null){
-  a.stint=0;a.back=0;a.rage=.25;for(const b of agents)b.upT=0;a.cameBy=-1;
+  a.stint=0;a.back=0;a.rage=Math.max(.25,a.rage||0);for(const b of agents)b.upT=0;a.cameBy=-1;
   /* from = the hunter who struck: they go free and a takes their place. With nobody to replace, a hunts alone */
   hunters=from?hunters.map(h=>h===from?a:h):[a];
   a.scent=newScent();a.hf=null;a.before=from;a.noBack=from?NO_BACK:0;a.upT=0;hfT=0;
@@ -1604,7 +1615,7 @@ function tickScent(dt){
   attend(pl);
 }
 function sniff(h,dt){
-  const prey=cast().filter(b=>!hunts(b)&&!(b===before&&noBack>0)).map(b=>{const d=reachOf(b);return {b,d,k:d+(h!==pl&&hunters.some(o=>o!==h&&o.scent&&o.scent.target===b)?5:0)}}).sort((x,y)=>x.k-y.k)[0]; /* bots split up rather than chase the same one */
+  const prey=cast().filter(b=>!hunts(b)&&!spared(h,b)).map(b=>{const d=reachOf(b);return {b,d,k:d+(h!==pl&&hunters.some(o=>o!==h&&o.scent&&o.scent.target===b)?5:0)}}).sort((x,y)=>x.k-y.k)[0]; /* bots split up rather than chase the same one */
   const locked=scent.lock>0;scent.lock-=dt;
   if(scent.lock<=0||hunts(scent.target)){
     const had=locked&&scent.target;scent.lock=0;
@@ -1659,8 +1670,9 @@ function think(a){
   const L=lv(a);
   if(hunts(a)){
     a.think=L.think;
-    const free=cast().filter(b=>!hunts(b)&&!(b===before&&noBack>0));
+    const free=cast().filter(b=>!hunts(b)&&!spared(a,b));
     const inSight=free.map(b=>({b,d:b.pos.distanceTo(a.pos)})).filter(x=>x.d<L.sight&&clearLine(a.pos.x,a.pos.z,x.b.pos.x,x.b.pos.z)).sort((x,y)=>x.d-y.d)[0];
+    if(a.rage>=1&&mode==='play'&&!a.goDoor&&Math.random()<[.05,.2,.45,.8][level]&&rift(a))return;
     a.prey=scent.lock>0?scent.target:inSight?inSight.b:scent.fresh?scent.target:null;
     const goal=a.prey?a.prey.pos:scent.seen;
     if(!goal){if(!a.path||a.k>=a.path.length-3)goTo(a,hf,openCell((Math.random()-.5)*26,(Math.random()-.5)*26));return}
@@ -1668,7 +1680,7 @@ function think(a){
     const gap=Math.hypot(goal.x-a.pos.x,goal.z-a.pos.z), lead=a.prey?Math.min(1.6,gap/a.pace_)*L.lead*2:0, gx=goal.x+(a.prey?a.prey.v.x*lead:0), gz=goal.z+(a.prey?a.prey.v.z*lead:0), c1=openCell(clamp(gx,-R+1,R-1),clamp(gz,-R+1,R-1));
     goTo(a,hf,lead&&hf.dist[c1]<1e9&&goal.y<1.2?c1:reachCell(hf,goal));
     const d=a.prey?reachOf(a.prey):0;
-    if(a.rage>=1&&Math.random()<L.trick*2.5&&rift(a))return;
+    
     if(a.prey&&(d>8||goal.y>a.pos.y+1.2)&&goal.y>1.2&&Math.random()<.35){
       /* cut in ahead of them */
       const away=goal.clone().sub(a.pos).setY(0).normalize(), ahead=a.prey.moving&&a.prey.walk?a.prey.walk:away, high=goal.y>1.2;
@@ -2166,11 +2178,11 @@ function pose(a,dt){
 
 /* ---------- sound ---------- */
 let ac=null, mute=false, main=null, mood=null, moody=false;
-const WIDE=107, tune={vol:80,mood:100,fov:WIDE}, SPAN={vol:[0,100,5],mood:[0,100,5],fov:[80,130,1]};       /* fov is counted across a 16:9 screen, as shooters do */
+const WIDE=107, tune={vol:80,mood:100,fov:WIDE,sens:100}, SPAN={sens:[10,300,5],vol:[0,100,5],mood:[0,100,5],fov:[80,130,1]};       /* fov is counted across a 16:9 screen, as shooters do */
 let calmMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lens=()=>2*Math.atan(Math.tan(tune.fov*Math.PI/360)*9/16)*180/Math.PI;
-try{const m=JSON.parse(localStorage.getItem('portal-set')||'{}');for(const k in tune)if(m[k]!==undefined)tune[k]=clamp(+m[k]||0,SPAN[k][0],SPAN[k][1]);mute=!!m.mute;if(m.calm!==undefined)calmMotion=!!m.calm}catch(_){}
-const keepTune=()=>{try{localStorage.setItem('portal-set',JSON.stringify({vol:tune.vol,mood:tune.mood,fov:tune.fov,mute,calm:calmMotion}))}catch(_){}};
+try{const m=JSON.parse(localStorage.getItem('portal-set')||'{}');for(const k in tune)if(m[k]!==undefined)tune[k]=clamp(+m[k]||0,SPAN[k][0],SPAN[k][1]);mute=!!m.mute;if(m.calm!==undefined)calmMotion=!!m.calm;if(m.binds&&typeof m.binds==='object')for(const [a] of ACTS)if(typeof m.binds[a]==='string')binds[a]=m.binds[a]}catch(_){}
+const keepTune=()=>{try{localStorage.setItem('portal-set',JSON.stringify({vol:tune.vol,mood:tune.mood,fov:tune.fov,sens:tune.sens,mute,calm:calmMotion,binds}))}catch(_){}};
 /* the ear hears in ratios, so the sliders are squared; 80 is the loudness the game was made at */
 function mix(){if(!main)return;const t=ac.currentTime;main.gain.setTargetAtTime(mute?0:(tune.vol/80)**2,t,.02);mood.gain.setTargetAtTime((tune.mood/100)**2,t,.02)}
 function wake(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(!main){main=ac.createGain();mood=ac.createGain();mood.connect(main);main.connect(ac.destination);mix()}if(ac.state==='suspended')ac.resume()}catch(_){}}
@@ -2344,11 +2356,11 @@ function startRound(){
   const first=order[round%order.length], pair=[first,order[(round+1)%order.length]].slice(0,hunterCount());let k=0;const spots=SPOTS.slice().sort(()=>Math.random()-.5), dens=[[-2,2],[2.5,-2.5]];
   for(const a of agents){
     const at=pair.includes(a)?dens[pair.indexOf(a)]:spots[k++], c=openCell(at[0],at[1]), x=cx(c), z=cz(c);
-    a.pos.set(x,0,z);a.v.set(0,0,0);a.yaw=Math.atan2(x-0,z-0);if(pair.includes(a))a.yaw=Math.random()*6.28;a.whip=a.reel=a.swing=a.numb=0;a.rip=null;a.lastTag=a.lastFoe=a.oldFoe=a.sprung=undefined;a.cheer=0;a.trickT=Math.random()*1.5;a.last='';
+    a.pos.set(x,0,z);a.v.set(0,0,0);a.yaw=Math.atan2(x-0,z-0);if(pair.includes(a))a.yaw=Math.random()*6.28;a.whip=a.reel=a.swing=a.numb=0;a.rip=null;a.freeT=0;a.rage=0;a.lastTag=a.lastFoe=a.oldFoe=a.sprung=undefined;a.cheer=0;a.trickT=Math.random()*1.5;a.last='';
     if(a.bot){a.t.group.visible=true;a.path=null;a.commit=a.perch=null;a.goDoor=a.dodgeHole=null;a.stun=0;a.trickT=Math.random()*1.2;a.doorCd=2+Math.random()*3;a.prey=null;a.stuck=0;a.think=Math.random()*.3;a.fear=99}
   }
   become(first);
-  for(const h of pair.slice(1)){hunters.push(h);h.stint=0;h.back=0;h.rage=.25;h.cameBy=-1;h.scent=newScent();h.hf=null;h.before=null;h.noBack=0;paint(h,true);if(h===pl)sound('hunter')}
+  for(const h of pair.slice(1)){hunters.push(h);h.stint=0;h.back=0;h.rage=Math.max(.25,h.rage||0);h.cameBy=-1;h.scent=newScent();h.hf=null;h.before=null;h.noBack=0;paint(h,true);if(h===pl)sound('hunter')}
   attend(pl);showOverlay();
   card(MAPS[map].name+(dark?' · ไฟดับ':''),'ผู้ล่า: '+names(pair),2.6);
 }
@@ -2388,7 +2400,7 @@ function tickGame(dt){
     if(a.swing<=0&&a!==pl&&hunts(a)&&!hunts(pl)&&!(a.before===pl&&a.noBack>0)){const r=whipTo(a,pl,RANGE+1);if(r){stats.close++;slow=.22;punch=.5;say('เฉียดไปนิดเดียว!')}}
   }
   tickScent(dt);
-  for(const h of hunters){const was=hunger(h);h.stint+=dt;h.rage=Math.min(1,h.rage+dt/(h.scent.lock>0?9:24));
+  for(const h of hunters){const was=hunger(h);h.stint+=dt;h.rage=Math.min(1,h.rage+dt/(h.scent.lock>0?20:50));
     if(hunger(h)>was&&h===pl)say(['','กระหายล่า I','กระหายล่า II','กระหายล่า III'][hunger(h)]+' เร็วขึ้น')}
   if(mode==='play'){if(hunts(pl)){if(scent.lock>0)gained+=dt/4}else gained+=dt/10}
   if(mode==='play'&&left<=0){
@@ -2455,7 +2467,7 @@ function showOverlay(){
     <div class="levels">${LEVELS.map((l,i)=>`<button data-level="${i}" class="${i===level?'pick':''}">${l.name}<small>${l.note}</small></button>`).join('')}</div>
     ${trained?'<button data-go="game">เริ่มเล่น</button><button data-go="learn" class="soft">บทฝึก</button>':'<button data-go="learn">บทฝึกสำหรับผู้เล่นใหม่</button><button data-go="game" class="soft">เริ่มเล่น</button>'}<button data-go="free" class="soft">เล่นอิสระ</button><button data-go="set" class="soft">ตั้งค่า</button>
     ${rankBar(null,true)}<div class="robes">${RANKS.map((r,i)=>`<button data-robe="${i}" class="${i===robe?'pick':''}" ${i>rankOf(xp)?'disabled':''} title="${r[3]}${i>rankOf(xp)?' ปลดล็อกที่เลเวล '+r[0]:''}" aria-label="ชุดสี${r[3]}" style="background:${hex(r[2])}"></button>`).join('')}</div>
-    <p class="keys"><b>V</b> ฟาดแส้ (กดค้างได้) · <b>R</b> ฉีกมิติ ฟาดคนเวลาน้อยสุดโดนแน่นอน · <b>Shift</b> วิ่ง · <b>คลิกกลาง</b> ประตูด่วน · <b>Q ค้าง</b> บานตั้งตรง · <b>E ค้าง</b> บานพลิกไปข้างหน้า<br><b>H</b> ดูปุ่มทั้งหมด · <b>O</b> ตั้งค่า · <b>M</b> ปิดเสียง · มีเสียงหัวใจ จอสั่น และรอบไฟดับ</p></div>`;
+    <p class="keys">${keyed(`<b>V</b> ฟาดแส้ (กดค้างได้) · <b>R</b> ฉีกมิติ ฟาดคนเวลาน้อยสุดโดนแน่นอน · <b>Shift</b> วิ่ง · <b>คลิกกลาง</b> ประตูด่วน · <b>Q ค้าง</b> บานตั้งตรง · <b>E ค้าง</b> บานพลิกไปข้างหน้า<br><b>H</b> ดูปุ่มทั้งหมด · <b>O</b> ตั้งค่า · <b>M</b> ปิดเสียง · มีเสียงหัวใจ จอสั่น และรอบไฟดับ`)}</p></div>`;
   if(mode==='taught')o.innerHTML='<div><h1>ผ่านบทฝึกแล้ว</h1><p>ในเกมจริง ประตูแต่ละคู่ต้องชาร์จ 3.5 วิหลังปิด ใช้ให้คุ้ม<br>เลือกระดับไหนก็ได้ที่เมนู</p><button data-go="game">เริ่มเล่น</button><button data-go="menu" class="soft">เมนู</button></div>';
   if(mode==='between')o.innerHTML=`<div><h2>จบรอบ ${round} จาก ${ROUNDS}</h2><p>${names(hunters)} เป็นผู้ล่าตอนหมดเวลา +${PENALTY} วิ</p>${table()}<p class="keys">รอบต่อไปเริ่มเอง</p></div>`;
   if(mode==='end'){const w=ranked()[0];o.innerHTML=`<div><h1>${w===pl?'คุณชนะ':w.name+' ชนะ'}</h1><p>${names(hunters)} เป็นผู้ล่าตอนหมดเวลา +${PENALTY} วิ</p>${table()}${report?`<div class="gain"><b>+${report.gained} แต้มเวท</b>${report.lvl?`<p class="lvl">เลเวลอัป! เลเวล ${levelAt(xp).l}</p>`:''}${report.up?`<p>เลื่อนขั้นเป็น <b>${RANKS[report.rank][1]}</b> ได้ชุดสี${RANKS[report.rank][3]}</p>`:''}${report.diff===null?'':`<p>${Math.abs(report.diff)<.5?'ทำได้เท่าครั้งก่อน':report.diff>0?'ดีขึ้น '+report.diff.toFixed(0)+' วิ จากครั้งก่อน':'แย่ลง '+(-report.diff).toFixed(0)+' วิ จากครั้งก่อน'}${report.best&&report.diff>0?' ดีที่สุดของคุณ':''}</p>`}${tally.back>.5?`<p>ล่าดีจนได้เวลาคืน ${tally.back.toFixed(0)} วิ</p>`:''}</div>${rankBar(report.from)}`:''}<div class="facts"><span>รอดนานสุด<b>${stats.best.toFixed(0)} วิ</b></span><span>ฟาดโดน<b>${stats.tags} ครั้ง</b></span><span>เฉียดตาย<b>${stats.close} ครั้ง</b></span><span>ผ่านประตู<b>${stats.warps} ครั้ง</b></span><span>วาปฟาด<b>${stats.slay||0} ครั้ง</b></span><span>ส่งคนลงหลุม<b>${stats.drops} ครั้ง</b></span></div>${fresh?`<p>ปลดล็อกระดับ <b>${LEVELS[unlocked].name}</b> แล้ว</p><button data-go="next">ไประดับ ${LEVELS[unlocked].name}</button>`:''}<button data-go="game" class="${fresh?'soft':''}">เล่นอีกครั้ง</button><button data-go="menu" class="soft">เมนู</button></div>`}
@@ -2478,14 +2490,38 @@ function openSet(){
   if(document.pointerLockElement)document.exitPointerLock();if(drone)drone.g.gain.setTargetAtTime(0,ac.currentTime,.1);
   const slide=(k,name,note)=>`<label><span>${name}<b id="n-${k}">${tune[k]}</b></span><input type="range" min="${SPAN[k][0]}" max="${SPAN[k][1]}" step="${SPAN[k][2]}" value="${tune[k]}" data-tune="${k}">${note?`<small>${note}</small>`:''}</label>`;
   const flip=(k,name,on,note)=>`<label><span>${name}<input type="checkbox" data-flip="${k}" ${on?'checked':''}></span>${note?`<small>${note}</small>`:''}</label>`;
-  $('set').innerHTML='<div><h2>ตั้งค่า</h2>'+flip('sound','เปิดเสียง',!mute)+slide('vol','ความดังรวม')+slide('mood','เสียงหัวใจและเสียงบรรยากาศ')
-    +slide('fov','มุมมองกว้าง (FOV)','ยิ่งมากยิ่งเห็นรอบตัวกว้าง ค่าปกติ '+WIDE+' ถ้าเวียนหัวลองเพิ่มทีละนิด')
+  $('set').innerHTML='<div><h2>ตั้งค่า</h2><h3>เมาส์</h3>'+slide('sens','ความไวเมาส์','ปกติ 100 ต่ำกว่านี้หันช้าลง ลองหันได้หลังกดเล่นต่อ')+'<h3>เสียง</h3>'+flip('sound','เปิดเสียง',!mute)+slide('vol','ความดังรวม')+slide('mood','เสียงหัวใจและเสียงบรรยากาศ')
+    +'<h3>ภาพและกล้อง</h3>'+slide('fov','มุมมองกว้าง (FOV)','ยิ่งมากยิ่งเห็นรอบตัวกว้าง ค่าปกติ '+WIDE+' ถ้าเวียนหัวลองเพิ่มทีละนิด')
     +flip('calm','ลดจอสั่นและจอซูม',calmMotion,'ช่วยเรื่องเวียนหัวได้อีกแรง')
-    +flip('guide','หันหน้าตามกลิ่นหลังวาป',guideOn,'ตอนเป็นผู้ล่า พอโผล่จากประตู กล้องจะหันไปทางเหยื่อให้เอง ปิดแล้วคุณหันเองทั้งหมด')+'<button id="setok">'+(inGame()||mode==='learn'?'เล่นต่อ':'เสร็จแล้ว')+'</button></div>';
-  $('set').style.display='flex';$('setok').focus({preventScroll:true});$('set').firstChild.scrollTop=0;
+    +flip('guide','หันหน้าตามกลิ่นหลังวาป',guideOn,'ตอนเป็นผู้ล่า พอโผล่จากประตู กล้องจะหันไปทางเหยื่อให้เอง ปิดแล้วคุณหันเองทั้งหมด')+(matchMedia('(pointer:coarse)').matches?'':'<h3>ปุ่ม</h3><small>กดที่ช่อง แล้วกดปุ่มหรือคลิกเมาส์ที่อยากใช้ ถ้าซ้ำกับอันอื่นจะสลับกันให้</small><div id="binds"></div><p id="bindnote" role="status"></p>')+'<button id="setok">'+(inGame()||mode==='learn'?'เล่นต่อ':'เสร็จแล้ว')+'</button></div>';
+  drawBinds();$('set').style.display='flex';$('setok').focus({preventScroll:true});$('set').firstChild.scrollTop=0;
 }
+let waiting='';
+function drawBinds(note=''){
+  const b=$('binds');if(!b)return;
+  b.innerHTML=ACTS.map(([a,n])=>`<div><span>${n}</span><button data-bind="${a}" class="${waiting===a?'wait':keyFor(a)!==a?'own':''}">${waiting===a?'กดปุ่ม…':keyName(a)}</button></div>`).join('')+(Object.keys(binds).length?'<button data-bind="reset" class="back">คืนปุ่มเริ่มต้นทั้งหมด</button>':'');
+  $('bindnote').textContent=note;
+}
+function bindTo(c){
+  const a=waiting;waiting='';
+  if(c==='Escape')return drawBinds();
+  if(/^Control|^Meta|^Tab|^F\d|^Enter|^ContextMenu/.test(c)){return drawBinds(/^Control/.test(c)?'ใช้ Ctrl ไม่ได้ เพราะ Ctrl+W จะปิดแท็บเกม':'ปุ่มนี้เบราว์เซอร์ใช้อยู่ เลือกปุ่มอื่น')}
+  if(['KeyO','KeyH','KeyM'].includes(c))return drawBinds('O, H, M ใช้เปิดตั้งค่า ดูปุ่ม และปิดเสียง เลือกปุ่มอื่น');
+  const was=keyFor(a), other=ACTS.find(([x])=>x!==a&&keyFor(x)===c), put_1=(x,k)=>{if(k===x)delete binds[x];else binds[x]=k};
+  put_1(a,c);if(other)put_1(other[0],was);
+  keepTune();showHelp();drawBinds(other?'สลับกับ "'+other[1]+'" ซึ่งตอนนี้ใช้ '+keyName(other[0]):'');
+}
+const helpText=$('help').innerHTML, showHelp=()=>{$('help').innerHTML=keyed(helpText);if(mode==='menu')showOverlay()};
+if(Object.keys(binds).length)$('help').innerHTML=keyed(helpText);
+$('set').addEventListener('mousedown',e=>{if(waiting){e.preventDefault();waitClick=e.button===0;bindTo('Mouse'+e.button)}});let waitClick=false;
+$('set').addEventListener('click',e=>{
+  if(waitClick){waitClick=false;return}                                     /* that click was the answer, not a new question */
+  const a=e.target.dataset&&e.target.dataset.bind;if(!a){if(waiting){waiting='';drawBinds()}return}
+  e.target.blur();if(a==='reset'){binds={};waiting='';keepTune();showHelp();return drawBinds('คืนปุ่มเริ่มต้นแล้ว')}
+  waiting=a;drawBinds();
+});
 function closeSet(){
-  if(!setOpen)return;setOpen=false;$('set').style.display='none';last=performance.now();
+  if(!setOpen)return;waiting='';setOpen=false;$('set').style.display='none';last=performance.now();
   if(relock&&!matchMedia('(pointer:coarse)').matches){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}
 }
 $('gear').addEventListener('click',()=>{$('gear').blur();openSet();relock=mode!=='menu'});
@@ -2501,6 +2537,7 @@ $('set').addEventListener('change',e=>{
 });
 /* first in line for every key while the panel is up, so nothing happens in the game behind it */
 window.addEventListener('keydown',e=>{
+  if(setOpen&&waiting){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)bindTo(e.code);return}
   if(setOpen){if(e.code==='Escape'||(e.code==='KeyO'&&!e.repeat)){e.preventDefault();closeSet()}e.stopImmediatePropagation();return}
   if(e.code==='KeyO'&&!e.repeat&&mode!=='menu'){e.stopImmediatePropagation();openSet()}
 },true);
@@ -2508,10 +2545,10 @@ $('menu').addEventListener('click',()=>{level=chosen;menu()});
 if(!document.fullscreenEnabled){$('full').style.display='none';document.body.classList.add('nofull')}
 $('full').addEventListener('click',async()=>{$('full').blur();try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen()}}catch(_){say('หน้านี้เปิดเต็มจอไม่ได้')}});
 addEventListener('keydown',e=>{if(e.repeat)return;
-  if(e.code==='KeyV')lash(pl);
-  if(e.code==='KeyT'){setGuide(!guideOn);say(guideOn?'หันตามกลิ่นเอง: เปิด':'หันตามกลิ่นเอง: ปิด')}
-  if(e.code==='KeyR'&&hunts(pl))rift(pl);
-  if(e.code==='KeyN'&&mode==='learn')learn(lesson+1);
+  if(codeOf(e)==='KeyV')lash(pl);
+  if(codeOf(e)==='KeyT'){setGuide(!guideOn);say(guideOn?'หันตามกลิ่นเอง: เปิด':'หันตามกลิ่นเอง: ปิด')}
+  if(codeOf(e)==='KeyR'&&hunts(pl))rift(pl);
+  if(actOf(e.code)==='KeyN'&&mode==='learn')learn(lesson+1);
   if(e.code==='KeyH')document.body.classList.toggle('help');
   if(e.code==='KeyM'){mute=!mute;mix();keepTune();say(mute?'ปิดเสียงแล้ว':'เปิดเสียงแล้ว')}});
 tap('bv',()=>lash(pl));tap('br',()=>rift(pl));
@@ -2520,7 +2557,7 @@ const put_=(id,key,val)=>{if(seen[id+key]!==val){seen[id+key]=val;key==='html'?$
 let hudDt=.016;
 function hud(){
   const veil=()=>put_('fear','opacity',(Math.max(flash*.8,fear.on?.12+fear.k*(.45+.4*fear.pulse):0)).toFixed(2));
-  if(mode==='learn'&&LESSONS[lesson]){const l=LESSONS[lesson];put_('lesson','html',`<small>บทฝึก ${lesson+1}/${LESSONS.length}</small>${touchy()&&l.touch||l.say}<em><i style="width:${Math.round((mem.part||0)*100)}%"></i></em><small>${touchy()?'':'กด N เพื่อข้าม'}</small>`);veil();return}
+  if(mode==='learn'&&LESSONS[lesson]){const l=LESSONS[lesson];put_('lesson','html',`<small>บทฝึก ${lesson+1}/${LESSONS.length}</small>${touchy()&&l.touch||keyed(l.say)}<em><i style="width:${Math.round((mem.part||0)*100)}%"></i></em><small>${touchy()?'':'กด N เพื่อข้าม'}</small>`);veil();return}
   const g=inGame();if(!g){put_('fear','opacity',0);return}
   if(killT>0&&(killT-=hudDt)<=0)$('kill').className='';
   for(const l of log)l.t-=hudDt;while(log.length&&log[log.length-1].t<=0)log.pop();
@@ -2530,8 +2567,8 @@ function hud(){
   if(feed.length){feed.forEach(f=>f.t-=hudDt);feed=feed.filter(f=>f.t>0)}
   put_('feed','html',feed.map(f=>`<div>${f.html}</div>`).join(''));
   put_('rage','display',hunter&&playing()?'block':'none');
-  if(hunter){put_('rage','class',pl.rage>=1?'full':'');put_('ragebar','width',Math.round(pl.rage*100)+'%');put_('ragetext','html',(pl.rage>=1?'<b>R</b> ฉีกมิติฟาด'+((leader(pl)||{}).name||'เหยื่อ')+' โดนแน่นอน':'พลังล่า ใกล้เหยื่อยิ่งเต็มไว')+(hunger(pl)?' · กระหายล่า '+['','I','II','III'][hunger(pl)]:''))}
-  put_('role','html',hunter?(numbed>0?'<b>ชา!</b> ผ่านประตูคนอื่น ฟาดไม่ได้ชั่วครู่':'คุณคือผู้ล่า'+(hunters.length>1?'คู่กับ '+names(hunters.filter(h=>h!==pl)):'')+(pl.before&&pl.noBack>0&&!hunts(pl.before)?' ฟาด'+pl.before.name+'กลับไม่ได้':'')+' <b>กด V ฟาด</b>'):hunters.every(h=>spared(h,pl))?`ปลอดภัยชั่วคราว <b>${names(hunters)}</b> ฟาดคุณกลับไม่ได้`:`หนี! ผู้ล่าคือ <b>${names(hunters.filter(h=>!spared(h,pl)))}</b>`);
+  if(hunter){put_('rage','class',pl.rage>=1?'full':'');put_('ragebar','width',Math.round(pl.rage*100)+'%');put_('ragetext','html',(pl.rage>=1?'<b>'+keyName('KeyR')+'</b> ฉีกมิติฟาด'+((leader(pl)||{}).name||'เหยื่อ')+' โดนแน่นอน':'พลังล่า ใกล้เหยื่อยิ่งเต็มไว')+(hunger(pl)?' · กระหายล่า '+['','I','II','III'][hunger(pl)]:''))}
+  put_('role','html',hunter?(numbed>0?'<b>ชา!</b> ผ่านประตูคนอื่น ฟาดไม่ได้ชั่วครู่':'คุณคือผู้ล่า'+(hunters.length>1?'คู่กับ '+names(hunters.filter(h=>h!==pl)):'')+(pl.before&&pl.noBack>0&&!hunts(pl.before)?' ฟาด'+pl.before.name+'กลับไม่ได้':'')+' <b>กด '+keyName('KeyV')+' ฟาด</b>'):hunters.every(h=>spared(h,pl))?`ปลอดภัยชั่วคราว <b>${names(hunters)}</b> ฟาดคุณกลับไม่ได้`:`หนี! ผู้ล่าคือ <b>${names(hunters.filter(h=>!spared(h,pl)))}</b>`);
   put_('role','class',hunter?'hunt':fear.on?'hunted':'');
   put_('round','html','รอบ '+Math.min(ROUNDS,round+(mode==='play'||mode==='ready'?1:0))+'/'+ROUNDS);
   put_('score','html',agents.map(a=>`<div class="${hunts(a)?'it':''}"><i style="background:${hex(a.color)}"></i>${a.name}<span>${Math.floor(a.score)}</span></div>`).join(''));
