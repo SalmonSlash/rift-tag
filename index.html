@@ -569,6 +569,30 @@ addEventListener('keydown',e=>{const c=codeOf(e);keys[c]=1;if(['Space','AltLeft'
 addEventListener('keyup',e=>keys[codeOf(e)]=0);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const cv=renderer.domElement;
+/* Browsers now and then report one mouse step of half a screen that no hand made (they are putting the hidden cursor back in the middle).
+   A step far beyond the pace of the ones before it is held back: if the next goes the same way it was a real flick and nothing is lost, if not it is thrown away. */
+let rawMouse=true, hand=0, handT=0, speed=0, odd=null, lockedAt=0;
+const spikes={dropped:0,kept:0}, mouseLog={n:0,big:0,gap:0,raw:'?',last:0};
+function steady(x,y,now){
+  if(now-lockedAt<80)return null;                                   /* the first steps after the cursor is caught are often wrong */
+  const gap=Math.min(250,Math.max(1,now-handT));hand*=Math.exp(-gap/120);handT=now;
+  const m=Math.hypot(x,y), o=odd;odd=null;
+  mouseLog.n++;mouseLog.big=Math.max(mouseLog.big,Math.round(m));if(mouseLog.last&&now-mouseLog.last<400)mouseLog.gap=Math.max(mouseLog.gap,Math.round(now-mouseLog.last));mouseLog.last=now;
+  if(o){
+    if(now-o.t<60&&x*o.x+y*o.y>.5*m*o.m&&m>o.m*.3){hand=Math.max(hand,m);spikes.kept++;return [x+o.x,y+o.y]}
+    spikes.dropped++;
+  }
+  /* a wireless mouse goes quiet and then sends the whole missed stretch at once: allow for the time it was quiet */
+  if(m>Math.max(150,hand*4+60,gap>20?speed*gap*2+60:0)){odd={x,y,m,t:now};return null}
+  hand=Math.max(hand*.9,m);speed+=(m/Math.max(gap,6)-speed)*.3;return [x,y];
+}
+/* straight from the mouse where the browser allows it: no Windows acceleration, and none of those false steps */
+function catchMouse(){
+  const plain=()=>{try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}};
+  if(!rawMouse){mouseLog.raw='ปิด';return plain()}
+  try{const r=cv.requestPointerLock({unadjustedMovement:true});if(r&&r.then)r.then(()=>{mouseLog.raw='ใช้ได้'},e=>{if(e&&e.name==='NotSupportedError'){mouseLog.raw='เบราว์เซอร์ไม่รองรับ';plain()}});else mouseLog.raw='เบราว์เซอร์ไม่รองรับ'}catch(_){plain()}
+}
+document.addEventListener('pointerlockchange',()=>{lockedAt=performance.now();hand=speed=0;odd=null});
 function look(dx,dy,s){s*=tune.sens/100;pl.yaw-=dx*s;pl.pitch=clamp(pl.pitch-dy*s,-1.5,1.5)}
 const ptr={};
 cv.addEventListener('pointerdown',e=>{
@@ -576,11 +600,11 @@ cv.addEventListener('pointerdown',e=>{
   ptr[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,stick:touch&&e.clientX<innerWidth/2};
   if(touch)document.getElementById('btns').style.display='flex';
   else if(document.pointerLockElement===cv){}
-  else{try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}
+  else catchMouse();
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
 });
 addEventListener('pointermove',e=>{
-  if(document.pointerLockElement===cv){look(e.movementX,e.movementY,.0023);return}
+  if(document.pointerLockElement===cv){const d=steady(e.movementX,e.movementY,e.timeStamp);if(d)look(d[0],d[1],.0023);return}
   const p=ptr[e.pointerId];if(!p)return;
   if(p.stick){move.x=clamp((e.clientX-p.sx)/50,-1,1);move.y=clamp((e.clientY-p.sy)/50,-1,1)}
   else look(e.clientX-p.x,e.clientY-p.y,.005);
@@ -2181,8 +2205,8 @@ let ac=null, mute=false, main=null, mood=null, moody=false;
 const WIDE=107, tune={vol:80,mood:100,fov:WIDE,sens:100}, SPAN={sens:[10,300,5],vol:[0,100,5],mood:[0,100,5],fov:[80,130,1]};       /* fov is counted across a 16:9 screen, as shooters do */
 let calmMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lens=()=>2*Math.atan(Math.tan(tune.fov*Math.PI/360)*9/16)*180/Math.PI;
-try{const m=JSON.parse(localStorage.getItem('portal-set')||'{}');for(const k in tune)if(m[k]!==undefined)tune[k]=clamp(+m[k]||0,SPAN[k][0],SPAN[k][1]);mute=!!m.mute;if(m.calm!==undefined)calmMotion=!!m.calm;if(m.binds&&typeof m.binds==='object')for(const [a] of ACTS)if(typeof m.binds[a]==='string')binds[a]=m.binds[a]}catch(_){}
-const keepTune=()=>{try{localStorage.setItem('portal-set',JSON.stringify({vol:tune.vol,mood:tune.mood,fov:tune.fov,sens:tune.sens,mute,calm:calmMotion,binds}))}catch(_){}};
+try{const m=JSON.parse(localStorage.getItem('portal-set')||'{}');for(const k in tune)if(m[k]!==undefined)tune[k]=clamp(+m[k]||0,SPAN[k][0],SPAN[k][1]);mute=!!m.mute;if(m.calm!==undefined)calmMotion=!!m.calm;if(m.raw!==undefined)rawMouse=!!m.raw;if(m.binds&&typeof m.binds==='object')for(const [a] of ACTS)if(typeof m.binds[a]==='string')binds[a]=m.binds[a]}catch(_){}
+const keepTune=()=>{try{localStorage.setItem('portal-set',JSON.stringify({vol:tune.vol,mood:tune.mood,fov:tune.fov,sens:tune.sens,mute,calm:calmMotion,raw:rawMouse,binds}))}catch(_){}};
 /* the ear hears in ratios, so the sliders are squared; 80 is the loudness the game was made at */
 function mix(){if(!main)return;const t=ac.currentTime;main.gain.setTargetAtTime(mute?0:(tune.vol/80)**2,t,.02);mood.gain.setTargetAtTime((tune.mood/100)**2,t,.02)}
 function wake(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(!main){main=ac.createGain();mood=ac.createGain();mood.connect(main);main.connect(ac.destination);mix()}if(ac.state==='suspended')ac.resume()}catch(_){}}
@@ -2481,7 +2505,7 @@ $('over').addEventListener('click',e=>{
   if(go==='menu'){level=chosen;return menu()}
   if(go!=='learn')level=chosen;
   go==='free'?freePlay(3):go==='learn'?learn():startGame();
-  if(!matchMedia('(pointer:coarse)').matches){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}
+  if(!matchMedia('(pointer:coarse)').matches){catchMouse()}
 });
 let setOpen=false, relock=false;
 function openSet(){
@@ -2490,7 +2514,7 @@ function openSet(){
   if(document.pointerLockElement)document.exitPointerLock();if(drone)drone.g.gain.setTargetAtTime(0,ac.currentTime,.1);
   const slide=(k,name,note)=>`<label><span>${name}<b id="n-${k}">${tune[k]}</b></span><input type="range" min="${SPAN[k][0]}" max="${SPAN[k][1]}" step="${SPAN[k][2]}" value="${tune[k]}" data-tune="${k}">${note?`<small>${note}</small>`:''}</label>`;
   const flip=(k,name,on,note)=>`<label><span>${name}<input type="checkbox" data-flip="${k}" ${on?'checked':''}></span>${note?`<small>${note}</small>`:''}</label>`;
-  $('set').innerHTML='<div><h2>ตั้งค่า</h2><h3>เมาส์</h3>'+slide('sens','ความไวเมาส์','ปกติ 100 ต่ำกว่านี้หันช้าลง ลองหันได้หลังกดเล่นต่อ')+'<h3>เสียง</h3>'+flip('sound','เปิดเสียง',!mute)+slide('vol','ความดังรวม')+slide('mood','เสียงหัวใจและเสียงบรรยากาศ')
+  $('set').innerHTML='<div><h2>ตั้งค่า</h2><h3>เมาส์</h3>'+slide('sens','ความไวเมาส์','ปกติ 100 ต่ำกว่านี้หันช้าลง ลองหันได้หลังกดเล่นต่อ')+flip('raw','อ่านค่าเมาส์ตรง',rawMouse,'ไม่ผ่านการเร่งความเร็วของ Windows เล็งแม่นและภาพไม่กระโดด ถ้ารู้สึกแปลกมือปิดได้')+`<small id="mousenote">ตรวจเมาส์: กันค่ากระโดดไป ${spikes.dropped} ครั้ง · ก้าวใหญ่สุด ${mouseLog.big} · ขาดช่วงนานสุด ${mouseLog.gap} มิลลิวินาที · อ่านตรง ${mouseLog.raw}</small>`+'<h3>เสียง</h3>'+flip('sound','เปิดเสียง',!mute)+slide('vol','ความดังรวม')+slide('mood','เสียงหัวใจและเสียงบรรยากาศ')
     +'<h3>ภาพและกล้อง</h3>'+slide('fov','มุมมองกว้าง (FOV)','ยิ่งมากยิ่งเห็นรอบตัวกว้าง ค่าปกติ '+WIDE+' ถ้าเวียนหัวลองเพิ่มทีละนิด')
     +flip('calm','ลดจอสั่นและจอซูม',calmMotion,'ช่วยเรื่องเวียนหัวได้อีกแรง')
     +flip('guide','หันหน้าตามกลิ่นหลังวาป',guideOn,'ตอนเป็นผู้ล่า พอโผล่จากประตู กล้องจะหันไปทางเหยื่อให้เอง ปิดแล้วคุณหันเองทั้งหมด')+(matchMedia('(pointer:coarse)').matches?'':'<h3>ปุ่ม</h3><small>กดที่ช่อง แล้วกดปุ่มหรือคลิกเมาส์ที่อยากใช้ ถ้าซ้ำกับอันอื่นจะสลับกันให้</small><div id="binds"></div><p id="bindnote" role="status"></p>')+'<button id="setok">'+(inGame()||mode==='learn'?'เล่นต่อ':'เสร็จแล้ว')+'</button></div>';
@@ -2522,7 +2546,7 @@ $('set').addEventListener('click',e=>{
 });
 function closeSet(){
   if(!setOpen)return;waiting='';setOpen=false;$('set').style.display='none';last=performance.now();
-  if(relock&&!matchMedia('(pointer:coarse)').matches){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}
+  if(relock&&!matchMedia('(pointer:coarse)').matches){catchMouse()}
 }
 $('gear').addEventListener('click',()=>{$('gear').blur();openSet();relock=mode!=='menu'});
 for(const k of ['mousedown','mouseup','click','touchstart','touchmove','touchend','pointerdown','contextmenu','wheel'])$('set').addEventListener(k,e=>{e.stopPropagation();if(k==='click'&&(e.target.id==='setok'||e.target.id==='set'))closeSet()});
@@ -2531,6 +2555,7 @@ for(const [k,on] of [['pointerdown',1],['pointerup',0],['pointercancel',0],['foc
 $('set').addEventListener('change',e=>{
   const d=e.target.dataset;
   if(d.flip==='guide')setGuide(e.target.checked);
+  if(d.flip==='raw'){rawMouse=e.target.checked;keepTune()}
   if(d.flip==='calm'){calmMotion=e.target.checked;keepTune()}
   if(d.flip==='sound'){mute=!e.target.checked;mix();keepTune()}
   if(d.tune==='mood')beat(.7);else if(d.tune==='vol'||(d.flip==='sound'&&!mute))sound('kill');      /* let them hear what they picked */
