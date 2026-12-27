@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ประตูคร่อมมิติ</title>
-<meta name="description" content="เกมไล่จับสยองขวัญมุมมองบุคคลที่หนึ่ง เปิดประตูมิติหนี ก่อนมันจะรู้ว่าคุณอยู่ไหน">
-<meta property="og:title" content="ประตูคร่อมมิติ">
-<meta property="og:description" content="เกมไล่จับที่เปิดประตูมิติหนีหรือดักหน้าได้ เล่นฟรีในเบราว์เซอร์">
+<title>Rift Tag</title>
+<meta name="description" content="First-person horror tag. Open rifts to escape, or to cut your friends off. Free in the browser">
+<meta property="og:title" content="Rift Tag">
+<meta property="og:description" content="Tag, but everyone can tear a door open and cut you off. Free in the browser">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://salmonslash.github.io/rift-tag/cover.jpg">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
@@ -92,6 +92,7 @@ body.learn #help{display:none} body.learn.help #help{display:block;top:130px}
 @media (max-width:700px){#log{top:266px}} @media (prefers-reduced-motion:reduce){#kill.show{animation-name:fadeonly}} @keyframes fadeonly{0%,100%{opacity:0}10%,80%{opacity:1}}
 #way{position:fixed;left:50%;top:50%;width:150px;height:150px;margin:-75px;pointer-events:none;opacity:0;transition:opacity .15s}
 #way:before{content:"";position:absolute;left:50%;top:0;margin-left:-15px;border:15px solid transparent;border-top:0;border-bottom:22px solid #ff3b30;filter:drop-shadow(0 0 4px #000)}
+#cue{position:fixed;left:50%;top:50%;width:300px;height:300px;margin:-150px;pointer-events:none;display:none} #cue:before{content:"";position:absolute;left:50%;top:0;margin-left:-24px;border:24px solid transparent;border-top:0;border-bottom:34px solid #ff3b30;filter:drop-shadow(0 0 3px #000)} #cue:after{content:"";position:absolute;left:50%;top:40px;margin-left:-13px;width:26px;height:7px;background:#ff3b30}
 #pairs div.rest{opacity:.62} #pairs div.rest em{background:#8fd3ff}
 #dot.numb{width:22px;height:22px;margin:-14px;background:none;border:3px dashed #8fd3ff}
 #set{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(5,7,14,.6)} #set.see{background:none}
@@ -103,7 +104,7 @@ body.learn #help{display:none} body.learn.help #help{display:block;top:130px}
 #set input[type=range]{width:100%;height:26px;margin:4px 0 0;accent-color:#ffc53d;cursor:pointer}
 #set input[type=checkbox]{flex:none;appearance:none;-webkit-appearance:none;width:46px;height:26px;margin:0;border-radius:13px;background:#3a455f;position:relative;cursor:pointer;transition:background .15s} #set input[type=checkbox]:before{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s} #set input[type=checkbox]:checked{background:#2fb673} #set input[type=checkbox]:checked:before{transform:translateX(20px)}
 #set input:focus-visible,#set button:focus-visible{outline:2px solid #ffc53d;outline-offset:2px}
-#set button{width:100%;margin-top:14px;padding:12px;border:0;border-radius:9px;background:#e0281e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#set button.back{background:#2a3348;font-weight:600;margin-top:8px} #set button{width:100%;margin-top:14px;padding:12px;border:0;border-radius:9px;background:#e0281e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 @media (max-width:700px){#gear{right:auto!important;left:10px}}
 #dot.hunt{width:4px;height:4px;margin:-2px;opacity:.75} #dot.reach{width:4px;height:4px;margin:-2px;background:#ff3b30}
 #cone{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none;display:none;will-change:transform}
@@ -200,6 +201,10 @@ body.live #role,body.live #pairs,body.live #btns,body.live #menu,body.live #full
 #liveinfo{left:18px;top:18px;max-width:210px;font-size:14px;line-height:1.45;color:var(--bone);background:rgba(6,9,9,.62);padding:8px 12px} #liveinfo p{margin:0 0 6px} #liveinfo u{text-decoration:none;color:#c9b06a;font-size:12px} #liveinfo em{font-style:normal;color:#ffd24a;white-space:nowrap} #liveinfo .t{color:#a9a48f!important} #livebar{width:max-content;max-width:94vw} @media (min-aspect-ratio:4/5){body.live #kill{bottom:auto!important;top:52%!important}} #liveinfo .ok em{color:#9fe8b0} #liveinfo .no em{color:#ff8a80} #liveinfo .tw{color:#ff9d8a}
 @media (max-aspect-ratio:4/5){body.live #top{top:11%} body.live #score{top:27%;right:auto;left:10px} body.live #livebar{bottom:auto;top:18%;padding:6px 14px} body.live #livebar span{font-size:18px} body.live #card{top:44%;width:94%} body.live #feed{top:48%} body.live #card b{font-size:32px} #liveinfo{left:auto;right:8px;top:27%;width:172px;max-width:none;font-size:12.5px;padding:6px 9px} #livekeys{left:10px;bottom:auto;top:46%;grid-template-columns:repeat(4,27px);grid-auto-rows:25px;gap:3px} #livekeys i{font-size:12px} #livemouse{right:8px;bottom:auto;top:47%;gap:2px} #livemouse canvas{width:80px;height:80px} #livemouse svg{width:28px}  body.live #livebar span{white-space:normal;display:block;font-size:17px}}
 #fear,#phase,#guard,#white,#turn{display:none} #guard.on,#white.on,#turn.on{display:block} @media (prefers-reduced-motion:reduce){#white.on,#turn.on{display:none}}
+body.game #menu,body.game #full,body.learn #menu,body.learn #full,body.free #menu,body.free #full{display:none} #gear{right:10px!important;left:auto!important}
+#set .acts{display:flex;gap:8px;margin:0 0 16px} #set .acts button{flex:1;margin:0;padding:13px 8px;font-size:15px;white-space:nowrap} #set .acts #setok{background:var(--bone);color:#0a0d0d}
+#set .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 6px} #set .tabs button{flex:1;margin:0;padding:9px 4px;background:none;color:var(--dim);font-size:14px;font-weight:600;white-space:nowrap;border-bottom:2px solid transparent} #set .tabs button.pick{color:var(--bone);border-bottom-color:var(--brass)} #set section>label:first-child{border-top:0} #set section[hidden]{display:none} #set>div{min-height:min(560px,94vh)}
+#over .robes{gap:12px;margin-bottom:26px} #over .robes button{position:relative;opacity:1!important} #over .robes button:disabled{background:#1a1f1f!important;border-color:var(--c)!important;filter:none} #over .robes button:disabled:after{content:attr(data-lv);position:absolute;left:50%;top:32px;transform:translateX(-50%);font-size:12px;font-weight:400;color:var(--dim);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -208,16 +213,16 @@ body.live #role,body.live #pairs,body.live #btns,body.live #menu,body.live #full
 <div id="fear"></div><div id="gripL" class="grip"><svg viewBox="0 0 300 700" preserveAspectRatio="xMinYMid meet"><g fill="#040505"><path d="M0 150 C70 120 130 96 176 104 C214 110 236 134 262 176 C230 156 204 146 176 148 C140 152 90 190 0 236 Z"/><path d="M0 236 C90 200 160 184 208 202 C244 216 262 246 280 296 C252 262 228 246 200 244 C150 242 90 280 0 330 Z"/><path d="M0 330 C90 296 160 290 202 314 C236 334 248 366 256 418 C234 380 214 362 190 356 C144 348 90 376 0 420 Z"/><path d="M0 418 C80 392 136 392 172 418 C200 440 206 470 206 518 C190 482 174 464 152 458 C112 450 70 470 0 506 Z"/></g><g fill="#6b6353"><path d="M210 124 C234 138 248 156 262 176 C240 160 222 150 202 146 Z"/><path d="M240 222 C260 242 270 266 280 296 C262 270 246 254 226 248 Z"/><path d="M230 338 C246 360 252 386 256 418 C242 388 230 372 212 362 Z"/><path d="M194 442 C206 464 208 490 206 518 C196 490 186 474 170 464 Z"/></g></svg></div><div id="gripR" class="grip"><svg viewBox="0 0 300 700" preserveAspectRatio="xMinYMid meet"><g fill="#040505"><path d="M0 150 C70 120 130 96 176 104 C214 110 236 134 262 176 C230 156 204 146 176 148 C140 152 90 190 0 236 Z"/><path d="M0 236 C90 200 160 184 208 202 C244 216 262 246 280 296 C252 262 228 246 200 244 C150 242 90 280 0 330 Z"/><path d="M0 330 C90 296 160 290 202 314 C236 334 248 366 256 418 C234 380 214 362 190 356 C144 348 90 376 0 420 Z"/><path d="M0 418 C80 392 136 392 172 418 C200 440 206 470 206 518 C190 482 174 464 152 458 C112 450 70 470 0 506 Z"/></g><g fill="#6b6353"><path d="M210 124 C234 138 248 156 262 176 C240 160 222 150 202 146 Z"/><path d="M240 222 C260 242 270 266 280 296 C262 270 246 254 226 248 Z"/><path d="M230 338 C246 360 252 386 256 418 C242 388 230 372 212 362 Z"/><path d="M194 442 C206 464 208 490 206 518 C196 490 186 474 170 464 Z"/></g></svg></div>
 <div id="top"><div id="round"></div><div id="clock"></div><div id="role"></div></div>
 <div id="score"></div><button id="menu"></button><button id="full"></button><button id="gear" title="O"></button>
-<div id="set" role="dialog" aria-label="Settings"></div>
+<div id="cue"></div><div id="set" role="dialog" aria-label="Settings"></div>
 <div id="way"></div><div id="mark"><i></i><i></i><i></i><i></i></div><div id="phase"><i><b></b></i></div><div id="guard"></div><div id="white"></div><div id="turn"></div><div id="kill"></div><div id="log"></div><div id="feed"></div><div id="rage"><span id="ragetext"></span><em><i id="ragebar"></i></em></div><div id="lesson"></div><canvas id="demo" width="480" height="270" aria-hidden="true"></canvas><div id="card"></div>
-<div id="sandq"><button data-q="prey"></button><button data-q="role"></button></div><button id="sandbtn"></button><div id="sand"></div><div id="over"></div>
+<button id="sandbtn"></button><div id="sand"></div><div id="over"></div>
 <div id="pairs"></div>
 <div id="btns"><button id="bv" style="background:#ff4438;color:#fff"></button><button id="br" style="background:#7a0f0a;color:#fff"></button><button id="bj"></button><button id="bt"></button><button id="bu"></button><button id="b1" style="background:#2aa8ff"></button><button id="b2" style="background:#ff8a1f"></button><button id="bg"></button></div>
-<div id="coach" role="status"></div><div id="unl"></div><div id="splash"><b>RIFT TAG</b><span id="splashword">กำลังโหลด · Loading</span></div><div id="load"><i id="loadbar"></i><span></span></div>
+<div id="coach" role="status"></div><div id="unl"></div><div id="splash"><b>RIFT TAG</b><span id="splashword">Loading</span></div><div id="load"><i id="loadbar"></i><span></span></div>
 <script src="three.min.js"></script>
 <script type="text/plain" id="game">
 /* two languages: short Thai, and English as players write it. Names of modes, levels and moves are English in both. */
-let lang=(()=>{try{const l=JSON.parse(localStorage.getItem('portal-set')||'{}').lang;if(l==='th'||l==='en')return l}catch(_){}return (navigator.language||'').toLowerCase().startsWith('th')?'th':'en'})();
+let lang=(()=>{try{const l=JSON.parse(localStorage.getItem('portal-set')||'{}').lang;if(l==='th'||l==='en')return l}catch(_){}return 'en'})();
 const tx=(th,en)=>lang==='en'?en:th;
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), Y=V(0,1,0), Q=()=>new THREE.Quaternion();
 let R=16, H=13.5;const PW=1.8, PH=2.7, EYE=1.6;let G=14;
@@ -1481,7 +1486,7 @@ carry.item=carryItem;
 const pl={pos:V(-2,0,2),v:V(),yaw:0,pitch:0,tilt:Q(),ground:true,walk:null};
 let held=null, warps=0;const hops=[]; /* your last few doors: when, and which pair */
 const keys={}, move={x:0,y:0};
-const ACTS=[['KeyW','เดินหน้า','Forward'],['KeyS','ถอยหลัง','Back'],['KeyA','ซ้าย','Left'],['KeyD','ขวา','Right'],['ShiftLeft','วิ่ง','Sprint'],['Space','กระโดด','Jump'],['Mouse0','ประตู A','Door A'],['Mouse2','ประตู B','Door B'],['Mouse1','Quick Door','Quick Door'],['KeyQ','บานตั้ง (ค้าง)','Upright (hold)'],['KeyE','บานพลิก (ค้าง)','Flip (hold)'],['KeyV','ฟาด','Whip'],['KeyX','ล็อกเป้า (ค้าง)','Lock on (hold)'],['KeyR','Rift','Rift'],['KeyF','Phase (อมตะ) / หยิบ','Phase / Grab'],['Digit1','ขว้าง 1','Throw 1'],['Digit2','ขว้าง 2','Throw 2'],['Digit3','ขว้าง 3','Throw 3'],['Digit4','ขว้าง 4','Throw 4'],['KeyT','กล้องตามกลิ่น','Scent cam']], actName=a=>lang==='en'?a[2]:a[1];
+const ACTS=[['KeyW','เดินหน้า','Forward'],['KeyS','ถอยหลัง','Back'],['KeyA','ซ้าย','Left'],['KeyD','ขวา','Right'],['ShiftLeft','วิ่ง','Sprint'],['Space','กระโดด','Jump'],['Mouse0','ประตู A','Door A'],['Mouse2','ประตู B','Door B'],['Mouse1','Quick Door','Quick Door'],['KeyQ','บานตั้ง (ค้าง)','Upright (hold)'],['KeyE','บานพลิก (ค้าง)','Flip (hold)'],['KeyV','ฟาด','Whip'],['KeyX','ล็อกเป้า (ค้าง)','Lock on (hold)'],['KeyR','Rift','Rift'],['KeyF','แพรี่ / หยิบ','Parry / Grab'],['Digit1','ขว้าง 1','Throw 1'],['Digit2','ขว้าง 2','Throw 2'],['Digit3','ขว้าง 3','Throw 3'],['Digit4','ขว้าง 4','Throw 4'],['KeyT','กล้องตามกลิ่น','Scent cam']], actName=a=>lang==='en'?a[2]:a[1];
 let binds={};       /* action -> what is pressed for it, only where it differs */
 const keyFor=a=>binds[a]||a, actOf=c=>{const a=ACTS.find(([a])=>keyFor(a)===c);return a?a[0]:ACTS.some(([a])=>a===c)?'':c}, codeOf=e=>e.raw?e.code:actOf(e.code);
 const KEYNAMES={Mouse0:'LMB',Mouse1:'MMB',Mouse2:'RMB',Mouse3:'Mouse 4',Mouse4:'Mouse 5',ShiftLeft:'Shift',ShiftRight:'R Shift',AltLeft:'Alt',AltRight:'R Alt',Space:'Space',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',CapsLock:'Caps',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\'};
@@ -1502,7 +1507,7 @@ addEventListener('input',e=>{if(e.target.id==='nick')try{localStorage.setItem('p
 addEventListener('keydown',e=>{const c=codeOf(e);keys[c]=1;if(['Space','AltLeft','AltRight','Slash','Quote'].includes(e.code)&&e.target===document.body)e.preventDefault();if(e.repeat)return;
   if(c==='KeyC'||c==='Mouse1'){const was=spareC;spareC=c==='KeyC';if(was!==spareC)try{localStorage.setItem('portal-c',spareC?'1':'')}catch(_){}}
   if(c==='KeyF')useF();if(/^Digit[1-4]$/.test(c))toss(+c[5]-1);if(/^Mouse[012]$/.test(c)&&mode!=='menu')doorKey(+c[5]);if(c==='KeyC'&&mode!=='menu')doorKey(1);
-  if(c==='KeyR'&&mode==='free'&&!hunts(pl))reset(inCity()||inWood());if(mode==='free'){if(c==='KeyB')openSand();if(c==='KeyG')call('runner');if(c==='KeyJ'){role();say(hunts(pl)?tx('คุณเป็นผู้ล่าแล้ว กด '+keyName('KeyV')+' ฟาด',"You're the hunter. "+keyName('KeyV')+' to whip'):tx('คุณเป็นเหยื่อแล้ว',"You're prey"));drawSand()}}});
+  if(c==='KeyR'&&mode==='free'&&!hunts(pl))reset(inCity()||inWood());if(mode==='free'){if(c==='KeyB')openSand();}});
 addEventListener('keyup',e=>keys[codeOf(e)]=0);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const cv=renderer.domElement;
@@ -1525,11 +1530,18 @@ function steady(x,y,now){
 }
 /* straight from the mouse where the browser allows it: no Windows acceleration, and none of those false steps */
 function catchMouse(){
-  const plain=()=>{try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}};
+  const plain=()=>{try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(later)}catch(_){}};
   if(!rawMouse){mouseLog.raw='off';return plain()}
-  try{const r=cv.requestPointerLock({unadjustedMovement:true});if(r&&r.then)r.then(()=>{mouseLog.raw='on'},e=>{if(e&&e.name==='NotSupportedError'){mouseLog.raw='n/a';plain()}});else mouseLog.raw='n/a'}catch(_){plain()}
+  try{const r=cv.requestPointerLock({unadjustedMovement:true});if(r&&r.then)r.then(()=>{mouseLog.raw='on'},e=>{if(e&&e.name==='NotSupportedError'){mouseLog.raw='n/a';plain()}else later()});else mouseLog.raw='n/a'}catch(_){plain()}
 }
-document.addEventListener('pointerlockchange',()=>{lockedAt=performance.now();hand=speed=0;odd=null});
+let freed=false;
+const letGo=()=>{if(document.pointerLockElement){freed=true;document.exitPointerLock()}};
+const inside=()=>['ready','play','between','learn','free'].includes(mode);
+document.addEventListener('pointerlockchange',()=>{lockedAt=performance.now();hand=speed=0;odd=null;if(document.pointerLockElement){freed=false;return}
+  const own=freed;freed=false;if(!own&&!setOpen&&!sand.open&&inside()&&!LIVE&&document.hasFocus()){openSet();relock=true}});
+/* right after Esc the browser refuses the mouse for a second: ask once more when it is over */
+let againT=0;const later=()=>{clearTimeout(againT);againT=setTimeout(()=>{if(!document.pointerLockElement&&!setOpen&&!sand.open&&inside()&&document.hasFocus())try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}},1300)};
+addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat&&!setOpen&&!sand.open&&READY&&inside()&&!LIVE){e.preventDefault();openSet();relock=true;e.stopImmediatePropagation()}},true);
 function look(dx,dy,s){s*=tune.sens/100;pl.yaw-=dx*s;pl.pitch=clamp(pl.pitch-dy*s,-1.5,1.5)}
 const ptr={};
 cv.addEventListener('pointerdown',e=>{
@@ -1766,7 +1778,7 @@ function ready(){
   const w=k=>lockT[k]+(lockT[k]>0&&mode==='play'?restOf(k):0)+coolT[k];say(tx('ชาร์จอีก ','Recharging ')+Math.max(.1,Math.min(...mine().map(w))).toFixed(1)+tx(' วิ','s'));return false;
 }
 /* your pairs, in the order they come up */
-let ARRIVE=.6, HALF=.5;const holdOf=a=>woodGame&&inGame()&&hunts(a)?HOLD*HALF:HOLD;
+let ARRIVE=.6, ARRIVE_IN=.5, HALF=.5;const holdOf=a=>woodGame&&inGame()&&hunts(a)?HOLD*HALF:HOLD;
 const mine=()=>st('pair')>0?[0,1,THIRD]:[0,1], restOf=k=>RECHARGE-(k<2||k===THIRD?st('cool')*.6:0);
 const nextPair=()=>{const l=mine(),i=l.indexOf(active),o=l.map((_,j)=>l[(i+1+j)%l.length]);return o.find(k=>lockT[k]<=0&&coolT[k]<=0)??o[0]};
 /* both doors of the pair in hand are up: start its clock and pass to the other pair */
@@ -1778,7 +1790,7 @@ function put(i){
   if(!ready())return;
   const k=2*active+i;
   const hit=trace().hit;
-  if(upright()?stand(k,hit):place(k,hit)){if(hit.hops)used.beyond++;done()}
+  if(upright()?stand(k,hit):place(k,hit)){if(hit.hops)used.beyond++;mark('door');done()}
 }
 /* sweep the whole door outward from you: it stops before the first thing in the way.
    This never fails: with no room for a whole door it opens in whatever gap there is between you and the obstacle. */
@@ -1836,7 +1848,7 @@ function quick(stood){
   if(!landed)[toast.text,toast.t]=quiet;
   near.off=was;
   const n=dir.clone().negate(), at=launch(dir,near);
-  near.host=null;raise(near);near.free=true;setDoor(near,at,Y,n);near.prevP.copy(at);syncDoors();done();
+  near.host=null;raise(near);near.free=true;setDoor(near,at,Y,n);near.prevP.copy(at);syncDoors();mark(stood?(touchUp===2||keys.KeyE?'quickE':'quickQ'):'quick');done();
 }
 /* four pockets: what you pick up goes into the lowest empty one, and its number throws it */
 const pockets=[null,null,null,null];
@@ -2339,13 +2351,13 @@ function slices(q,parts){
 const RANGE=1.8, CONE=Math.cos(45*Math.PI/180), SWING=.3, WHIP_CD=.6; /* whip: a sweep through a cone, 45 degrees every way, one body long */
 /* how good the bots are: speed hunting / fleeing, reaction before a strike, seconds between thoughts, how often and how soon they use doors, aim ahead, how many escapes they weigh */
 const LEVELS=[
-  {name:'Easy',miss:1.6,trick:0,get note(){return tx('ผู้ล่า 1 คน ช้ากว่าคุณ','1 hunter, slower than you')},run:4.1,flee:4.3,wind:.75,think:.6,panic:.1,cut:0,rest:8,wit:0.15,roam:0.04,lead:0,look:6,sight:9},
-  {name:'Normal',miss:1.2,trick:0.03,get note(){return tx('ผู้ล่า 2 คน วาปบ้าง','2 hunters, some warps')},run:5.9,flee:5.9,wind:.38,think:.34,panic:.4,cut:.05,rest:6,wit:0.5,roam:0.22,lead:.12,look:16,sight:15},
-  {name:'Hard',miss:0.6,trick:0.08,get note(){return tx('ไวเกือบเท่าคุณ วาปบ่อย','Nearly your speed, warps a lot')},run:6.3,flee:6.3,wind:.2,think:.2,panic:.6,cut:.1,rest:3,wit:0.85,roam:0.45,lead:.3,look:28,sight:20},
-  {name:'Insane',miss:0.2,trick:0.22,get note(){return tx('ดักหน้า หักหลบ ไม่ปรานี','Cut-offs, bhops, no mercy')},run:6.5,flee:6.5,wind:.04,think:.1,panic:.85,cut:.28,rest:0.05,wit:1,roam:0.7,lead:.45,look:44,sight:32}
+  {name:'Easy',guard:0,miss:1.6,trick:0,get note(){return tx('ผู้ล่า 1 คน ช้ากว่าคุณ','1 hunter, slower than you')},run:4.1,flee:4.3,wind:.75,think:.6,panic:.1,cut:0,rest:8,wit:0.15,roam:0.04,lead:0,look:6,sight:9},
+  {name:'Normal',guard:0.25,miss:1.2,trick:0.03,get note(){return tx('ผู้ล่า 2 คน วาปบ้าง','2 hunters, some warps')},run:5.9,flee:5.9,wind:.38,think:.34,panic:.4,cut:.05,rest:6,wit:0.5,roam:0.22,lead:.12,look:16,sight:15},
+  {name:'Hard',guard:0.45,miss:0.6,trick:0.08,get note(){return tx('ไวเกือบเท่าคุณ วาปบ่อย','Nearly your speed, warps a lot')},run:6.3,flee:6.3,wind:.2,think:.2,panic:.6,cut:.1,rest:3,wit:0.85,roam:0.45,lead:.3,look:28,sight:20},
+  {name:'Insane',guard:0.65,miss:0.2,trick:0.22,get note(){return tx('ดักหน้า หักหลบ ไม่ปรานี','Cut-offs, bhops, no mercy')},run:6.5,flee:6.5,wind:.04,think:.1,panic:.85,cut:.28,rest:0.05,wit:1,roam:0.7,lead:.45,look:44,sight:32}
 ];
 /* the menu's five steps. Easy+ plays by Normal's rules with one slower hunter, one pair of doors for each bot, no pits and no dark */
-const EASYP={name:'Easy+',miss:1.4,trick:.02,get note(){return tx('ผู้ล่า 1 คน เร็วขึ้นนิดนึง','1 hunter, a bit faster')},run:5.1,flee:5.1,wind:.55,think:.45,panic:.25,cut:0,rest:7,wit:.3,roam:.1,lead:.05,look:10,sight:12};
+const EASYP={name:'Easy+',guard:0.1,miss:1.4,trick:.02,get note(){return tx('ผู้ล่า 1 คน เร็วขึ้นนิดนึง','1 hunter, a bit faster')},run:5.1,flee:5.1,wind:.55,think:.45,panic:.25,cut:0,rest:7,wit:.3,roam:.1,lead:.05,look:10,sight:12};
 const TIERS=[LEVELS[0],EASYP,LEVELS[1],LEVELS[2],LEVELS[3]];let plus=false;
 const pickLevel=i=>{chosen=i;plus=i===1;level=[0,1,1,2,3][i]};
 const RANKS=[[1,'Novice',0xffc53d,'Amber'],[3,'Door Opener',0x2ad4b8,'Jade'],[6,'Shade',0xff7ac6,'Rose'],[10,'Archmage',0xff8a3d,'Ember'],[15,'Riftlord',0x9fe8ff,'Frost']];
@@ -2506,7 +2518,7 @@ function soften(run){
 let shown=null, shownKey='';
 function drawTrail(runs,key,dt){
   const want=runs.slice(0,MAXR).map(soften);
-  let turned=false;if(shown&&key===shownKey&&shown.length===want.length)for(let n=0;n<want.length&&!turned;n++)for(const i of [11,22,33])if(want[n][i].distanceToSquared(shown[n][i])>1.7)turned=true;
+  let turned=false;if(shown&&key===shownKey&&shown.length===want.length)for(let n=0;n<want.length&&!turned;n++)for(const i of [11,22,33])if(want[n][i].distanceToSquared(shown[n][i])>(CS>.6?5:1.7))turned=true;
   if(turned||key!==shownKey||!shown||shown.length!==want.length){
     if(shown){['position','dir','info'].forEach(a=>{oldGeo.attributes[a].array.set(trailGeo.attributes[a].array);oldGeo.attributes[a].needsUpdate=true});oldGeo.setDrawRange(0,shown.length*(NP-1)*6);oldMat.uniforms.fade.value=.9}
     shown=want;shownKey=key;
@@ -2656,7 +2668,7 @@ function lash(a){
   if(a.dead)return false;
   if(!playing()||!hunts(a)){if(a===pl&&playing())say(tx('ต้องเป็นผู้ล่าก่อน','Hunters only'));return false}
   if(a.whip>0||a.reel>0||a.numb>0)return false;
-  a.whip=WHIP_CD;a.swing=SWING;a.grazed=a.grazedAt!==undefined&&clock-a.grazedAt<2.5;if(!a.grazed)a.grazedAt=clock;lashes[agents.indexOf(a)].t=SWING;sound('crack',a.pos);
+  if(a===pl)mark('whip');a.whip=WHIP_CD;a.swing=SWING;a.grazed=a.grazedAt!==undefined&&clock-a.grazedAt<2.5;if(!a.grazed)a.grazedAt=clock;lashes[agents.indexOf(a)].t=SWING;sound('crack',a.pos);
   if(NET.on&&inGame()){if(NET.host)tell(['lash',seatOf(a)]);else if(a===pl)toHost(['lash'])}
   return strike(a);
 }
@@ -2685,6 +2697,21 @@ function payTag(a,medals,sprung){
 }
 ['guard','white','turn'].forEach(id=>document.getElementById(id).addEventListener('animationend',e=>e.target.className=''));
 let killT=0;const log=[];
+const REC={off:false,v:null,g:null,n:0,ms:0,bad:0,all(){try{const o=JSON.parse(localStorage.getItem('rift-log')||'{}');return {off:!!o.off,v:Array.isArray(o.v)?o.v:[]}}catch(_){return {off:false,v:[]}}},
+  save(){if(REC.off||!REC.v)return;try{const o=REC.all(),i=o.v.findIndex(x=>x.t===REC.v.t);if(i>=0)o.v[i]=REC.v;else o.v.push(REC.v);o.v=o.v.slice(-40);localStorage.setItem('rift-log',JSON.stringify({off:false,v:o.v}))}catch(_){}},
+  step(k){if(REC.v&&!REC.off&&REC.v.steps[k]===undefined){REC.v.steps[k]=Math.round((Date.now()-REC.v.t)/1000);REC.save()}},
+  begin(){if(REC.off||!REC.v||autopilot||liveCam){REC.g=null;return}REC.shut('left');REC.n=REC.ms=REC.bad=0;REC.g={k:lastOne?'last':woodGame?'wood':'tag',lv:TIERS[chosen].name,net:NET.on?1:0,at:Math.round((Date.now()-REC.v.t)/1000),mv:{},hits:[]};REC.v.steps['play'+(1+REC.v.games.length)]=REC.g.at},
+  beat(dt){if(REC.g&&mode==='play'){REC.n++;REC.ms+=dt;if(dt>.034)REC.bad++}},
+  hit(a,hit){const g=REC.g;if(!g||g.hits.length>=80)return;g.hits.push([+(stats.safe||0).toFixed(1),hit.rift?'rift':a.sprung!==undefined&&clock-a.sprung<1.5?'door':'front',pl.parryCd>0?'used':'free',Math.round(sharp*100)/100])},
+  shut(how,place){const g=REC.g;if(!g)return;REC.g=null;Object.assign(g,{end:how,sec:Math.round(REC.ms),round,fps:REC.ms>1?Math.round(REC.n/REC.ms):0,late:REC.n?Math.round(REC.bad/REC.n*100):0,sharp:Math.round(sharp*100)/100});if(place)g.place=place;g.mv.warp=stats.warps||0;if(REC.v.games.length<30)REC.v.games.push(g);REC.save()},
+  text(){const o=REC.all();return JSON.stringify({game:'rift-tag',ver:VERSION,id:myId(),visits:o.v})}};
+const VERSION='2026-12-28', mark=k=>{if(REC.g)REC.g.mv[k]=(REC.g.mv[k]||0)+1};
+function openRec(load){
+  REC.off=REC.all().off;const q=new URLSearchParams(location.search);let gpu='';try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');gpu=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)).slice(0,90)}catch(_){}
+  let ref='';try{ref=document.referrer?new URL(document.referrer).hostname:''}catch(_){}
+  REC.v={t:Date.now()-Math.round(performance.now()),from:(q.get('from')||'').replace(/[^\w-]/g,'').slice(0,20)||(q.get('room')?'room':ref)||'direct',lang,touch:matchMedia('(pointer:coarse)').matches?1:0,screen:innerWidth+'x'+innerHeight,gpu,load:+(load/1000).toFixed(1),steps:{},games:[]};REC.save();
+}
+addEventListener('pagehide',()=>{if(!REC.v)return;REC.v.out=mode;REC.shut('closed');REC.save()});
 function again(el,cls){if(!el.next_)requestAnimationFrame(()=>{const c=el.next_;el.next_='';el.className=c});el.next_=cls}
 function killCard(b,medals,sprung){
   feed.length=0;const el=$('kill');killT=sprung?2.3:1.6;el.className='';again(el,sprung?'show big':'show');
@@ -2702,23 +2729,25 @@ function shatter(b,a,sprung){
   for(const p of f.bits){const t=Math.random()*6.283,u=Math.random()*2-1,q=Math.sqrt(1-u*u);p.position.set(0,0,0);p.v.set(q*Math.cos(t),u,q*Math.sin(t)).multiplyScalar((4+Math.random()*7)*k);p.rotation.set(t,u*3,0)}
 }
 /* phase: the hunted, with nothing in hand, turn untouchable for a while: whips pass straight through. Long enough to be a guess, with a long rest after. */
-const PARRY=1.5, PARRY_CD=8;
+const PARRY=.75, PARRY_CD=8, DAZE=2.5, dazed=a=>a.dazeT>clock;
 function parry(a){
   if(a.dead)return false;
   if(!playing()||hunts(a)||a.parryCd>0)return false;
-  a.parryT=PARRY;a.parryCd=PARRY_CD-(a===pl?1.5*st('phase'):0);a.castL=a.castR=CAST;a.runeL=a.runeR=0x7fe9ff;sound('guard',a===pl?undefined:a.pos);
+  if(a===pl)mark('parry');a.parryT=PARRY;a.parryCd=PARRY_CD-(a===pl?1.5*st('phase'):0);a.castL=a.castR=CAST;a.runeL=a.runeR=0x7fe9ff;sound('guard',a===pl?undefined:a.pos);
   if(a===pl){const g=$('guard');g.className='';again(g,'on')}
   return true;
 }
 /* the blow lands on the guard: light, sparks, a ringing note, and the world holds its breath */
-function parried(a,b){
-  a.swing=0;b.parryCd=Math.min(b.parryCd,4);
+function parried(a,b,rifted=false){
+  a.swing=0;b.parryCd=0;if(b===pl)mark('parried');
+  /* thrown back, slow, and harmless for a while: the way out is open. A Rift that is parried simply does nothing */
+  if(!rifted){a.dazeT=clock+DAZE;a.numb=Math.max(a.numb||0,DAZE);a.wind=0;a.goDoor=null;a.commit=null;a.path=null;const w=a.pos.clone().sub(b.pos).setY(0);if(w.lengthSq()<.01)w.copy(aimOf(a)).setY(0).negate();w.normalize();a.v.set(w.x*7.5,2.4,w.z*7.5);a.ground=false;a.leave=null}
   const f=bursts[nextBurst=(nextBurst+1)%bursts.length], from=eyeOf(a), at=b.pos.clone().setY(b.pos.y+1.15), out=from.clone().sub(at).setY(0);if(out.lengthSq()<.01)out.set(0,0,1);out.normalize();
   f.t=.8;f.g.visible=true;f.g.position.copy(at).addScaledVector(out,.55);f.g.lookAt(from.x,f.g.position.y,from.z);f.m.color.setHex(0x8ff0ff);
   for(const p of f.bits){const w=Math.random()*6.283,u=.3+Math.random();p.position.set(0,0,0);p.v.set(Math.cos(w)*u*8,Math.sin(w)*u*8,1+Math.random()*4);p.rotation.set(w,w*2,0)}
-  log.unshift({t:5,html:`<b style="color:${hex(b.color)}">${b.name}</b><em class="par">PHASE</em><b style="color:${hex(a.color)}">${a.name}</b>`,me:a===pl||b===pl});log.length=Math.min(log.length,4);
+  log.unshift({t:5,html:`<b style="color:${hex(b.color)}">${b.name}</b><em class="par">PARRY</em><b style="color:${hex(a.color)}">${a.name}</b>`,me:a===pl||b===pl});log.length=Math.min(log.length,4);
   if(b===pl||a===pl){
-    const el=$('kill');killT=1;el.className='';again(el,'show par');el.innerHTML=b===pl?`<small>UNTOUCHABLE!</small><span>${a.name}</span>`:`<small>PHASED</small><span>${b.name}</span>`;
+    const el=$('kill');killT=1;el.className='';again(el,'show par');el.innerHTML=b===pl?`<small>PARRY!</small><span>${rifted?tx('F พร้อมใช้อีกครั้ง','F is ready again'):a.name+tx(' ตีไม่ได้ หนีเลย!',' is dazed. Run!')}</span>`:`<small>PARRIED</small><span>${rifted?b.name:tx('ตีไม่ได้ '+DAZE+' วิ','No strikes for '+DAZE+'s')}</span>`;
     slow=b===pl?.35:.2;punch=b===pl?-1.4:.6;jolt=b===pl?.5:.3;sound('parry');
     if(b===pl&&calmMotion)stats.parry=(stats.parry||0)+1;else if(b===pl){stats.parry=(stats.parry||0)+1;const w=$('white');w.className='';again(w,'on')}
   }else sound('parry',b.pos);
@@ -2734,7 +2763,7 @@ function botGuard(a,dt){
   if(a.net)return;
   a.askT=(a.askT||0)-dt;if(a.askT>0||a.parryCd>0||hunts(a)||mode!=='play')return;
   if(!hunters.some(h=>!spared(h,a)&&!(h.numb>0)&&h.whip<=.08&&h.pos.distanceTo(a.pos)<RANGE+.5))return;
-  a.askT=1.4;if(Math.random()<[0,.08,.18,.3][level])parry(a);
+  a.askT=1.4;if(Math.random()<lv(a).guard)parry(a);
 }
 /* the last blow: the killer keeps the hunt, wins a life back and a full rift */
 function execute(a,b){
@@ -2796,7 +2825,7 @@ function spectate(dt){
 }
 function nextWatch(){const L=alive(),i=L.indexOf(watch);watch=L[(i+1)%L.length]}
 function endLast(){
-  mode='end';for(const t of dying.slice()){t.dying.T=99}tickDying(0);settle();if(document.exitPointerLock)document.exitPointerLock();trail.visible=false;sound(alive().length===1&&!pl.dead?'slay':'hunter');showOverlay();
+  mode='end';for(const t of dying.slice()){t.dying.T=99}tickDying(0);settle();if(document.exitPointerLock)letGo();trail.visible=false;sound(alive().length===1&&!pl.dead?'slay':'hunter');showOverlay();
 }
 
 /* the change: caught, lifted, torn open. Half way through the hands split into claws; at the end the scent leaps out at the nearest prey */
@@ -2813,11 +2842,12 @@ function tickTurn(dt){
 function strike(a){const hit=inCone(a);return hit?blow(a,hit):false}
 function blow(a,hit){
   if(liveEvent)liveEvent(a,hit);
+  if(hit.b===pl&&!(pl.parryT>0)&&mode==='play'&&(!NET.client||NET.force))REC.hit(a,hit);
   if(NET.on&&inGame()&&!NET.force){
     if(NET.client){if(a===pl){pl.swing=0;const sp=a.sprung===undefined?-1:clock-a.sprung;toHost(['hit',seatOf(hit.b),hit.rift?1:0,hit.r.door?1:0,sp>9?-1:r2(sp),a.sprungBy||''])}return true}
-    NET.style=a===pl?myFinish():a.net?a.fin|0:Math.floor(Math.random()*FINISH.length);tell(['blow',seatOf(a),seatOf(hit.b),hit.rift?1:0,hit.b.parryT>0&&!hit.rift?1:0,hit.b.marks|0,NET.style,hit.r.door?1:0]);
+    NET.style=a===pl?myFinish():a.net?a.fin|0:Math.floor(Math.random()*FINISH.length);tell(['blow',seatOf(a),seatOf(hit.b),hit.rift?1:0,hit.b.parryT>0?1:0,hit.b.marks|0,NET.style,hit.r.door?1:0]);
   }
-  if(hit.b.parryT>0&&!hit.rift){parried(a,hit.b);return true}
+  if(hit.b.parryT>0){parried(a,hit.b,!!hit.rift);return true}
   if(hit.b.dummy&&sand.kill&&!hit.b.t.dying){const b=hit.b;a.swing=0;b.out=true;b.t.dying={style:myFinishTry(),T:0,len:1.5,side:V().crossVectors(b.pos.clone().sub(a.pos).setY(0).normalize(),Y),at:b.pos.clone(),yaw:b.yaw,a:b};dying.push(b.t);b.t.group.visible=true;sound('slay');slow=1;punch=-1.4;jolt=.5;return true}
   if(hit.b.dummy){a.swing=0;hit.b.freeT=clock+.9;shatter(hit.b,a,true);sound('kill',a===pl?undefined:hit.b.pos);if(a===pl){slow=.25;punch=-1;jolt=.3}return true}
   if(hit.b.dead)return true;
@@ -2858,7 +2888,7 @@ function reward(a,kind){
 /* a hunter who cannot catch anyone gets hungrier, and faster */
 const hunger=a=>0;
 function become(a,from=null){
-  a.stint=0;a.back=0;a.rage=Math.max(.25,a.rage||0);for(const b of agents)b.upT=0;a.cameBy=-1;
+  a.stint=0;a.back=0;a.dazeT=0;a.rage=Math.max(.25,a.rage||0);for(const b of agents)b.upT=0;a.cameBy=-1;
   /* from = the hunter who struck: they go free and a takes their place. With nobody to replace, a hunts alone */
   hunters=from?hunters.map(h=>h===from?a:h):[a];
   a.scent=newScent();a.hf=null;a.before=from;a.noBack=from?NO_BACK:0;a.upT=0;hfT=0;
@@ -2911,9 +2941,11 @@ function layTrail(dt){
   while(k<nodes.length){
     const last=run[run.length-1];
     if(nodes[k].q){
-      const q=nodes[k].q,o=q.other;
-      run.push(flat(q)?q.p.clone().setY(Math.min(q.p.y,Math.max(0,q.p.y-PH/2)+.4)):q.p.clone());runs.push(run);
-      run=[flat(o)?o.p.clone().setY(o.p.y-PH/2+.4):o.p.clone(),low(nodes[k])];k++;continue;
+      const q=nodes[k].q,o=q.other,near=last.distanceTo(q.p)>1.4;let a;
+      if(flat(q)){const l=local(q,last);a=q.p.clone().addScaledVector(q.t,clamp(l.x,-.35,.35)*.6);a.y=Math.min(q.p.y,Math.max(0,q.p.y-PH/2)+.55)}
+      else{const l=local(q,last),x=clamp(l.x,-PW/2+.35,PW/2-.35)*.6,y=clamp(l.y,-PH/2+.45,PH/2-.45)*.6;a=q.p.clone().addScaledVector(q.t,x).addScaledVector(q.u,y)}
+      if(near)run.push(a.clone().addScaledVector(q.n,.55));run.push(a);runs.push(run);
+      const e=a.clone().applyMatrix4(q.M);run=[e,e.clone().addScaledVector(o.n,.6)];k++;continue;
     }
     let stop=k;while(stop+1<nodes.length&&!nodes[stop+1].q&&stop-k<40)stop++;
     let m=stop;while(m>k&&!clearLine(last.x,last.z,nodes[m].x,nodes[m].z))m--;
@@ -2990,12 +3022,13 @@ const RIFT=10;
 const leader=a=>cast().filter(b=>!hunts(b)&&!spared(a,b)).sort((x,y)=>(lastOne?x.marks-y.marks:x.score-y.score)||x.pos.distanceToSquared(a.pos)-y.pos.distanceToSquared(a.pos))[0];
 function rift(a){
   if(!playing()||!hunts(a)||a.rip)return null;
+  if(dazed(a)){if(a===pl)say(tx('โดนแพรี่อยู่ รอแป๊บ','Parried, give it a moment'));return null}
   if((a.rage||0)<1){if(a===pl)say(tx('Rift ยังไม่เต็ม','Rift not ready'));return null}
   const b=leader(a);if(!b||a.reel>0)return null;
   const slot=lockT[RIFT]<=0&&portals[2*RIFT].off&&portals[2*RIFT+1].off?RIFT:RIFT+1;if(lockT[slot]>0||!portals[2*slot].off)return null;
-  a.rage=0;a.rip={b,slot,t:.5,go:false};a.goDoor=null;a.perch=null;
+  if(a===pl)mark('rift');a.rage=0;a.rip={b,slot,t:.5,go:false};a.goDoor=null;a.perch=null;
   gate(a,portals[2*slot+1],.5);syncDoors();sound('rift',a.pos);
-  if(b===pl){sound('trap');say(tx('คุณนำอยู่! '+a.name+' Rift มาหาคุณ',"You're leading! "+a.name+' is rifting to you'))}else if(a===pl)say('Rift → '+b.name);
+  if(b===pl){sound('trap');say(tx('คุณนำอยู่! '+a.name+' Rift มาหาคุณ กด F!',"You're leading! "+a.name+' is rifting to you. Hit F!'))}else if(a===pl)say('Rift → '+b.name);
   if(a===pl)punch=.8;
   return true;
 }
@@ -3016,6 +3049,7 @@ function ripping(a,dt){
   const near=portals[2*r.slot], far=near.other, end=()=>{a.rip=null;for(const q of [near,far])if(q.by===a)lockT[r.slot]=Math.max(lockT[r.slot],.35)};
   if(!playing()||!hunts(a)){if(!r.go)far.off=true;end();syncDoors();return false}
   if(hunts(r.b)||r.b.dead||spared(a,r.b)){r.b=leader(a);if(!r.b){end();return false}}
+  if(!r.go&&dazed(a)){far.off=true;a.rage=1;end();syncDoors();return false}
   r.t-=dt;
   if(!r.go){
     if(r.t>0)return false;
@@ -3023,6 +3057,7 @@ function ripping(a,dt){
     gate(a,far,0);const here=launch(dir,near,a);setDoor(near,here,Y,dir.clone().negate());near.prevP.copy(here);raise(near,a);near.free=true;near.sig=0;near.warned=true;
     syncDoors();lockT[r.slot]=1.5;r.go=true;r.t=.45;r.w=a.warped||0;return true;
   }
+  if(!r.ask&&(r.hit!==undefined||r.t<.3)){r.ask=1;const b=r.b;if(!b.net&&(b!==pl||autopilot)&&!(b.parryT>.2)&&Math.random()<lv(b).guard)parry(b)}
   if(r.hit===undefined){
     const to=near.p.clone().addScaledVector(near.n,-.7).sub(a.pos).setY(0);if(to.lengthSq()>.001)to.normalize();
     a.v.x=to.x*9;a.v.z=to.z*9;a.moving=true;a.walk=to.clone();stepBody(a,to.clone().multiplyScalar(9),false,dt,true);
@@ -3319,7 +3354,7 @@ function botStrike(a,dt){
   a.wind=(a.wind||0)+dt;if(a.prey===pl&&a.wind>.05&&!a.warned){a.warned=true;sound('tick',a.pos)}
   if(a.wind>lv(a).wind){a.yaw=Math.atan2(-r.dir.x,-r.dir.z);a.aimY=r.dir.y/Math.max(.2,Math.hypot(r.dir.x,r.dir.z));lash(a);a.aimY=0;a.wind=0}
 }
-const pace=a=>(mode==='learn'&&a.bot?(mem.real?1.12:.8):1)*(hunts(a)?HUNT+.045*hunger(a):1)*(a.reel>0?(a.turnT>0?.12:.35):1)*(a===pl?1+(hunts(pl)?.03:.015)*st('speed'):1)*(a.slip>clock?1.22:1)*(a.missed>clock?.6:1);
+const pace=a=>(mode==='learn'&&a.bot?(mem.real?1.12:.8):1)*(hunts(a)?HUNT+.045*hunger(a):1)*(a.reel>0?(a.turnT>0?.12:.35):1)*(a===pl?1+(hunts(pl)?.03:.015)*st('speed'):1)*(a.slip>clock?1.22:1)*(a.missed>clock?.6:1)*(hunts(a)&&dazed(a)?.58:1);
 /* sure = pick a direction and run even from level ground, for when every route is shut */
 function land(a,sure){
   a.commit=null;
@@ -3441,7 +3476,7 @@ function pose(a,dt){
   a.gait+=(Math.min(1.1,sp/6.2)-a.gait)*ease(8);a.arms+=((hunter?1:0)-a.arms)*ease(6);
   const was=a.stride;a.stride+=sp*dt*(2.9-.09*sp);
   if(a.ground&&sp>1&&Math.floor(was/Math.PI)!==Math.floor(a.stride/Math.PI)&&mode!=='free')step_(a,sp);
-  a.air=(a.air||0)+((a.ground?0:1)-(a.air||0))*ease(10);a.wob=Math.max(a.reel>0&&!hunter?a.reel/REEL:0,(a.numb||0)/NUMB*.8);a.castL=Math.max(0,(a.castL||0)-dt);a.castR=Math.max(0,(a.castR||0)-dt);
+  a.air=(a.air||0)+((a.ground?0:1)-(a.air||0))*ease(10);a.wob=Math.max(a.reel>0&&!hunter?a.reel/REEL:0,Math.min(.8,(a.numb||0)/NUMB*.8));a.castL=Math.max(0,(a.castL||0)-dt);a.castR=Math.max(0,(a.castR||0)-dt);
   /* motion as the body feels it: ahead / sideways / up, followed by springs so cloth swings past and settles */
   const cy=Math.cos(a.yaw), sy=Math.sin(a.yaw), fwd=-(a.v.x*sy+a.v.z*cy), lat=a.v.x*cy-a.v.z*sy, d1=Math.min(dt,.03);
   const turn=clamp(Math.atan2(Math.sin(a.yaw-(a.yawWas===undefined?a.yaw:a.yawWas)),Math.cos(a.yaw-(a.yawWas===undefined?a.yaw:a.yawWas)))/Math.max(dt,1e-3),-9,9);a.yawWas=a.yaw;
@@ -3545,6 +3580,7 @@ function sound(kind,at){
   if(kind==='guard'){tone(500,900,.09,.12*vol,'triangle');hiss(.08,4200,.12*vol)}
   if(kind==='parry'){tone(130,46,.3,.7*vol);hiss(.05,6200,.55*vol);tone(2350,2310,.75,.2*vol,'triangle');tone(3130,3090,.6,.14*vol,'sine');tone(4710,4650,.4,.08*vol,'sine');tone(1180,1160,.5,.12*vol,'square',.01);tone(620,1240,.18,.14*vol,'triangle',.07)}
   if(kind==='zap'){tone(1900,300,.12,.16*vol,'square');tone(2600,500,.09,.1*vol,'sawtooth',.05);hiss(.14,3200,.16*vol)}
+  if(kind==='warn'){const w=.45+.55*vol;tone(1480,1480,.07,.2*w,'square');tone(1975,1975,.14,.22*w,'square',.085);tone(90,240,.3,.3*w,'sawtooth')}
   if(kind==='take')tone(320,520,.09,.12,'triangle');
   if(kind==='toss'){hiss(.16,1100,.14);tone(300,140,.12,.08,'triangle')}
   if(kind==='trap')[0,.13,.26,.39].forEach(d=>tone(880,620,.08,.2*vol,'square',d));
@@ -3613,11 +3649,26 @@ function tickBursts(dt){
     for(const p of b.bits){p.v.y-=6*dt;p.position.addScaledVector(p.v,dt);p.rotation.x+=dt*9;p.scale.setScalar(Math.max(.01,1-k))}
   }
 }
+const CUE=16;let cueAt=null;
+function cue(h,p,far){
+  if(h===pl||hunts(pl)||pl.dead||!inGame()||mode!=='play'||p.distanceTo(pl.pos)>far)return;
+  if(h.cueT>clock){if(cueAt&&cueAt.h===h)cueAt.p.copy(p);return}
+  h.cueT=clock+1.1;cueAt={h,p:p.clone(),t:1.15};sound('warn',p);
+}
+/* already on the way in: a quarter of a second sooner still */
+function tickCue(dt){
+  if(mode==='play'&&!hunts(pl)&&!pl.dead)for(const h of hunters){
+    if(h===pl)continue;if(h.rip){cue(h,portals[2*h.rip.slot+1].p,h.rip.b===pl?99:CUE);continue}
+    for(const q of portals)if(linked(q)&&q.p.distanceToSquared(h.pos.clone().setY(q.p.y))<3.2&&h.v.dot(q.n)<-2&&local(q,h.pos.clone().setY(q.p.y)).d>0&&!barred(h,q)){cue(h,q.other.p,CUE);break}
+  }
+  let on=false;if(cueAt){cueAt.t-=dt;if(cueAt.t<=0||hunts(pl)||mode!=='play')cueAt=null;else{on=true;const d=cueAt.p.clone().sub(pl.pos),s=Math.sin(pl.yaw),c=Math.cos(pl.yaw);put_('cue','transform','rotate('+Math.round(Math.atan2(d.x*c-d.z*s,-d.x*s-d.z*c)*57.3)+'deg)')}}
+  put_('cue','display',on?'block':'none');
+}
 /* someone has just come out of door b, having gone in through q */
 const NUMB=.45;
 function arrive(a,q,b){
   if(a!==pl&&q.by===pl&&hunts(a))used.sent++;
-  if(hunts(a)&&q.by&&q.by!==a){a.numb=NUMB;a.swing=0;a.wind=0;if(!q.kind)a.slip=clock+1.2;sound('zap',a.pos);if(a===pl)numbed=.6}
+  if(hunts(a)&&q.by&&q.by!==a){a.numb=Math.max(a.numb||0,NUMB);a.swing=0;a.wind=0;if(!q.kind)a.slip=clock+1.2;sound('zap',a.pos);if(a===pl)numbed=.6}
   if(q.kind&&q.by!==a&&!isFloor(q)){
     if(a===pl)say(q.by.name+(q.kind==='prank'?tx(' วาปคุณไปหาผู้ล่า!',' sent you to the hunter!'):hunts(q.by)?tx(' ดูดคุณมา!',' pulled you in!'):tx(' วางประตูดัก!',' trapped you!')));
     else if(q.by===pl)say(tx('ส่ง '+a.name+' ไปแล้ว','Sent '+a.name+' away'));
@@ -3625,7 +3676,8 @@ function arrive(a,q,b){
     if(hunts(q.by)&&!hunts(a))reward(q.by,'trap');
   }
   a.cameBy=q.pair;a.cameT=clock;a.outN=flat(b)?b.n.clone():null;
-  if(woodGame&&hunts(a)&&inGame()&&q.pair<RIFT)a.numb=Math.max(a.numb||0,ARRIVE);
+  if(hunts(a)&&inGame()&&!(q.pair>=RIFT&&q.pair!==THIRD))a.numb=Math.max(a.numb||0,woodGame?ARRIVE:ARRIVE_IN);
+  if(hunts(a))cue(a,b.p,CUE);
   if(hunts(a)&&q.by===a){a.sprung=clock;a.sprungBy=q.pair>=RIFT&&q.pair!==THIRD?'rift':isCeil(b)?'sky':'door'}
   if(hunts(a)||hunters.some(h=>h.scent&&h.scent.target===a))hfT=0;
   if(a===pl&&hunts(a))pl.guide=isFloor(b)||isCeil(b)?.9:.5;
@@ -3731,7 +3783,7 @@ const myId=()=>{try{let i=localStorage.getItem('portal-id');if(!i){i=[...crypto.
 const netHere=()=>!!window.NETDEV||/github\.io$/.test(location.hostname);
 function loadPeer(){return new Promise((ok,no)=>{if(window.Peer)return ok();const s=document.createElement('script');s.src='peerjs.min.js';s.onload=()=>ok();s.onerror=()=>no(new Error('load'));document.head.append(s)})}
 const newPeer=id=>{const o=window.NETDEV||{};return id?new Peer(id,o):new Peer(o)};
-const roomId=c=>'rift-tag-v1-'+c;
+const roomId=c=>'rift-tag-v2-'+c;
 function netNote(t){NET.note=t;if(mode==='room')showOverlay()}
 function netFail(e){
   const k=e&&e.type||'';
@@ -3815,7 +3867,7 @@ function takeRound(m){
   const [,late,last,tier,map,dark,rd,wt,lf,hs,rows,md]=m;if(!Array.isArray(rows)||rows.length!==5||!Array.isArray(hs))return;
   pickLevel(num(tier,0,4)|0);NET.hold=true;if(late||!rd||!inGame())startGame(last?'last':false);NET.hold=false;
   round=num(rd,0,99)|0;buildMap(num(map,0,3)|0,!!dark);reset(true);buildGrid();mode='ready';wait=num(wt,0,9);left=num(lf,0,999);jolt=slow=0;NET.sent={};seatAll();
-  rows.forEach((r,g)=>{const a=atSeat(g);a.pos.set(num(r[0],-R,R),num(r[1],0,H),num(r[2],-R,R));a.v.set(0,0,0);a.yaw=num(r[3],-99,99);a.score=num(r[4],0,1e4);a.marks=num(r[5],0,9)|0;a.dead=!!r[6];a.gone=!!r[7]&&a!==pl;Object.assign(a,{whip:0,reel:0,swing:0,numb:0,rip:null,freeT:0,parryT:0,parryCd:0,turnT:0,before:null,noBack:0,stint:0,back:0,rage:a.rage&&rd?a.rage:0,leave:null,out:a.dead||a.gone,buf:null,cheer:0});a.t.group.visible=!a.dead;if(a.gone)vanish(a)});
+  rows.forEach((r,g)=>{const a=atSeat(g);a.pos.set(num(r[0],-R,R),num(r[1],0,H),num(r[2],-R,R));a.v.set(0,0,0);a.yaw=num(r[3],-99,99);a.score=num(r[4],0,1e4);a.marks=num(r[5],0,9)|0;a.dead=!!r[6];a.gone=!!r[7]&&a!==pl;Object.assign(a,{whip:0,reel:0,swing:0,numb:0,rip:null,dazeT:0,freeT:0,parryT:0,parryCd:0,turnT:0,before:null,noBack:0,stint:0,back:0,rage:a.rage&&rd?a.rage:0,leave:null,out:a.dead||a.gone,buf:null,cheer:0});a.t.group.visible=!a.dead;if(a.gone)vanish(a)});
   setHunters(hs,true);if(md==='play'){mode='play'}showOverlay();if(pl.dead){pl.out=true}
   card(MAPS[mapNow].name+(dark?tx(' · ไฟดับ',' · Lights Out'):''),tx('ผู้ล่า: ','Hunters: ')+names(hunters),2.6);
 }
@@ -3895,7 +3947,7 @@ function fromHost(m){
     m[6].forEach((r,g)=>{const a=atSeat(g);takeBody(a,r);a.score=num(r[11],0,1e4);if(!a.dead)a.marks=num(r[12],0,9)|0});
     if(m[1]!==mode&&['play','between','end'].includes(m[1])){
       if(m[1]==='play'){if(mode==='ready'){mode='play';sound('go');showOverlay()}}
-      else if(m[1]==='end'){if(lastOne)endLast();else{mode='end';settle();if(document.exitPointerLock)document.exitPointerLock();sound('hunter');trail.visible=false;showOverlay()}}
+      else if(m[1]==='end'){if(lastOne)endLast();else{mode='end';settle();if(document.exitPointerLock)letGo();sound('hunter');trail.visible=false;showOverlay()}}
       else if(mode==='play'){round=num(m[4],0,99)|0;mode='between';sound('hunter');trail.visible=false;showOverlay()}
     }
     if(clock>(NET.calmT||0))setHunters(m[5]||[]);return;
@@ -3970,7 +4022,7 @@ function startGame(kind=false){
   lastOne=kind==='last';woodGame=kind==='wood';fallen=[];watch=null;ghostT=0;agents.forEach(a=>{a.dead=false;a.marks=0});pl.out=false;if(me.group.visible===false){me.group.visible=true}
   dealHabits();
   document.body.classList.remove('help');clean();log.length=0;gained=0;feed=[];tally={};if(NET.host&&botless()){level=1;plus=false}headcount();bots.forEach(b=>b.out=!!b.gone);
-  agents.forEach(a=>a.score=0);round=0;order=inPlay().sort(()=>Math.random()-.5);if(!life.games&&!NET.on){order=order.filter(a=>a!==pl);order.splice(2,0,pl)}startRound();
+  agents.forEach(a=>a.score=0);round=0;order=inPlay().sort(()=>Math.random()-.5);if(!life.games&&!NET.on){order=order.filter(a=>a!==pl);order.splice(2,0,pl)}REC.begin();startRound();
 }
 /* who takes part: with the bots sent home, an empty seat is simply not there. Somebody new starts level with the worst score, so arriving late never pays */
 const vanish=a=>{a.gone=a.out=true;a.pos.set(400,0,400);a.v.set(0,0,0);a.t.group.visible=a.t.ghost.visible=false};
@@ -3985,7 +4037,7 @@ function startRound(){
   const turn_=round*hunterCount(), first=order[turn_%order.length], pair=[first,order[(turn_+1)%order.length]].slice(0,hunterCount());let k=0;const spots=SPOTS.slice().sort(()=>Math.random()-.5), dens=[[-2,2],[2.5,-2.5]];
   for(const a of inPlay()){
     const at=pair.includes(a)?dens[pair.indexOf(a)]:spots[k++], c=openCell(at[0]*R/16,at[1]*R/16), x=cx(c), z=cz(c);
-    a.pos.set(x,0,z);a.v.set(0,0,0);a.yaw=Math.atan2(x-0,z-0);if(pair.includes(a))a.yaw=Math.random()*6.28;a.whip=a.reel=a.swing=a.numb=0;a.rip=null;a.freeT=0;a.rage=0;a.parryT=a.parryCd=a.askT=0;a.lastTag=a.lastFoe=a.oldFoe=a.sprung=undefined;a.cheer=0;a.trickT=Math.random()*1.5;a.last='';
+    a.pos.set(x,0,z);a.v.set(0,0,0);a.yaw=Math.atan2(x-0,z-0);if(pair.includes(a))a.yaw=Math.random()*6.28;a.whip=a.reel=a.swing=a.numb=0;a.dazeT=0;a.rip=null;a.freeT=0;a.rage=0;a.parryT=a.parryCd=a.askT=0;a.lastTag=a.lastFoe=a.oldFoe=a.sprung=undefined;a.cheer=0;a.trickT=Math.random()*1.5;a.last='';
     if(a.bot){a.t.group.visible=true;a.path=null;a.commit=a.perch=null;a.goDoor=a.dodgeHole=null;a.stun=0;a.trickT=Math.random()*1.2;a.doorCd=2+Math.random()*3;a.prey=null;a.stuck=0;a.think=Math.random()*.3;a.fear=99}
   }
   become(first);
@@ -4011,7 +4063,7 @@ function paint(a,red=false){
     }else m.visible=r==='glow'?face||!red:red;
   });
 }
-function menu(){freePlay(3);stow();pl.pos.set(0,0,13);mode='menu';drawSand();if(document.exitPointerLock)document.exitPointerLock();showOverlay()}
+function menu(){REC.shut('left');freePlay(3);stow();pl.pos.set(0,0,13);mode='menu';drawSand();if(document.exitPointerLock)letGo();showOverlay()}
 function tickGame(dt){
   if(NET.client&&inGame())return guestGame(dt);
   if(mode==='learn')tickLearn(dt);
@@ -4037,7 +4089,7 @@ function tickGame(dt){
   if(mode==='play'&&left<=0&&lastOne)return endLast();
   if(mode==='play'&&left<=0){
     left=0;for(const h of hunters)h.score+=PENALTY;round++;sound('hunter');
-    if(round>=ROUNDS){mode='end';settle();if(document.exitPointerLock)document.exitPointerLock()}else{mode='between';wait=5}
+    if(round>=ROUNDS){mode='end';settle();if(document.exitPointerLock)letGo()}else{mode='between';wait=5}
     trail.visible=false;showOverlay();
   }
 }
@@ -4076,28 +4128,28 @@ const LESSONS=[
   {id:'away',name:'Send Away',demo:'away',keys:['KeyE','Mouse0','Mouse2'],best:[25,50],get say(){return tx('ผู้ล่าไล่มา วางประตูขวางหน้า ส่งมันไปไกล ๆ ×2<br><b>ค้าง E</b> ไว้ แล้วคลิกสองครั้ง: <b>LMB</b> ที่ไกล ๆ · <b>RMB</b> ที่พื้นตรงหน้ามัน',"A hunter is on you. Put a door in its path and send it away ×2<br><b>Hold E</b> and click twice: <b>LMB</b> far away, <b>RMB</b> on the floor in front of it")},get touch(){return tx('กด <b>Mode</b> จนขึ้นบานพลิก แล้วกด <b>A</b> ที่ไกล ๆ · <b>B</b> ที่พื้นตรงหน้าผู้ล่า ×2','<b>Mode</b> until Flip, then <b>A</b> far away, <b>B</b> on the floor in front of the hunter ×2')},
     go(){mem.s=used.sent;this.again()},again(){pupil(pl.pos.x>0?-11:11,pl.pos.z>0?-11:11,true);bots[0].blind=true},
     part(){if(hunts(pl)){say(tx('โดนแล้ว ลองใหม่','Tagged. Try again'));this.again()}return (used.sent-mem.s)/2}},
-  {id:'parry',name:'Phase',demo:'parry',keys:['KeyF'],best:[6,14],get say(){return tx('ผู้ล่าใกล้เมื่อไหร่ กด <b>F</b> เลย = <b>อมตะ 1.5 วิ</b><br>ให้แส้ทะลุตัวคุณ 1 ครั้ง','Hunter close? Hit <b>F</b> = <b>untouchable for 1.5s</b><br>Let one whip pass through you')},get touch(){return tx('ผู้ล่าใกล้ กด <b>Phase</b> ให้แส้ทะลุตัว 1 ครั้ง','Hunter close: tap <b>Phase</b>, let one whip pass through')},
+  {id:'parry',name:'Parry',demo:'parry',keys:['KeyF'],best:[6,14],get say(){return tx('ผู้ล่าใกล้เมื่อไหร่ กด <b>F</b> = <b>แพรี่</b><br>รับแส้ให้ได้ 1 ครั้ง มันจะช้าและตีไม่ได้','Hunter close? Hit <b>F</b> = <b>parry</b><br>Catch one whip: it is left slow and harmless')},get touch(){return tx('ผู้ล่าใกล้ กด <b>Parry</b> รับแส้ 1 ครั้ง','Hunter close: tap <b>Parry</b> and catch one whip')},
     go(){mem.s=stats.parry||0;pl.pos.set(0,0,12);pl.yaw=0;this.again()},again(){pupil(pl.pos.x,clamp(pl.pos.z-6,-13,13),true);bots[0].reel=.6;pl.reel=0;pl.parryCd=0},
     part(){if(hunts(pl)){say(tx('กดให้เร็วขึ้นอีก','Press it earlier'));this.again()}return (stats.parry||0)-mem.s}},
   /* 12, 13: only in the first lesson */
   {demo:'flip',hold:1,walk:1,get keys(){return ['KeyE',spareC?'KeyC':'Mouse1']},skip:()=>plainDoors(),get say(){return tx('ท่าเสริม: เล็ง<b>พื้นกลางห้อง</b> <b>ค้าง E</b> ไว้<br>'+quickWord()+' เดินเข้าไป จะ<b>ไปต่อทางเดิม</b> ×2','Extra: aim at the <b>floor mid-room</b> and <b>hold E</b><br>'+quickWord().replace('click','Click').replace('press','Press')+', walk in: you <b>keep going the same way</b> ×2')},get touch(){return tx('กด <b>Mode</b> จนขึ้นบานพลิก แล้วกด <b>Quick</b> ×2','<b>Mode</b> until Flip, then <b>Quick</b> ×2')},
     go(){mem.s=used.flip;mem.w=warps},part(){if(warps-mem.w>used.flip-mem.s){mem.w=warps;mem.s=used.flip-(mem.n||0);say(tx('ลืมค้าง E','Keep E held down'))}mem.n=Math.max(mem.n||0,Math.min(used.flip-mem.s,warps-mem.w));return mem.n/2}},
-  {demo:'parry',keys:['KeyF'],get say(){return tx('หนีไม่ทัน? กด <b>F</b><br><b>อมตะ 1.5 วิ</b> แส้ทะลุตัวคุณไป','No time to run? Press <b>F</b><br><b>Untouchable for 1.5s</b>, the whip goes through you')},get touch(){return tx('หนีไม่ทัน? กด <b>Phase</b> อมตะ 1.5 วิ','No time to run? Tap <b>Phase</b>')},
+  {demo:'parry',keys:['KeyF'],get say(){return tx('หนีไม่ทัน? กด <b>F</b> ตอนมันจะฟาด<br>แพรี่ได้ = มันช้าและ<b>ตีไม่ได้ 2.5 วิ</b>','No time to run? Press <b>F</b> as it strikes<br>Parry it and it <b>cannot strike for 2.5s</b>')},get touch(){return tx('หนีไม่ทัน? กด <b>Parry</b> ตอนมันจะฟาด','No time to run? Tap <b>Parry</b> as it strikes')},
     go(){mem.real=true;pl.pos.set(0,0,12);pl.yaw=0;pl.pitch=0;this.again()},again(){pupil(pl.pos.x,clamp(pl.pos.z-8,-13,13),true);bots[0].blind=true;bots[0].reel=mem.tries?2:3;mem.tries=1;pl.reel=0;pl.parryCd=0},
     part(){if(hunts(pl)){say(tx('กดก่อนมันถึงตัว','Press it before it reaches you'));this.again()}const d=bots[0].pos.distanceTo(pl.pos);if(pl.parryT>0){if(d<6)return 1;if(!mem.early||clock-mem.early>2){mem.early=clock;say(tx('เร็วไป รอให้มันใกล้กว่านี้','Too early, let it come closer'))}pl.parryCd=0}return 0}}
 ];
 const used={stand:0,beyond:0,flip:0,sent:0};
 const BASIC=[0,2,6,7,13,3], FINER=[1,3,5,8,9,10,11];let course=BASIC;
-function learn(n=0,which=null){
+function learn(n=0,which=null){REC.step('lesson');
   if(which)course=which;
   if(mode!=='learn'){tidy();sand.dark=false;mode='learn';buildMap(0,false);reset();level=0;plus=false}
   if(course===FINER&&n>0&&mode==='learn'&&mem.done!==undefined&&which===null){          /* one stage at a time, against the clock */
     const l=LESSONS[course[lesson]], k=mem.clock<=l.best[0]?3:mem.clock<=l.best[1]?2:1;cleared={i:lesson,k,t:mem.clock,first:!stars[l.id],better:k>(stars[l.id]||0)};if(cleared.better){xp+=8*(k-(stars[l.id]||0));stars[l.id]=k}
-    keep();mode='cleared';if(document.exitPointerLock)document.exitPointerLock();sound('slay');showOverlay();return;
+    keep();mode='cleared';if(document.exitPointerLock)letGo();sound('slay');showOverlay();return;
   }
   if(n<course.length&&LESSONS[course[n]].skip&&LESSONS[course[n]].skip())n++;
   lesson=n;alone();
-  if(n>=course.length){trained=true;keep();mode='taught';if(document.exitPointerLock)document.exitPointerLock();showOverlay();return}
+  if(n>=course.length){trained=true;keep();mode='taught';if(document.exitPointerLock)letGo();showOverlay();return}
   mem={};if(course===FINER){pl.pos.set(0,0,12);pl.v.set(0,0,0);pl.yaw=pl.pitch=0;initDoors();syncDoors()}LESSONS[course[n]].go();mem.clock=0;showOverlay();
 }
 let cleared=null;
@@ -4112,6 +4164,7 @@ function tickLearn(dt){
 
 /* what this game was worth, and how it compares with the last one at this level */
 function settle(){
+  REC.shut('end',ranked().indexOf(pl)+1);
   if(lastOne){const place=ranked().indexOf(pl),from=xp;gained=Math.round(gained+[200,120,60,25,10][place]);xp+=gained;life.games++;if(place===0)life.wins++;life.tags+=stats.tags;report={gained,from,lvl:levelAt(xp).l-levelAt(from).l,rank:rankOf(xp),up:rankOf(xp)>rankOf(from),diff:null,best:false};keep();return}
   const place=ranked().indexOf(pl), last=past[(woodGame?'tw':'t3')+chosen], bonus=[180,110,60,25,10][place], from=xp;
   gained=Math.round(gained+bonus);xp+=gained;life.games++;if(place===0)life.wins++;life.tags+=stats.tags;life.ambush+=stats.ambush;
@@ -4130,7 +4183,7 @@ const $=id=>document.getElementById(id);
 const ranked=()=>lastOne?[...alive().sort((a,b)=>a.marks-b.marks||(hunts(a)?1:0)-(hunts(b)?1:0)),...fallen.filter(a=>!a.gone)]:inPlay().sort((a,b)=>a.score-b.score);
 const table=()=>'<ol>'+ranked().map((a,i)=>`<li class="${a===pl?'you':''}"><b>${i+1}</b><i style="background:${hex(a.color)}"></i>${a.name}<span>${lastOne?`<em class="lives">${hearts(a)}</em>`:a.score.toFixed(1)+'s'}</span></li>`).join('')+'</ol>';
 /* top two: ready for more. last two: a gentler game is one press away */
-const STAT={speed:[tx=>tx('ความเร็ว','Speed'),(v,r)=>(v>=0?'+':'')+v*(r==='run'?1.5:3)+'%'],cool:[tx=>tx('ชาร์จประตู','Door recharge'),v=>(RECHARGE-v*.6).toFixed(1)+tx(' วิ','s')],phase:[tx=>tx('คูลดาวน์ Phase','Phase cooldown'),v=>(PARRY_CD-v*1.5)+tx(' วิ','s')],reach:[tx=>tx('ระยะฟาด','Whip reach'),v=>(LONG+v*.25).toFixed(2)+tx(' ม.','m')],rift:[tx=>tx('ความเร็วเกจ Rift','Rift charge'),v=>(v>=0?'+':'')+v*20+'%'],pair:[tx=>tx('ประตูคู่ที่ 3','Third door pair'),v=>v?tx('มี','ON'):tx('ใช้ 4 แต้ม','costs 4')]};
+const STAT={speed:[tx=>tx('ความเร็ว','Speed'),(v,r)=>(v>=0?'+':'')+v*(r==='run'?1.5:3)+'%'],cool:[tx=>tx('ชาร์จประตู','Door recharge'),v=>(RECHARGE-v*.6).toFixed(1)+tx(' วิ','s')],phase:[tx=>tx('คูลดาวน์แพรี่','Parry cooldown'),v=>(PARRY_CD-v*1.5)+tx(' วิ','s')],reach:[tx=>tx('ระยะฟาด','Whip reach'),v=>(LONG+v*.25).toFixed(2)+tx(' ม.','m')],rift:[tx=>tx('ความเร็วเกจ Rift','Rift charge'),v=>(v>=0?'+':'')+v*20+'%'],pair:[tx=>tx('ประตูคู่ที่ 3','Third door pair'),v=>v?tx('มี','ON'):tx('ใช้ 4 แต้ม','costs 4')]};
 function stat(r,k){
   const v=build[r][k], [n,f]=STAT[k], b=(d,ok)=>`<button data-stat="${r}.${k}.${d}" ${ok?'':'disabled'} aria-label="${d>0?'+':'−'}">${d>0?'+':'−'}</button>`;
   if(k==='pair')return `<div class="stat"><span>${n(tx)}</span>${b(-1,v>0)}<i class="pips"><em class="${v?'up':''}" style="width:100%"></em></i>${b(1,!v&&spare(r)>=PAIR)}<b>${f(v,r)}</b></div>`;
@@ -4147,18 +4200,18 @@ function showOverlay(){
   if(mode==='menu')o.innerHTML=`<div><div class="lang"><button data-lang="th" class="${lang==='th'?'pick':''}">ไทย</button><button data-lang="en" class="${lang==='en'?'pick':''}">EN</button></div><h1>${tx('ประตู<br>คร่อมมิติ','RIFT<br>TAG')}</h1><p>${!trained&&!life.games?tx('มีผู้ล่า 1 คน โดนฟาดเมื่อไหร่ คุณเป็นผู้ล่าแทน<br>ใครเป็นผู้ล่าน้อยสุดชนะ','One hunter. Get hit and you become it<br>Least time as hunter wins'):tx(`ไล่จับ ${hunterCount()} ต่อ ${5-hunterCount()} · ${ROUNDS} รอบ รอบละ 90 วิ<br>เป็นผู้ล่าน้อยสุดชนะ`,`${hunterCount()}v${5-hunterCount()} tag · ${ROUNDS} rounds × 90s<br>Least time as hunter wins`)}</p>
     ${!trained&&!life.games?`<div class="nav"><button data-go="learn" class="full first">${tx('เริ่มเล่น','Start')}<small>${tx('สอนให้ก่อน 1 นาที','A 1 minute lesson first')}</small></button><button data-go="first" class="full soft">${tx('ข้ามบทสอน เล่นเลย','Skip the lesson')}</button><button data-go="friends" class="wide soft">${tx('เล่นกับเพื่อน','Play with friends')}</button><button data-go="set" class="wide soft">${tx('ตั้งค่า','Settings')}</button></div>`:`<div class="levels">${TIERS.map((l,i)=>`<button data-level="${i}" class="${i===chosen?'pick':''}">${l.name}</button>`).join('')}</div><p class="note">${TIERS[chosen].note}</p>
     <div class="nav">${trained?'':`<button data-go="learn" class="full">Tutorial<small>${tx('มือใหม่ เริ่มตรงนี้ · 1 นาที','New? Start here · 1 min')}</small></button>`}<button data-go="game" class="wide ${trained?'':'soft'}">Play<small>${TIERS[chosen].name}</small></button><button data-go="last" class="wide ${trained?'':'soft'}">Last One<small>${tx('โดน 3 ครั้ง ครั้งต่อไปตาย','3 lives, then the kill')}</small></button><button data-go="wood" class="full soft">Dark Wood<small>${tx('ป่ามืด กว้าง 4 เท่า ทุกคนเรืองแสง','Pitch dark, 4× the space, everyone glows')}</small></button><button data-go="friends" class="full soft pals">${tx('เล่นกับเพื่อน','Play with friends')}<small>${tx('ส่งลิงก์ เข้าห้องได้เลย','Send a link, no install')}</small></button>${trained?`<button data-go="learn" class="soft full">Tutorial<small>${tx('พื้นฐาน 6 ขั้น','Basics · 6 steps')}</small></button>`:''}<button data-go="build" class="soft wide">Build<small>${tx('แลกสแตทของคุณ','Trade your stats')}</small></button><button data-go="finer" class="soft wide">Skill Stages<small>${tx('ฝึกทีละท่า เก็บดาว','One move at a time')} ★${FINER.reduce((a,x)=>a+(stars[LESSONS[x].id]||0),0)}/${FINER.length*3}</small></button><button data-go="free" class="soft wide">Sandbox<small>${tx('บินทั่วเมือง เสกบอต เสกของ','Fly a city, spawn things')}</small></button><button data-go="set" class="soft wide">Settings<small>${tx('ปุ่ม เสียง เมาส์','Keys, sound, mouse')}</small></button></div>`}
-    ${rankBar(null,true)}<div class="robes">${RANKS.map((r,i)=>`<button data-robe="${i}" class="${i===robe?'pick':''}" ${i>rankOf(xp)?'disabled':''} title="${r[3]}${i>rankOf(xp)?' · LV '+r[0]:''}" aria-label="${r[3]}" style="background:${hex(r[2])}"></button>`).join('')}</div>
-    ${SOFT_()?`<p class="note" style="color:#ff8a72">${tx('เบราว์เซอร์นี้ปิดการ์ดจออยู่ เกมจะช้ามาก เปิด Hardware acceleration ในตั้งค่าเบราว์เซอร์','This browser is not using your graphics card, so the game will be very slow. Turn on hardware acceleration in its settings')}</p>`:''}<p class="keys">${!trained&&!life.games?'':keyed(tx('<b>MMB</b> Quick Door · <b>V</b> ฟาด · <b>F</b> Phase · <b>R</b> Rift ฟาดคนนำโดนแน่','<b>MMB</b> Quick Door · <b>V</b> Whip · <b>F</b> Phase · <b>R</b> Rift: sure hit on the leader'))+'<br>'}${tx('<b>H</b> ปุ่มทั้งหมด · <b>O</b> ตั้งค่า · <b>M</b> ปิดเสียง','<b>H</b> all keys · <b>O</b> settings · <b>M</b> mute')}<br>${tx('เกมโดย','A game by')} SalmonSlash · salmonslash.github.io/rift-tag</p></div>`;
+    ${rankBar(null,true)}<div class="robes">${RANKS.map((r,i)=>`<button data-robe="${i}" class="${i===robe?'pick':''}" ${i>rankOf(xp)?'disabled':''} title="${r[3]}${i>rankOf(xp)?' · LV '+r[0]:''}" aria-label="${r[3]}${i>rankOf(xp)?', '+tx('ปลดที่','opens at')+' LV '+r[0]:''}" data-lv="LV ${r[0]}" style="--c:${hex(r[2])};background:${hex(r[2])}"></button>`).join('')}</div>
+    ${SOFT_()?`<p class="note" style="color:#ff8a72">${tx('เบราว์เซอร์นี้ปิดการ์ดจออยู่ เกมจะช้ามาก เปิด Hardware acceleration ในตั้งค่าเบราว์เซอร์','This browser is not using your graphics card, so the game will be very slow. Turn on hardware acceleration in its settings')}</p>`:''}<p class="keys">${!trained&&!life.games?'':keyed(tx('<b>MMB</b> Quick Door · <b>V</b> ฟาด · <b>F</b> Parry · <b>R</b> Rift พุ่งหาคนนำ','<b>MMB</b> Quick Door · <b>V</b> Whip · <b>F</b> Parry · <b>R</b> Rift: burst onto the leader'))+'<br>'}${tx('<b>H</b> ปุ่มทั้งหมด · <b>O</b> ตั้งค่า · <b>M</b> ปิดเสียง','<b>H</b> all keys · <b>O</b> settings · <b>M</b> mute')}<br>${tx('เกมโดย','A game by')} SalmonSlash · salmonslash.github.io/rift-tag</p></div>`;
   if(mode==='room')o.innerHTML=roomPage();
   const row=k_=>{const k=clamp(k_|0,0,3);return '★'.repeat(k)+'<s>'+'★'.repeat(3-k)+'</s>'};
   if(mode==='build')o.innerHTML=`<div class="build"><h1>Build</h1><p>${tx('เพิ่ม 1 ต้องลด 1 ตั้งแยกตอนหนีกับตอนล่า','Give one to take one. One build to run, one to hunt')}</p>${Object.keys(build).map(r=>`<h3>${r==='run'?tx('ตอนถูกล่า','When hunted'):tx('ตอนเป็นผู้ล่า','When hunting')}<span>${tx('แต้มเหลือ','Points')} <b>${spare(r)}</b></span></h3>${Object.keys(build[r]).map(k=>stat(r,k)).join('')}`).join('')}<h3>${tx('ท่าปิดฉาก','Finisher')}<span>${tx('ฆ่าไปแล้ว','Kills')} <b>${life.kills}</b></span></h3><div class="fins">${FINISH.map((f,i)=>`<button data-fin="${i}" class="${i===myFinish()?'pick':''}" ${life.kills>=f.at?'':'disabled'}>${tx(f.th,f.name)}${life.kills>=f.at?'':`<small>${f.at} kills</small>`}</button>`).join('')}</div><button data-go="menu">${tx('เสร็จ','Done')}</button><button data-reset="1" class="soft">${tx('คืนค่าเดิม','Reset')}</button></div>`;
   if(mode==='stages')o.innerHTML=`<div><h1>Skill Stages</h1><p>${tx('ฝึกทีละท่า ยิ่งไว ดาวยิ่งเยอะ','One move at a time. Faster = more stars')}</p><div class="stages">${FINER.map((x,i)=>`<button data-stage="${i}"><i>${row(stars[LESSONS[x].id]||0)}</i>${i+1}. ${LESSONS[x].name}</button>`).join('')}</div><button data-go="menu" class="soft">${tx('เมนู','Menu')}</button></div>`;
   if(mode==='cleared'){const c=cleared,l=LESSONS[FINER[c.i]],last=c.i===FINER.length-1;o.innerHTML=`<div><h1>${l.name}</h1><div class="starbig">${row(c.k)}</div><p><b>${c.t.toFixed(1)}s</b> · ★★★ ≤ ${l.best[0]}s · ★★ ≤ ${l.best[1]}s</p>${last?'<button data-go="game">Play · '+TIERS[chosen].name+'</button>':`<button data-stage="${c.i+1}">${tx('ด่านต่อไป','Next')} · ${LESSONS[FINER[c.i+1]].name}</button>`}<button data-stage="${c.i}" class="soft">${tx('เล่นใหม่','Retry')}</button><button data-go="finer" class="soft">${tx('เลือกด่าน','Stages')}</button></div>`}
-  if(mode==='taught')o.innerHTML=course===BASIC
+  if(mode==='taught'&&course===BASIC)REC.step('taught');if(mode==='taught')o.innerHTML=course===BASIC
     ?`<div><h1>${tx('พร้อมลุย','Ready')}</h1><p>${tx('โดนฟาด = คุณเป็นผู้ล่า<br>เป็นผู้ล่า<b>สั้นที่สุด</b> = ชนะ<br>ใช้ประตูหนี และใช้ไล่ให้ทัน','Get hit = you become the hunter<br><b>Least time</b> as hunter wins<br>Use doors to escape and to catch up')}</p><button data-go="first">Play</button><button data-go="finer" class="soft">Skill Stages</button><button data-go="menu" class="soft">${tx('เมนู','Menu')}</button></div>`
     :`<div><h1>${tx('ครบทุกท่า','All tricks done')}</h1><button data-go="game">Play · ${TIERS[chosen].name}</button><button data-go="menu" class="soft">${tx('เมนู','Menu')}</button></div>`;
   if(mode==='between')o.innerHTML=`<div><h2>${tx('จบรอบ','Round')} ${round}/${ROUNDS}</h2><p>${tx('ผู้ล่าตอนจบ','Hunters at the buzzer')}: ${names(hunters)} +${PENALTY}s</p>${table()}<p class="keys">${tx('รอบต่อไปเริ่มเอง','Next round starting')}</p></div>`;
-  if(mode==='end'){const w=ranked()[0];o.innerHTML=`<div><h1>${w===pl?tx('คุณชนะ','VICTORY'):w.name+tx(' ชนะ',' wins')}</h1>${lastOne?'':`<p class="mine">${tx('คุณเป็นผู้ล่า '+pl.score.toFixed(0)+' วิ · น้อยสุดชนะ','You hunted for '+pl.score.toFixed(0)+'s · least wins')}</p>`}<p>${lastOne?(alive().length===1?tx('รอดคนเดียว','Last one standing'):tx('หมดเวลา คนที่โดนน้อยสุดชนะ','Time is up, fewest marks wins')):names(hunters)+tx(' เป็นผู้ล่าตอนหมดเวลา +'+PENALTY+' วิ',' hunting at the buzzer: +'+PENALTY+'s')}</p>${table()}${report?`<div class="gain"><b>+${report.gained} XP</b>${report.lvl?`<p class="lvl">LEVEL UP · LV ${levelAt(xp).l}</p>`:''}${report.up?`<p>${tx('ขั้นใหม่','New rank')}: <b>${RANKS[report.rank][1]}</b> · ${tx('ชุด','robe')} ${RANKS[report.rank][3]}</p>`:''}${report.diff===null?'':`<p>${Math.abs(report.diff)<.5?tx('เท่าครั้งก่อน','Same as last game'):report.diff>0?tx('ดีขึ้น ','Better by ')+report.diff.toFixed(0)+tx(' วิ','s'):tx('แย่ลง ','Worse by ')+(-report.diff).toFixed(0)+tx(' วิ','s')}${report.best&&report.diff>0?' · PERSONAL BEST':''}</p>`}${tally.back>.5?`<p>${tx('ได้เวลาคืน','Time earned back')} ${tally.back.toFixed(0)}s</p>`:''}</div>${rankBar(report.from)}`:''}<div class="facts"><span>${tx('รอดนานสุด','Longest run')}<b>${stats.best.toFixed(0)}s</b></span><span>${tx('ฟาดโดน','Tags')}<b>${stats.tags}</b></span><span>Warp Kill<b>${stats.slay||0}</b></span><span>Phase<b>${stats.parry||0}</b></span><span>${tx('เฉียด','Close calls')}<b>${stats.close}</b></span><span>${tx('ผ่านประตู','Warps')}<b>${stats.warps}</b></span></div>${!calmMotion&&life.games<=3?`<p class="sick">${tx('มึนหัวไหม?','Feeling dizzy?')} <button data-go="calm" class="soft">${tx('มึน ลดภาพสั่นให้หน่อย','Yes, calm the camera')}</button></p>`:''}${stepNext()}<button data-go="${lastOne?'last':'game'}" class="${/data-go/.test(stepNext())?'soft':''}">${tx('อีกเกม','Again')} · ${TIERS[chosen].name}</button><button data-go="menu" class="soft">${tx('เมนู','Menu')}</button></div>`}
+  if(mode==='end'){const w=ranked()[0];o.innerHTML=`<div><h1>${w===pl?tx('คุณชนะ','VICTORY'):w.name+tx(' ชนะ',' wins')}</h1>${lastOne?'':`<p class="mine">${tx('คุณเป็นผู้ล่า '+pl.score.toFixed(0)+' วิ · น้อยสุดชนะ','You hunted for '+pl.score.toFixed(0)+'s · least wins')}</p>`}<p>${lastOne?(alive().length===1?tx('รอดคนเดียว','Last one standing'):tx('หมดเวลา คนที่โดนน้อยสุดชนะ','Time is up, fewest marks wins')):names(hunters)+tx(' เป็นผู้ล่าตอนหมดเวลา +'+PENALTY+' วิ',' hunting at the buzzer: +'+PENALTY+'s')}</p>${table()}${report?`<div class="gain"><b>+${report.gained} XP</b>${report.lvl?`<p class="lvl">LEVEL UP · LV ${levelAt(xp).l}</p>`:''}${report.up?`<p>${tx('ขั้นใหม่','New rank')}: <b>${RANKS[report.rank][1]}</b> · ${tx('ชุด','robe')} ${RANKS[report.rank][3]}</p>`:''}${report.diff===null?'':`<p>${Math.abs(report.diff)<.5?tx('เท่าครั้งก่อน','Same as last game'):report.diff>0?tx('ดีขึ้น ','Better by ')+report.diff.toFixed(0)+tx(' วิ','s'):tx('แย่ลง ','Worse by ')+(-report.diff).toFixed(0)+tx(' วิ','s')}${report.best&&report.diff>0?' · PERSONAL BEST':''}</p>`}${tally.back>.5?`<p>${tx('ได้เวลาคืน','Time earned back')} ${tally.back.toFixed(0)}s</p>`:''}</div>${rankBar(report.from)}`:''}<div class="facts"><span>${tx('รอดนานสุด','Longest run')}<b>${stats.best.toFixed(0)}s</b></span><span>${tx('ฟาดโดน','Tags')}<b>${stats.tags}</b></span><span>Warp Kill<b>${stats.slay||0}</b></span><span>Parry<b>${stats.parry||0}</b></span><span>${tx('เฉียด','Close calls')}<b>${stats.close}</b></span><span>${tx('ผ่านประตู','Warps')}<b>${stats.warps}</b></span></div>${!calmMotion&&life.games<=3?`<p class="sick">${tx('มึนหัวไหม?','Feeling dizzy?')} <button data-go="calm" class="soft">${tx('มึน ลดภาพสั่นให้หน่อย','Yes, calm the camera')}</button></p>`:''}${stepNext()}<button data-go="${lastOne?'last':'game'}" class="${/data-go/.test(stepNext())?'soft':''}">${tx('อีกเกม','Again')} · ${TIERS[chosen].name}</button><button data-go="menu" class="soft">${tx('เมนู','Menu')}</button></div>`}
   if(mode==='end'&&NET.on){const d=o.firstChild;d.querySelectorAll('button').forEach(b=>b.remove());d.insertAdjacentHTML('beforeend',NET.host?`<button data-go="${lastOne?'last':'game'}">${tx('เล่นอีก','Again')}</button><button data-go="menu" class="soft">${tx('กลับห้อง','Back to the room')}</button>`:`<p>${tx('รอหัวห้อง','Waiting for the host')}</p><button data-go="quit" class="soft">${tx('ออกจากห้อง','Leave room')}</button>`)}
 }
 $('over').addEventListener('click',e=>{
@@ -4182,11 +4235,21 @@ $('over').addEventListener('click',e=>{
   go==='free'?(sand.open=false,freePlay(CITY),say(tx('กด '+keyName('Space')+' สองครั้งเพื่อบิน','Tap '+keyName('Space')+' twice to fly')),toast.t=6):go==='learn'?learn(0,BASIC):startGame(woodGame&&mode==='end'&&go!=='last'?'wood':go);
   if(!matchMedia('(pointer:coarse)').matches){catchMouse()}
 });
-let setOpen=false, relock=false;
+let setOpen=false, relock=false, openedAt=0, setTab=0;
+/* the long list, put on shelves: what you came for on top, then one kind of setting at a time */
+function shelves(){
+  const box=$('set').firstChild,in_=inside(),h2=box.querySelector('h2'),parts=[];let p=null;h2.textContent=in_?tx('พักเกม','Paused'):tx('ตั้งค่า','Settings');if(in_&&NET.on)h2.textContent=tx('เกมยังเดินอยู่','The game goes on');
+  for(const e of [...box.children]){if(e.tagName==='H3'){p=document.createElement('section');p.dataset.name=e.textContent;parts.push(p);e.remove();continue}if(p)p.append(e)}
+  const top=document.createElement('div');top.className='acts';top.innerHTML=`<button id="setok">${in_?tx('เล่นต่อ','Resume'):tx('เสร็จ','Done')}</button><button data-act="full">${document.fullscreenElement?tx('ออกจากเต็มจอ','Exit full screen'):tx('เต็มจอ','Full screen')}</button>${in_?`<button data-act="menu">${tx('กลับเมนู','Main menu')}</button>`:''}`;
+  const tabs=document.createElement('div');tabs.className='tabs';tabs.innerHTML=parts.map((x,i)=>`<button data-tab="${i}">${x.dataset.name}</button>`).join('');box.append(top,tabs,...parts);
+  const show=i=>{setTab=clamp(i,0,parts.length-1);parts.forEach((x,k)=>x.hidden=k!==setTab);[...tabs.children].forEach((x,k)=>x.classList.toggle('pick',k===setTab))};show(setTab);
+  tabs.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){waiting='';drawBinds();show(+b.dataset.tab);box.scrollTop=0}});
+  top.addEventListener('click',e=>{const a=e.target.dataset.act;if(a==='full'){$('full').click();setTimeout(()=>{if(setOpen){const r=relock;setOpen=false;openSet();relock=r}},350)}if(a==='menu'){relock=false;closeSet();$('menu').click()}});
+}
 function openSet(){
   if(setOpen)return;
-  relock=!!document.pointerLockElement;setOpen=true;for(const k in keys)keys[k]=0;wake();
-  if(document.pointerLockElement)document.exitPointerLock();if(drone)drone.g.gain.setTargetAtTime(0,ac.currentTime,.1);
+  relock=!!document.pointerLockElement;setOpen=true;openedAt=performance.now();for(const k in keys)keys[k]=0;wake();
+  if(document.pointerLockElement)letGo();if(drone)drone.g.gain.setTargetAtTime(0,ac.currentTime,.1);
   const slide=(k,name,note)=>`<label><span>${name}<b id="n-${k}">${tune[k]}</b></span><input type="range" min="${SPAN[k][0]}" max="${SPAN[k][1]}" step="${SPAN[k][2]}" value="${tune[k]}" data-tune="${k}">${note?`<small>${note}</small>`:''}</label>`;
   const flip=(k,name,on,note)=>`<label><span>${name}<input type="checkbox" data-flip="${k}" ${on?'checked':''}></span>${note?`<small>${note}</small>`:''}</label>`;
   $('set').innerHTML='<div><div class="lang"><button data-lang="th" class="'+(lang==='th'?'pick':'')+'">ไทย</button><button data-lang="en" class="'+(lang==='en'?'pick':'')+'">EN</button></div><h2>'+tx('ตั้งค่า','Settings')+'</h2><h3>'+tx('เมาส์','Mouse')+'</h3>'+slide('sens',tx('ความไว','Sensitivity'))+flip('raw','Raw input',rawMouse,tx('ไม่ผ่านการเร่งของ Windows','Ignores Windows acceleration'))
@@ -4195,8 +4258,8 @@ function openSet(){
     +'<h3>'+tx('ภาพ','Video')+'</h3>'+slide('glow',tx('ความสว่าง','Brightness'))+`<label><span>${tx('กราฟิก','Graphics')}</span><span class="gfx">${[tx('อัตโนมัติ','Auto'),'Low','Mid','High','Max'].map((n,i)=>`<button data-gfx="${i}" class="${tune.gfx===i?'pick':''}">${n}</button>`).join('')}</span><small>${tx('กระตุกให้ลดลง · ตอนนี้ ','Lower it if it stutters · now ')}${Math.round(renderer.getPixelRatio()/Math.min(1,devicePixelRatio)*100)}%</small></label>`+slide('fov','FOV',tx('ปกติ ','Default ')+WIDE)
     +flip('calm',tx('โหมดกันเวียนหัว','Comfort mode'),calmMotion,tx('ปิดจอสั่น ซูม สโลว์ แฟลช และกล้องหันเอง','No shake, zoom, slow-mo, flashes or auto-turn'))
     +flip('same',tx('ไม่ใช้ปุ่ม Q กับ E','Play without Q and E'),sameWay,tx('Quick Door โผล่แล้วไปต่อทางเดิมเสมอ','Quick Door always keeps you going the same way'))
-    +flip('guide',tx('กล้องตามกลิ่น','Scent cam'),guideOn,tx('ผู้ล่า: หันหาเหยื่อเองหลังวาป','Hunter: auto-turn to prey after a warp'))+(matchMedia('(pointer:coarse)').matches?'':'<h3>'+tx('ปุ่ม','Keybinds')+'</h3><small>'+tx('กดช่อง แล้วกดปุ่มใหม่ ซ้ำจะสลับกัน','Click a slot, press a key. Duplicates swap')+'</small><div id="binds"></div><p id="bindnote" role="status"></p>')+'<button id="setok">'+(inGame()||mode==='learn'?tx('เล่นต่อ','Resume'):tx('เสร็จ','Done'))+'</button></div>';
-  drawBinds();$('set').style.display='flex';$('setok').focus({preventScroll:true});$('set').firstChild.scrollTop=0;
+    +flip('guide',tx('กล้องตามกลิ่น','Scent cam'),guideOn,tx('ผู้ล่า: หันหาเหยื่อเองหลังวาป','Hunter: auto-turn to prey after a warp'))+(matchMedia('(pointer:coarse)').matches?'':'<h3>'+tx('ปุ่ม','Keybinds')+'</h3><small>'+tx('กดช่อง แล้วกดปุ่มใหม่ ซ้ำจะสลับกัน','Click a slot, press a key. Duplicates swap')+'</small><div id="binds"></div><p id="bindnote" role="status"></p>')+'<h3>'+tx('สถิติการเล่น','Play stats')+'</h3>'+flip('rec',tx('จดสถิติในเครื่องนี้','Keep stats on this device'),!REC.off,tx('จดความลื่น ท่าที่ใช้ และตอนโดนฟาด ไม่มีชื่อ ไม่ส่งออกไปไหนเอง','Smoothness, moves used and hits taken. No names, never sent anywhere by itself'))+'<button data-rec="copy" class="back">'+tx('คัดลอกสถิติ','Copy stats')+'</button><button data-rec="wipe" class="back">'+tx('ลบสถิติ','Delete stats')+'</button>'+'</div>';
+  shelves();drawBinds();$('set').style.display='flex';$('setok').focus({preventScroll:true});$('set').firstChild.scrollTop=0;
 }
 let waiting='';
 function drawBinds(note=''){
@@ -4213,14 +4276,14 @@ function bindTo(c){
   put_1(a,c);if(other)put_1(other[0],was);
   keepTune();showHelp();drawBinds(other?tx('สลับ: ','Swapped: ')+actName(other)+' → '+keyName(other[0]):'');
 }
-const helpText=()=>inCity()?tx('<b>Space</b> สองครั้ง = บิน/เลิกบิน<br>บินไปทางที่มอง · <b>Shift</b> เร็ว · <b>Space</b> ขึ้น<br><b>MMB</b> ประตูกลางฟ้า · <b>B</b> ของเล่น<br><b>G</b> เสกเหยื่อ · <b>J</b> เป็นผู้ล่า · <b>V</b> ฟาด','<b>Space</b> twice = fly / walk<br>Fly where you look · <b>Shift</b> fast · <b>Space</b> up<br><b>MMB</b> opens a door in mid-air · <b>B</b> toys<br><b>G</b> spawn prey · <b>J</b> be hunter · <b>V</b> whip'):tx('<b>WASD</b> เดิน · <b>Shift</b> วิ่ง · <b>Space</b> กระโดด<br><b>LMB</b> ประตู A · <b>RMB</b> ประตู B<br><b>MMB</b> Quick Door: เปิดตรงหน้า โผล่ตรงที่เล็ง<br>'+(plainDoors()?'':'ค้าง <b>Q</b> บานตั้ง · ค้าง <b>E</b> บานพลิก · ')+'เล็งทะลุประตูได้<br><b>V</b> ฟาด (ผู้ล่า) · <b>R</b> Rift ฟาดคนนำ · <b>T</b> กล้องตามกลิ่น · ค้าง <b>X</b> ล็อกเป้า<br><b>F</b> Phase อมตะ 1.5 วิ (เหยื่อ) / หยิบของ · <b>1–4</b> ขว้าง<br>H ปุ่ม · O ตั้งค่า · M เสียง','<b>WASD</b> move · <b>Shift</b> sprint · <b>Space</b> jump<br><b>LMB</b> door A · <b>RMB</b> door B<br><b>MMB</b> Quick Door: opens ahead, exits at your aim<br>'+(plainDoors()?'You can ':'Hold <b>Q</b> upright · hold <b>E</b> flip · ')+'aim through doors<br><b>V</b> whip (hunter) · <b>R</b> Rift the leader · <b>T</b> scent cam · hold <b>X</b> lock on<br><b>F</b> Phase, untouchable 1.5s (prey) / grab · <b>1–4</b> throw<br>H keys · O settings · M mute');
+const helpText=()=>inCity()?tx('<b>Space</b> สองครั้ง = บิน/เลิกบิน<br>บินไปทางที่มอง · <b>Shift</b> เร็ว · <b>Space</b> ขึ้น<br><b>MMB</b> ประตูกลางฟ้า · <b>B</b> ของเล่น: เสกบอต เปลี่ยนบท เปลี่ยนแมพ','<b>Space</b> twice = fly / walk<br>Fly where you look · <b>Shift</b> fast · <b>Space</b> up<br><b>MMB</b> opens a door in mid-air · <b>B</b> toys: bots, your role, maps'):tx('<b>WASD</b> เดิน · <b>Shift</b> วิ่ง · <b>Space</b> กระโดด<br><b>LMB</b> ประตู A · <b>RMB</b> ประตู B<br><b>MMB</b> Quick Door: เปิดตรงหน้า โผล่ตรงที่เล็ง<br>'+(plainDoors()?'':'ค้าง <b>Q</b> บานตั้ง · ค้าง <b>E</b> บานพลิก · ')+'เล็งทะลุประตูได้<br><b>V</b> ฟาด (ผู้ล่า) · <b>R</b> Rift พุ่งหาคนนำ · <b>T</b> กล้องตามกลิ่น · ค้าง <b>X</b> ล็อกเป้า<br><b>F</b> แพรี่ 0.75 วิ (เหยื่อ) / หยิบของ · <b>1–4</b> ขว้าง<br>H ปุ่ม · O ตั้งค่า · M เสียง','<b>WASD</b> move · <b>Shift</b> sprint · <b>Space</b> jump<br><b>LMB</b> door A · <b>RMB</b> door B<br><b>MMB</b> Quick Door: opens ahead, exits at your aim<br>'+(plainDoors()?'You can ':'Hold <b>Q</b> upright · hold <b>E</b> flip · ')+'aim through doors<br><b>V</b> whip (hunter) · <b>R</b> Rift the leader · <b>T</b> scent cam · hold <b>X</b> lock on<br><b>F</b> parry, 0.75s (prey) / grab · <b>1–4</b> throw<br>H keys · O settings · M mute');
 const showHelp=()=>{$('help').innerHTML=keyed(helpText());if(mode==='menu')showOverlay()};
 /* everything that is written once rather than redrawn */
 function speak(l){
   if(l){lang=l;keepTune()}
   document.documentElement.lang=lang;document.title=tx('ประตูคร่อมมิติ','Rift Tag');
-  $('unl').textContent=tx('คลิกจอเพื่อเล่นต่อ','Click to keep playing');$('menu').textContent=tx('เมนู','Menu');$('full').textContent=document.fullscreenElement?tx('ออกจากเต็มจอ','Exit full screen'):tx('เต็มจอ','Full screen');$('gear').textContent=tx('ตั้งค่า','Settings');
-  for(const [id,th,en] of [['bv','ฟาด','Whip'],['br','Rift','Rift'],['bj','กระโดด','Jump'],['bt','Quick','Quick'],['bu','Mode','Mode'],['b1','A','A'],['b2','B','B'],['bg','Phase','Phase']])$(id).textContent=tx(th,en);
+  $('unl').textContent=tx('คลิกจอเพื่อเล่นต่อ','Click to keep playing');$('menu').textContent=tx('เมนู','Menu');$('full').textContent=document.fullscreenElement?tx('ออกจากเต็มจอ','Exit full screen'):tx('เต็มจอ','Full screen');$('gear').textContent=(matchMedia('(pointer:coarse)').matches?'':'Esc · ')+tx('ตั้งค่า','Settings');
+  for(const [id,th,en] of [['bv','ฟาด','Whip'],['br','Rift','Rift'],['bj','กระโดด','Jump'],['bt','Quick','Quick'],['bu','Mode','Mode'],['b1','A','A'],['b2','B','B'],['bg','Parry','Parry']])$(id).textContent=tx(th,en);
   [['คุณ','You'],['ขาว','White'],['ม่วง','Violet'],['คราม','Indigo'],['มะนาว','Lime']].forEach(([th,en],i)=>{if(!NET.on)agents[i].name=liveCam&&!i?tx('เหลือง','Yellow'):tx(th,en)});if(NET.on)seatAll();
   showHelp();if(['between','end','taught','stages','cleared','build'].includes(mode))showOverlay();
 }
@@ -4338,7 +4401,7 @@ function role(){if(hunts(pl))dismiss(pl);else{if(hunters.length>1)dismiss(hunter
 function clearBots(){for(const b of bots){b.out=true;b.dummy=false;b.t.group.visible=b.t.ghost.visible=false}if(hunts(pl)&&hunters.length>1)hunters=[pl];hunters.filter(h=>h!==pl).forEach(dismiss);attend(hunters.length?pl:pl)}
 function drawSand(){
   const free=mode==='free';document.body.classList.toggle('free',free);if(!free)sand.open=false;
-  $('sandbtn').textContent='['+keyName('KeyB')+'] Sandbox';{const q=$('sandq').children;q[0].textContent='[G] '+tx('เสกเหยื่อ','Spawn prey');q[1].textContent='[J] '+(hunts(pl)?tx('เป็นเหยื่อ','Be prey'):tx('เป็นผู้ล่า','Be hunter'))}$('sand').style.display=free&&sand.open?'block':'none';if(!free||!sand.open)return;
+  $('sandbtn').textContent='['+keyName('KeyB')+'] Sandbox';$('sand').style.display=free&&sand.open?'block':'none';if(!free||!sand.open)return;
   const b=(id,label,on)=>`<button data-sand="${id}" class="${on?'on':''}">${label}</button>`, row=(t,l)=>`<h3>${t}</h3><div>${l.join('')}</div>`;
   $('sand').innerHTML=row(tx('เรียกบอต','Spawn bots'),[b('runner',tx('เหยื่อ','Prey')),b('hunter',tx('ผู้ล่า','Hunter')),b('dummy',tx('หุ่นซ้อม','Dummy')),b('nobots',tx('ลบบอต','Clear')),b('kill',tx('ฟาดหุ่น = ท่าปิดฉาก','Finish dummies'),sand.kill)])
     +row(tx('คุณเป็น','You are'),[b('me',tx('เหยื่อ','Prey'),!hunts(pl)),b('me2',tx('ผู้ล่า','Hunter'),hunts(pl))])
@@ -4367,10 +4430,9 @@ function toy(id){
 }
 function openSand(on=!sand.open){
   if(mode!=='free')return;sand.open=on;drawSand();
-  if(on){if(document.exitPointerLock)document.exitPointerLock()}else if(!matchMedia('(pointer:coarse)').matches)catchMouse();
+  if(on){if(document.exitPointerLock)letGo()}else if(!matchMedia('(pointer:coarse)').matches)catchMouse();
 }
 $('sand').addEventListener('click',e=>{const b=e.target.closest('[data-sand]');if(b){wake();b.blur();toy(b.dataset.sand)}});
-$('sandq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;b.blur();wake();if(b.dataset.q==='prey')call('runner');else role();drawSand()});
 $('sandbtn').addEventListener('click',()=>{$('sandbtn').blur();wake();openSand()});
 cv.addEventListener('pointerdown',()=>{if(sand.open){sand.open=false;drawSand()}});
 
@@ -4388,6 +4450,9 @@ function closeSet(){
 }
 $('gear').addEventListener('click',()=>{$('gear').blur();openSet();relock=mode!=='menu'});
 for(const k of ['mousedown','mouseup','click','touchstart','touchmove','touchend','pointerdown','contextmenu','wheel'])$('set').addEventListener(k,e=>{e.stopPropagation();if(k==='click'&&(e.target.id==='setok'||e.target.id==='set'))closeSet()});
+$('set').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;e.preventDefault();
+  if(b.dataset.rec==='wipe'){try{localStorage.setItem('rift-log',JSON.stringify({off:REC.off,v:[]}))}catch(_){}if(REC.v)REC.v.games=[];b.textContent=tx('ลบแล้ว','Deleted');return}
+  const t=REC.text(),ok=()=>b.textContent=tx('คัดลอกแล้ว วางส่งได้เลย','Copied, paste it to us');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{document.execCommand('copy');ok()}catch(_){}x.remove()})});
 $('set').addEventListener('click',e=>{const b=e.target.closest('[data-gfx]');if(!b)return;e.preventDefault();tune.gfx=+b.dataset.gfx;keepTune();gauge();ups=0;for(const x of b.parentNode.children)x.classList.toggle('pick',x===b);b.closest('label').querySelector('small').textContent=tx('ตอนนี้ ','now ')+Math.round(sharp/Math.min(1,devicePixelRatio)*100)+'%'});
 $('set').addEventListener('input',e=>{const k=e.target.dataset.tune;if(!k)return;tune[k]=+e.target.value;$('n-'+k).textContent=tune[k];if(k==='fov'){fov=camera.fov=lens();camera.updateProjectionMatrix()}mix();keepTune()});
 for(const [k,on] of [['pointerdown',1],['pointerup',0],['pointercancel',0],['focusout',0]])$('set').addEventListener(k,e=>{if(!on||e.target.dataset.tune==='fov')$('set').classList.toggle('see',!!on)});
@@ -4396,6 +4461,7 @@ $('set').addEventListener('change',e=>{
   if(d.flip==='guide')setGuide(e.target.checked);
   if(d.flip==='raw'){rawMouse=e.target.checked;keepTune()}
   if(d.flip==='same'){sameWay=e.target.checked;keepTune();showHelp()}
+  if(d.flip==='rec'){const o=REC.all();REC.off=!e.target.checked;try{localStorage.setItem('rift-log',JSON.stringify({off:REC.off,v:o.v}))}catch(_){}}
   if(d.flip==='calm'){calmMotion=e.target.checked;keepTune()}
   if(d.flip==='sound'){mute=!e.target.checked;mix();keepTune()}
   if(d.tune==='mood')beat(.7);else if(d.tune==='vol'||(d.flip==='sound'&&!mute))sound('kill');      /* let them hear what they picked */
@@ -4403,12 +4469,12 @@ $('set').addEventListener('change',e=>{
 /* first in line for every key while the panel is up, so nothing happens in the game behind it */
 window.addEventListener('keydown',e=>{
   if(setOpen&&waiting){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)bindTo(e.code);return}
-  if(setOpen){if(e.code==='Escape'||(e.code==='KeyO'&&!e.repeat)){e.preventDefault();closeSet()}e.stopImmediatePropagation();return}
+  if(setOpen){if((e.code==='Escape'&&!e.repeat&&!waiting&&performance.now()-openedAt>250)||(e.code==='KeyO'&&!e.repeat)){e.preventDefault();closeSet()}e.stopImmediatePropagation();return}
   if(e.code==='KeyO'&&!e.repeat&&mode!=='menu'){e.stopImmediatePropagation();openSet()}
 },true);
 $('menu').addEventListener('click',()=>{if(NET.on&&roomClick('menu'))return;pickLevel(chosen);menu()});
 if(!document.fullscreenEnabled){$('full').style.display='none';document.body.classList.add('nofull')}
-$('full').addEventListener('click',async()=>{$('full').blur();try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen()}}catch(_){say(tx('เต็มจอไม่ได้',"Can't go fullscreen here"))}});
+$('full').addEventListener('click',async()=>{$('full').blur();try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['Escape']).catch(()=>{})}}catch(_){say(tx('เต็มจอไม่ได้',"Can't go fullscreen here"))}});
 addEventListener('keydown',e=>{if(e.repeat)return;
   if(pl.dead&&mode==='play'){if(e.code==='Space')nextWatch();if(e.code==='Enter'&&!NET.on)endLast();return}
   if(codeOf(e)==='KeyV')lash(pl);
@@ -4427,7 +4493,7 @@ function coach(){
   let t='';const k=x=>'<b>'+keyName(x)+'</b>';
   if(mode==='play'&&!NET.on&&!pl.dead&&!autopilot&&!touchy()&&(life.games<3||level===0)){
     const wheel='<b>'+(spareC?'C':keyFor('Mouse1')==='Mouse1'?tx('คลิกล้อเมาส์','Wheel click'):keyName('Mouse1'))+'</b>';if(hunts(pl)){const p=scent.target,d=p?p.pos.distanceTo(pl.pos):99;t=pl.reel>0?'':inCone(pl)?k('KeyV')+tx('ฟาดเลย!','Whip now!'):pl.stint<9?tx('ตามเส้นสีขาวไปหาเหยื่อ','Follow the white line to your prey'):d>9&&ready()?wheel+tx('วาปย่นระยะ','Warp to close in'):''}
-    else{const h=hunters.filter(h=>!spared(h,pl)).sort((a,b)=>a.pos.distanceTo(pl.pos)-b.pos.distanceTo(pl.pos))[0],d=h?h.pos.distanceTo(pl.pos):99;t=pl.parryT>0?'':d<4.2&&pl.parryCd<=0?k('KeyF')+tx('กดตอนนี้! อมตะ 1.5 วิ','Press now! Untouchable 1.5s'):d<10&&lockT[active]<=0&&coolT[active]<=0?wheel+tx('แล้ววิ่งเข้าประตู','then run into the door'):left>80?tx('อย่าให้โดนฟาด · เป็นผู้ล่าน้อยสุดชนะ','Don\'t get hit · least time as hunter wins'):''}
+    else{const h=hunters.filter(h=>!spared(h,pl)).sort((a,b)=>a.pos.distanceTo(pl.pos)-b.pos.distanceTo(pl.pos))[0],d=h?h.pos.distanceTo(pl.pos):99;t=pl.parryT>0?'':d<4.2&&pl.parryCd<=0?k('KeyF')+tx('แพรี่ตอนมันฟาด!','Parry the strike!'):d<10&&lockT[active]<=0&&coolT[active]<=0?wheel+tx('แล้ววิ่งเข้าประตู','then run into the door'):left>80?tx('อย่าให้โดนฟาด · เป็นผู้ล่าน้อยสุดชนะ','Don\'t get hit · least time as hunter wins'):''}
   }
   /* a line stays a full second; only F and V may cut in */
   if(t!==coach.t){const now_=performance.now()/1000;if(now_-(coach.at||-9)<1.1&&coach.t&&coach.side===hunts(pl)&&!/>(F|V)</.test(t)&&mode==='play')t=coach.t;else{coach.t=t;coach.at=now_;coach.side=hunts(pl)}}
@@ -4452,7 +4518,7 @@ function hud(){
   if(feed.length){feed.forEach(f=>f.t-=hudDt);feed=feed.filter(f=>f.t>0)}
   put_('feed','html',feed.map(f=>`<div>${f.html}</div>`).join(''));
   riftBar(hunter);
-  put_('role','html',pl.dead?tx('คุณตายแล้ว อันดับ '+pl.place+' · <b>Space</b> ดูคนอื่น'+(NET.on?'':' · <b>Enter</b> จบเกม'),'You are out, #'+pl.place+' · <b>Space</b> next view'+(NET.on?'':' · <b>Enter</b> to finish')):hunter?(numbed>0?tx('<b>ช็อต!</b> ประตูคนอื่น ฟาดไม่ได้แป๊บนึง',"<b>STUNNED</b> · someone else's door"):tx('คุณคือผู้ล่า',"You're the hunter")+(hunters.length>1?tx(' คู่กับ ',' with ')+names(hunters.filter(h=>h!==pl)):'')+(pl.before&&pl.noBack>0&&!duel()&&!hunts(pl.before)?tx(' · ฟาด '+pl.before.name+' คืนไม่ได้',' · no tag-back on '+pl.before.name):'')+' <b>['+keyName('KeyV')+']</b>'):hunters.every(h=>spared(h,pl))?tx('ปลอดภัยแป๊บนึง · ','Safe for now · ')+`<b>${names(hunters)}</b>`:(rookie()?tx('หนี! ตัวดำเขาแดงคือผู้ล่า: ','RUN! The black one with horns: '):tx('หนี! ผู้ล่า: ','RUN! Hunter: '))+`<b>${names(hunters.filter(h=>!spared(h,pl)))}</b>`);
+  put_('role','html',pl.dead?tx('คุณตายแล้ว อันดับ '+pl.place+' · <b>Space</b> ดูคนอื่น'+(NET.on?'':' · <b>Enter</b> จบเกม'),'You are out, #'+pl.place+' · <b>Space</b> next view'+(NET.on?'':' · <b>Enter</b> to finish')):hunter?(dazed(pl)?tx('<b>โดนแพรี่!</b> ช้าลง ฟาดไม่ได้ ','<b>PARRIED!</b> Slow, no strikes ')+Math.max(0,pl.dazeT-clock).toFixed(1):numbed>0?tx('<b>ช็อต!</b> ประตูคนอื่น ฟาดไม่ได้แป๊บนึง',"<b>STUNNED</b> · someone else's door"):tx('คุณคือผู้ล่า',"You're the hunter")+(hunters.length>1?tx(' คู่กับ ',' with ')+names(hunters.filter(h=>h!==pl)):'')+(pl.before&&pl.noBack>0&&!duel()&&!hunts(pl.before)?tx(' · ฟาด '+pl.before.name+' คืนไม่ได้',' · no tag-back on '+pl.before.name):'')+' <b>['+keyName('KeyV')+']</b>'):hunters.every(h=>spared(h,pl))?tx('ปลอดภัยแป๊บนึง · ','Safe for now · ')+`<b>${names(hunters)}</b>`:(rookie()?tx('หนี! ตัวดำเขาแดงคือผู้ล่า: ','RUN! The black one with horns: '):tx('หนี! ผู้ล่า: ','RUN! Hunter: '))+`<b>${names(hunters.filter(h=>!spared(h,pl)))}</b>`);
   put_('role','class',hunter?'hunt':fear.on?'hunted':'');
   put_('round','html',lastOne?'Last One · '+(liveCam?TIERS[chosen].name+' · ':'')+tx('เหลือ '+alive().length+' คน',alive().length+' left'):tx('รอบ ','Round ')+Math.min(ROUNDS,round+(mode==='play'||mode==='ready'?1:0))+'/'+ROUNDS+(liveCam?' · '+TIERS[chosen].name:''));
   put_('score','html','<small>'+(lastOne?tx('หมด 3 แล้วโดนอีก = ตาย','0 left + one hit = dead'):tx('วิที่เป็นผู้ล่า · น้อยสุดชนะ','Seconds as hunter · least wins'))+'</small>'+inPlay().map(a=>`<div class="${hunts(a)?'it':''}"><i style="background:${hex(a.color)}"></i>${a.name}<span>${lastOne?`<em class="lives">${hearts(a)}</em>`:Math.floor(a.score)}</span></div>`).join(''));
@@ -4472,7 +4538,7 @@ function wear(on){
 }
 /* neon round everybody: a hair-thin shell, and a ribbon of light that hangs where they ran */
 const neonOf=(a,c=new THREE.Color())=>hunts(a)?c.setRGB(1,.10,.05):c.setHex(a.color).multiplyScalar(1/Math.max(.2,Math.max(...[a.color>>16&255,a.color>>8&255,a.color&255])/255));
-const TN=34, wakes=[];
+const TN=46, wakes=[];
 let halo_=null;const haloTex=()=>{if(halo_)return halo_;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'rgba(255,255,255,.75)');r.addColorStop(.35,'rgba(255,255,255,.28)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return halo_=new THREE.CanvasTexture(c)};
 function dressWood(){
   if(wakes.length)return;
@@ -4498,11 +4564,17 @@ function woodTick(dt){
     const a=w.a,see=on&&!a.dead&&!a.out;w.shells.forEach(s=>s.visible=see);w.rib.visible=w.halo.visible=see;if(!see){w.pts.length=0;if(on)woodU.Lp.value[i].w=0;return}
     neonOf(a,w.mat.uniforms.coat.value);const c=w.mat.uniforms.coat.value,f=hunts(a)?1.3:1;w.halo.material.color.copy(c);w.halo.position.set(a.pos.x,a.pos.y+1,a.pos.z);
     woodU.Lp.value[i].set(a.pos.x,a.pos.y+1.05,a.pos.z,(a===pl?.8:1)*f);woodU.Lc.value[i].set(c.r,c.g,c.b).multiplyScalar(1.35);
-    w.t-=dt;const p=w.pts,q=p[0];if(q){q.x=a.pos.x;q.y=a.pos.y;q.z=a.pos.z}
+    w.t-=dt;const p=w.pts;
+    if(p[0]&&(a.warped!==w.n||Math.hypot(p[0].x-a.pos.x,p[0].y-a.pos.y,p[0].z-a.pos.z)>1.6)){
+      const was=V(p[0].x,p[0].y+.8,p[0].z),is=a.pos.clone().setY(a.pos.y+.8);let d=null,bd=5;for(const x of portals)if(!x.off&&!x.other.off){const k=was.distanceTo(x.p)+is.distanceTo(x.other.p);if(k<bd){bd=k;d=x}}
+      if(!d)p.length=0;
+      else{const s0=p[0].s,put=(v,q_,s)=>{const c=v.clone().addScaledVector(q_.n,-local(q_,v).d);p.unshift({x:c.x,y:c.y-.8,z:c.z,s})};put(was,d,s0);put(was,d,0);put(is,d.other,0);put(is,d.other,s0);p.unshift({x:a.pos.x,y:a.pos.y,z:a.pos.z,s:s0});if(p.length>TN)p.length=TN}
+    }w.n=a.warped;
+    const q=p[0];if(q){q.x=a.pos.x;q.y=a.pos.y;q.z=a.pos.z}
     if(!q||w.t<=0){w.t=.045;p.unshift({x:a.pos.x,y:a.pos.y,z:a.pos.z,s:clamp(Math.hypot(a.v.x,a.v.y*.6,a.v.z)/6,0,1.2)});if(p.length>TN)p.length=TN}
-    const P=w.rib.geometry.attributes.position.array,A=w.rib.geometry.attributes.al.array;let cut=1;
-    for(let k=0;k<TN;k++){const e=p[Math.min(k,p.length-1)],b=k&&k<p.length?p[k-1]:e;if(Math.hypot(e.x-b.x,e.y-b.y,e.z-b.z)>1.4)cut=0;        /* the ribbon ends at the door they came out of */
-      const n=(1-k/(TN-1))*Math.min(1,k/3)*(k<p.length?1:0)*e.s*cut;for(let j=0;j<2;j++){const o=6*k+3*j;P[o]=e.x;P[o+1]=e.y+.62+j*.34;P[o+2]=e.z;A[2*k+j]=n}}
+    const P=w.rib.geometry.attributes.position.array,A=w.rib.geometry.attributes.al.array;
+    for(let k=0;k<TN;k++){const e=p[Math.min(k,p.length-1)];
+      const n=(1-k/(TN-1))*Math.min(1,k/3)*(k<p.length?1:0)*e.s;for(let j=0;j<2;j++){const o=6*k+3*j;P[o]=e.x;P[o+1]=e.y+.62+j*.34;P[o+2]=e.z;A[2*k+j]=n}}
     w.rib.geometry.attributes.position.needsUpdate=w.rib.geometry.attributes.al.needsUpdate=true;
   });
   if(!on)return;
@@ -4515,7 +4587,7 @@ function present(dt){
   document.body.classList.toggle('rookie',rookie());put_('unl','display',lockedAt>0&&!document.pointerLockElement&&!touchy()&&!setOpen&&!autopilot&&document.hasFocus()&&['play','ready','learn','free'].includes(mode)?'block':'none');
   if(cardT>0&&(cardT-=dt)<=0)$('card').style.opacity=0;
   feel(dt);
-  const near_=b=>inWood()&&b&&b.pos.distanceTo(pl.pos)<16;const show=playing()&&hunts(pl)&&scent.show&&hf&&!near_(scent.target);
+  const near_=b=>{if(!inWood()||!b)return false;const d=b.pos.distanceTo(pl.pos);if(d<14)b.near_=true;else if(d>17)b.near_=false;return !!b.near_};const show=playing()&&hunts(pl)&&scent.show&&hf;
   trail.visible=!!show;lineMat.uniforms.time.value=clock;
   if(show){layTrail(dt)}else{shown=null;oldMat.uniforms.fade.value=0}
   document.body.classList.toggle('red',pale>.4);document.body.classList.toggle('turning',pl.turnT>TURN*.3);const hunting=playing()&&hunts(pl)&&!(pl.turnT>TURN*.48);auraMats.forEach(m=>m.visible=hunting);wear(hunting);if(hunting)for(const b of bots){const v=!hunts(b)&&!b.dead&&!b.t.dying&&!near_(b);if(b.auras[0].visible!==v)b.auras.forEach(s=>s.visible=v)}
@@ -4553,7 +4625,7 @@ function drawPairs(){
     const text=lockT[k]>0?tx('เปิด ','Open ')+lockT[k].toFixed(1):coolT[k]>0?tx('ชาร์จ ','Charge ')+coolT[k].toFixed(1):k===active?tx('พร้อม','Ready'):tx('ถัดไป','Next');vals.push(text,((coolT[k]>0?1-coolT[k]/restOf(k):Math.min(1,lockT[k]/HOLD))*100).toFixed(1)+'%');
     return `<div class="${coolT[k]>0?'rest':k===active?'on':''}"><b>${tx('คู่','Pair')} ${j+1}</b>${chips}<span></span><em></em></div>`;
   }).join('');
-  const note=flipped()?'<p>'+tx('บานพลิก','Flip')+'</p>':upright()?'<p>'+tx('บานตั้ง','Upright')+'</p>':'';if(playing()&&!hunts(pl)){html+=`<div class="pry ${pl.parryCd>0?'off':''}"><b>[${keyName('KeyF')}] Phase</b><span></span></div>`;vals.push(pl.parryCd>0?pl.parryCd.toFixed(1):tx('พร้อม','Ready'))}
+  const note=flipped()?'<p>'+tx('บานพลิก','Flip')+'</p>':upright()?'<p>'+tx('บานตั้ง','Upright')+'</p>':'';if(playing()&&!hunts(pl)){html+=`<div class="pry ${pl.parryCd>0?'off':''}"><b>[${keyName('KeyF')}] Parry</b><span></span></div>`;vals.push(pl.parryCd>0?pl.parryCd.toFixed(1):tx('พร้อม','Ready'))}
   const first_=mode==='learn'&&course===BASIC;if(first_&&lesson<3)html='';html=note+(inGame()||first_?'':'<nav>'+pockets.map((it,k)=>`<button data-slot="${k}" class="${it?'full':''}"><small>${k+1}</small>${it?it.icon:''}</button>`).join('')+'</nav>')+html;
   if(pl.dead&&mode==='play')html='';
   if(html!==pairsShown){pairsEl.innerHTML=pairsShown=html;pairsEl.bits_=[...pairsEl.querySelectorAll(':scope>div>i,:scope>div>span,:scope>div>em')].map(e=>({e,v:null}))}
@@ -4567,6 +4639,7 @@ function frame(dt){
   bots.forEach(b=>{if(!b.out)pose(b,dt)});
   agents.forEach((a,i)=>drawLash(i,dt));tickBursts(dt);
   tickTurn(dt);if(!pl.dead)pose(pl,dt);
+  tickCue(dt);
   if(dying.length)tickDying(dt);
   if(NET.on)netFrame(dt);
   travellers.forEach(updateTraveller);
@@ -4618,7 +4691,7 @@ function loop(now){
   if(GL_.fenceSync&&ev>1){if(fence)GL_.deleteSync(fence);fence=GL_.fenceSync(GL_.SYNC_GPU_COMMANDS_COMPLETE,0);GL_.flush()}
   if(idle||away)return;
   /* a slow machine gets a softer picture instead of a jerky one, and gets the sharp one back when it can manage */
-  if(real<.4)tuneUp(real,now);
+  if(real<.4){REC.beat(real);tuneUp(real,now)}
 }
 menu();
 
@@ -4654,7 +4727,7 @@ function* chores(){
 }
 function boot(){
   const it_=chores(), bar=$('loadbar'), all=window.FASTBOOT;
-  const finish_=()=>{READY=true;keep.b=keep.b||JSON.stringify(build);document.body.classList.remove('loading','busy');last=performance.now();waiting_.splice(0).forEach(f=>f())};
+  const finish_=()=>{READY=true;openRec(performance.now());keep.b=keep.b||JSON.stringify(build);document.body.classList.remove('loading','busy');last=performance.now();waiting_.splice(0).forEach(f=>f())};
   const go=()=>{const t=performance.now();let r;do{try{r=it_.next()}catch(e){console.warn(e);r={done:true}}}while(!r.done&&(all||performance.now()-t<(waiting_.length?40:14)));if(bar&&r.value)bar.style.width=Math.round(r.value*100)+'%';r.done?finish_():setTimeout(go,waiting_.length?0:10)};
   go();
 }
@@ -4827,7 +4900,7 @@ if(LIVE)whenReady(()=>{
   const answer=s=>{if(ask&&!ask.done){ask.done=s;ask.hold=4;flash_=1}};
   const msEnd=ok=>{if(!MS||MS.over)return;MS.over=ok?'ok':'no';MS.rest=5;if(ok)ST.ms++;if(ask&&ask.ms)answer(ok?tx('ทำได้! ภารกิจสำเร็จ','YES. Mission done'):tx('ไม่ทัน ภารกิจล้มเหลว','NO. Mission failed'))};
   const msAdd=()=>{if(MS&&!MS.over&&++MS.k>=MS.n)msEnd(true)};
-  liveEvent=(a,hit)=>{const b=hit.b;if(!playing()||b.dead)return;const dodged=b.parryT>0&&!hit.rift;
+  liveEvent=(a,hit)=>{const b=hit.b;if(!playing()||b.dead)return;const dodged=b.parryT>0;
     if(b===pl){if(dodged){ST.dodge++;if(MS&&MS.dodge)msAdd()}else{alive_=0;if(MS&&MS.safe&&!MS.over)MS.k=0;if(ask&&ask.live)answer(tx('ไม่รอด โดน '+a.name+' ฟาด','NO. '+a.name+' got it'))}}
     else if(a===pl&&!dodged){ST.tags++;if(MS&&MS.tag&&MS.tag(b))msAdd();if(ask&&ask.who)answer(tx('คำตอบคือ ','It was ')+b.name)}
   };
@@ -4871,7 +4944,7 @@ const h='<b>'+who+'</b><span class="'+(ask&&ask.done?'got':ask?'ask':'')+'">'+li
   },250);
   /* 1 to 4: you read the chat and pass on the colour it chose */
   addEventListener('keydown',e=>{if(typing(e)||mine_||e.repeat||!/^Digit[1-4]$/.test(e.code))return;const b=bots[+e.code[5]-1];order={b,till:clock+45};ordered=true;B.re=0;ask=put({q:()=>'',left:0});answer(tx('แชตสั่งล่า ','Chat says: hunt ')+b.name);e.stopImmediatePropagation()},true);
-  addEventListener('keydown',e=>{if(typing(e))return;if(e.code==='KeyK'&&!e.repeat)document.body.classList.toggle('nohands');if(e.code==='KeyP'&&!e.repeat){mine_=!mine_;autopilot=false;brainReset();if(mine_)catchMouse();else if(document.exitPointerLock)document.exitPointerLock()}if(e.code==='KeyL'&&!e.repeat){lang=lang==='th'?'en':'th';speak()}});
+  addEventListener('keydown',e=>{if(typing(e))return;if(e.code==='KeyK'&&!e.repeat)document.body.classList.toggle('nohands');if(e.code==='KeyP'&&!e.repeat){mine_=!mine_;autopilot=false;brainReset();if(mine_)catchMouse();else if(document.exitPointerLock)letGo()}if(e.code==='KeyL'&&!e.repeat){lang=lang==='th'?'en':'th';speak()}});
   /* ---- a song from the person's own disk (it is never part of this page). 150 beats a minute: the heart, the drops and the changes all land on its beat ---- */
   const DB=f=>new Promise((ok,no)=>{const q=indexedDB.open('rift-live',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('f','readwrite'),s=f(t.objectStore('f'));t.oncomplete=()=>ok(s&&s.result);t.onerror=()=>no(t.error)}});
   const SONG={name:'',buf:null,note:''};
