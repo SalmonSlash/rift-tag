@@ -193,8 +193,12 @@ body.learn #state{top:214px;z-index:4}
 @media (max-width:700px){body.home #over .lang{top:64px!important}}
 #livegate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;background:#07100f;color:var(--bone);padding:20px} #livegate button{display:block;width:100%;margin:10px 0;padding:14px;font:inherit;color:var(--bone);background:#14211f;border:0;border-bottom:1px solid var(--brass);cursor:pointer} #livegate p{line-height:1.7} #livegate .song{display:block;padding:12px;cursor:pointer;border:1px dashed #4a5a55;font-size:15px;color:#c9b06a} #livegate .song input{position:absolute;opacity:0;width:1px;height:1px}
 body.live #role,body.live #pairs,body.live #btns,body.live #menu,body.live #full,body.live #gear,body.live #state,body.live #log,body.live #coach,body.live #unl,body.live #rage,body.live #help,body.live #dot,body.live #way,body.live.over_ #livebar,body.live.over_ #kill,body.live.over_ #top{display:none!important} body.live #feed{top:50%}
-#livebar{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;pointer-events:none;text-align:center;padding:10px 20px;background:rgba(6,9,9,.78);color:var(--bone);white-space:nowrap} #livebar b{display:block;font-size:14px;font-weight:500;color:#c9b06a} #livebar span{font-size:21px}
-@media (max-aspect-ratio:4/5){body.live #top{top:11%} body.live #score{top:27%;right:auto;left:10px} body.live #livebar{bottom:auto;top:18%;padding:6px 14px} body.live #livebar span{font-size:18px} body.live #card{top:44%;width:94%} body.live #feed{top:48%} body.live #card b{font-size:32px}}
+#livebar{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;pointer-events:none;text-align:center;padding:10px 20px;background:rgba(6,9,9,.78);color:var(--bone);white-space:nowrap} #livebar b{display:block;font-size:14px;font-weight:500;color:#c9b06a} #livebar span{font-size:21px} #livebar .ask{color:#ffd24a} #livebar .got{color:#9fe8b0}
+#livekeys,#livemouse,#liveinfo{display:none;position:fixed;z-index:6;pointer-events:none} body.live #liveinfo{display:block} body.live #livekeys{display:grid} body.live #livemouse{display:flex} body.nohands #livekeys,body.nohands #livemouse,body.over_ #livekeys,body.over_ #livemouse,body.over_ #liveinfo{display:none!important}
+#livekeys{left:18px;bottom:26px;grid-template-columns:repeat(4,34px);grid-auto-rows:30px;gap:4px} #livekeys i{font-style:normal;display:grid;place-items:center;font-size:14px;color:#a9a48f;background:rgba(6,9,9,.72);border:1px solid #4a5a55;border-radius:4px} #livekeys i.on{background:#ffd24a;color:#0a0d0c;border-color:#ffd24a}
+#livemouse{right:18px;bottom:26px;align-items:center;gap:6px} #livemouse canvas{width:92px;height:92px;background:rgba(6,9,9,.55);border-radius:50%} #livemouse svg{width:38px}
+#liveinfo{left:18px;top:18px;max-width:210px;font-size:14px;line-height:1.45;color:var(--bone);background:rgba(6,9,9,.62);padding:8px 12px} #liveinfo p{margin:0 0 6px} #liveinfo u{text-decoration:none;color:#c9b06a;font-size:12px} #liveinfo em{font-style:normal;color:#ffd24a;white-space:nowrap} #liveinfo .t{color:#a9a48f!important} #livebar{width:max-content;max-width:94vw} @media (min-aspect-ratio:4/5){body.live #kill{bottom:auto!important;top:52%!important}} #liveinfo .ok em{color:#9fe8b0} #liveinfo .no em{color:#ff8a80} #liveinfo .tw{color:#ff9d8a}
+@media (max-aspect-ratio:4/5){body.live #top{top:11%} body.live #score{top:27%;right:auto;left:10px} body.live #livebar{bottom:auto;top:18%;padding:6px 14px} body.live #livebar span{font-size:18px} body.live #card{top:44%;width:94%} body.live #feed{top:48%} body.live #card b{font-size:32px} #liveinfo{left:auto;right:8px;top:27%;width:172px;max-width:none;font-size:12.5px;padding:6px 9px} #livekeys{left:10px;bottom:auto;top:46%;grid-template-columns:repeat(4,27px);grid-auto-rows:25px;gap:3px} #livekeys i{font-size:12px} #livemouse{right:8px;bottom:auto;top:47%;gap:2px} #livemouse canvas{width:80px;height:80px} #livemouse svg{width:28px}  body.live #livebar span{white-space:normal;display:block;font-size:17px}}
 </style>
 </head>
 <body>
@@ -2315,7 +2319,7 @@ const bangs=[0,1].map(()=>{const c=document.createElement('canvas');c.width=c.he
   const o=new THREE.Group();o.add(new THREE.Sprite(vivid(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,fog:false}))));o.visible=false;scene.add(o);return o});
 const guards=agents.map(()=>{const g=new THREE.Group(),m=vivid(new THREE.MeshBasicMaterial({color:0x8ff0ff,wireframe:true,transparent:true,opacity:.85,depthWrite:false,fog:false}));g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),m));g.visible=false;scene.add(g);return g});
 const bots=agents.slice(1), hex=c=>'#'+c.toString(16).padStart(6,'0');
-let liveSong=null, liveCam=null, liveStep=null, fresh=false, mode='menu', it=null, before=null, noBack=0, round=0, order=[], left=0, wait=0, autopilot=false, tags=0;
+let liveEvent=null, liveSong=null, liveCam=null, liveStep=null, fresh=false, mode='menu', it=null, before=null, noBack=0, round=0, order=[], left=0, wait=0, autopilot=false, tags=0;
 const cast=()=>agents.filter(a=>!a.out);
 /* two hunters at a time. Each carries its own trail, prey, power and grace period;
    focus() points the shared names (it, scent, hf, before, noBack) at whichever hunter matters to the one now acting */
@@ -2716,6 +2720,7 @@ function tickTurn(dt){
 }
 function strike(a){const hit=inCone(a);return hit?blow(a,hit):false}
 function blow(a,hit){
+  if(liveEvent)liveEvent(a,hit);
   if(NET.on&&inGame()&&!NET.force){
     if(NET.client){if(a===pl){pl.swing=0;const sp=a.sprung===undefined?-1:clock-a.sprung;toHost(['hit',seatOf(hit.b),hit.rift?1:0,hit.r.door?1:0,sp>9?-1:r2(sp),a.sprungBy||''])}return true}
     NET.style=a===pl?myFinish():a.net?a.fin|0:Math.floor(Math.random()*FINISH.length);tell(['blow',seatOf(a),seatOf(hit.b),hit.rift?1:0,hit.b.parryT>0&&!hit.rift?1:0,hit.b.marks|0,NET.style,hit.r.door?1:0]);
@@ -4480,7 +4485,7 @@ document.body.classList.remove('first');document.body.classList.add('loading');b
 
 /* ---------- ?live: the bots play one game after another for a camera. P takes the wheel and gives it back ---------- */
 if(LIVE)whenReady(()=>{
-  const SHOW=[[4,false],[4,'last'],[3,false],[3,'last']];let at=0,nextIn=0,mine_=false;
+  const SHOW=[[4,false,''],[4,'last',''],[3,false,'nodoor'],[4,false,'nophase'],[4,'last','grudge'],[4,false,'onedoor'],[3,'last','']];let at=0,nextIn=0,mine_=false;
   /* ---- a player, not a bot: it only has a mouse, a stick and the keys. It looks at a spot, clicks, and the same Quick Door
      you use opens where the crosshair is. Every move belongs to one plan, and a plan is kept until it is done or has failed ---- */
   let open_=false,vy=0,vp=0,say_='';
@@ -4503,7 +4508,7 @@ if(LIVE)whenReady(()=>{
     B.k=j;let w=P[j];if(flatD(w,pl.pos)<.6&&j<P.length-1){B.k=j+1;w=P[j+1]}
     let n=B.k;for(let m=Math.min(P.length-1,B.k+44);m>B.k;m--)if(clearLine(w.x,w.z,P[m].x,P[m].z)){n=m;break}
     const d=flatD(w,pl.pos),e=clamp(1-d/3.2,0,1),v=P[n];return {to:w,see:V(w.x+(v.x-w.x)*e,0,w.z+(v.z-w.z)*e),left:P.length-B.k}};
-  const doorFree=()=>mine().some(k=>lockT[k]<=0&&coolT[k]<=0);
+  const doorFree=()=>TW==='nodoor'?false:TW==='onedoor'?mine().every(k=>lockT[k]<=0&&coolT[k]<=0):mine().some(k=>lockT[k]<=0&&coolT[k]<=0);
   const eyeAt=(x,z,y=0)=>V(x,y+EYE,z);
   /* a spot on the floor (or the ceiling over somebody) worth clicking: it must be in plain sight, and there must be ground to land on */
   const spotOk=(p,d)=>Math.abs(p.x)<R-1.3&&Math.abs(p.z)<R-1.3&&!blocked[cellOf(p.x,p.z)]&&rise[cellOf(p.x,p.z)]<.25&&clearLine(p.x,p.z,clamp(p.x+d.x*2.2,-R+.6,R-.6),clamp(p.z+d.z*2.2,-R+.6,R-.6))&&portals.every(q=>q.off||q.p.distanceTo(V(p.x,PH/2,p.z))>1.9);
@@ -4529,10 +4534,10 @@ if(LIVE)whenReady(()=>{
     B.re=.28;const H=foes(),me_=hunts(pl);
     if(me_){
       const f=onFoot(pl.pos,false),A_=cast().filter(b=>!hunts(b)),L=(A_.some(b=>!spared(pl,b))?A_.filter(b=>!spared(pl,b)):A_);if(!L.length){B.plan='wait';B.path=null;return}
-      const cost=b=>f.dist[reachCell(f,b.pos)]*.05+(b.pos.y>1.2?doorFree()?7:14:0)-(b===B.prey?6:0)-(lastOne&&pl.stint<12?b.marks*7+(b.marks>=LIVES?6:0):0)-(clearRay(eye(),b.pos.clone().setY(b.pos.y+1),.6)?3:0)+(B.bad.get(b)>clock?14:0);
+      const cost=b=>f.dist[reachCell(f,b.pos)]*.05+(b.pos.y>1.2?TW==='nodoor'?40:doorFree()?7:14:0)-(b===wanted()?9:0)-(b===B.prey?6:0)-(lastOne&&pl.stint<12?b.marks*7+(b.marks>=LIVES?6:0):0)-(clearRay(eye(),b.pos.clone().setY(b.pos.y+1),.6)?3:0)+(B.bad.get(b)>clock?14:0);
       const b=L.map(b=>[cost(b),b]).sort((x,y)=>x[0]-y[0])[0][1];if(b!==B.prey){B.prey=b;B.rest=Math.max(B.rest,.1)}
       const walk=f.dist[reachCell(f,b.pos)]*.05,high=b.pos.y>1.2&&b.ground&&pl.pos.y<b.pos.y-1;say_=lastOne&&b.marks>=LIVES?tx('ปิดฉาก ','Finishing ')+b.name:tx('ไล่ ','Chasing ')+b.name;
-      if(pl.rage>=1&&walk>8&&!high&&leader(pl)===b&&rift(pl)){say_='Rift → '+b.name;return}
+      if(pl.rage>=1&&walk>8&&!high&&leader(pl)===b&&rift(pl)){press('r');say_='Rift → '+b.name;return}
       if(high){B.plan='climb';say_=tx('หาทางขึ้นไปหา ','Getting up to ')+b.name;const t=overhead(b),see=clearRay(eye(),t,.4);
         if(see&&doorFree()&&B.rest<=0&&pl.ground&&flatD(t,pl.pos)>1.2&&room(yawOf(t.clone().sub(pl.pos)),3)>1.7){say_=tx('เปิดประตูลงหัว ','Dropping on ')+b.name;return aimAt(t,'above',true)}
         if(see&&!doorFree()){B.path=null;return}
@@ -4576,7 +4581,7 @@ if(LIVE)whenReady(()=>{
         if(T.why==='above'&&B.prey)T.p.lerp(overhead(B.prey),1-Math.exp(-D*8));
         const r=off<.2?trace():null,h=r&&r.hit,good=h&&!h.hops&&h.h.distanceTo(T.p)<(T.up?1.9:T.why==='prey'?1.7:Math.max(1,flatD(T.p,pl.pos)*.13));T.on=good?T.on+D:0;
         if(T.on>.04){
-          if(good&&ready()){const k=active,was=sameWay;sameWay=!T.up;if(!go_){pl.moving=false}else pl.walk=f.clone();quick();sameWay=was;const q=portals[2*k];
+          if(good&&ready()){const k=active,was=sameWay;sameWay=!T.up;if(!go_){pl.moving=false}else pl.walk=f.clone();press('m');quick();sameWay=was;const q=portals[2*k];
             if(!q.off&&!portals[2*k+1].off){opened_++;B.log&&B.log('ok '+T.why);B.act={kind:'go',q,t:0,hot:T.hot,y:yawOf(q.n.clone().negate()),why:T.why,prey:B.prey}}else{B.log&&B.log('noplace '+T.why+' '+toast.text);B.act=null;B.rest=T.hot?.05:.5;B.re=0}}
           else{B.log&&B.log((good?'notready ':'miss ')+T.why+(h?' hops'+h.hops+' d'+Math.min(9,Math.round(h.h.distanceTo(T.p))):' nohit'));B.act=null;B.rest=T.hot?.05:.4;B.re=0}}
         else if(T.t>(T.up?1.5:.9)||T.t>.3&&!clearRay(eye(),T.p,.5)||hunts(pl)!==(T.why==='prey'||T.why==='above')){B.log&&B.log('timeout '+T.why+' off'+off.toFixed(2));B.act=null;B.rest=T.hot?.05:.35;B.re=0}}
@@ -4592,8 +4597,8 @@ if(LIVE)whenReady(()=>{
       }
       if(!pl.ground&&hunts(pl)&&B.prey&&pl.pos.y>1.5&&(!T||T.kind!=='go')){const d=B.prey.pos.clone().sub(pl.pos);see={y:yawOf(d),p:clamp(Math.atan2(d.y,Math.max(.5,Math.hypot(d.x,d.z))),-1.1,.3)};go_=d.setY(0).length()>.3?d.normalize():null;aim=true}
       /* keys: whip when they are in reach, untouchable when the claws come */
-      if(hunts(pl)&&!(pl.whip>0)&&!(pl.numb>0)){const c0=inCone(pl),c=c0&&lastOne&&pl.stint<11&&B.prey&&c0.b!==B.prey&&c0.b.marks<B.prey.marks?null:c0;B.react=c?B.react+D:0;if(B.react>.07){lash(pl);B.react=0}}
-      if(!hunts(pl)&&!(pl.parryCd>0)&&!(pl.parryT>0)){const h=foes().find(h=>!spared(h,pl)&&!(h.numb>0)&&h.pos.distanceTo(pl.pos)<(h.wind>0?3.4:2.1)&&(h.wind>0||h.v.dot(pl.pos.clone().sub(h.pos))>0));if(h){B.hold+=D;if(B.hold>.045){B.hold=0;useF();B.rest=0;B.re=0}}else B.hold=0}
+      if(hunts(pl)&&!(pl.whip>0)&&!(pl.numb>0)){const c0=inCone(pl),c=c0&&lastOne&&pl.stint<11&&B.prey&&c0.b!==B.prey&&c0.b.marks<B.prey.marks?null:c0;B.react=c?B.react+D:0;if(B.react>.07){press('v');lash(pl);B.react=0}}
+      if(TW!=='nophase'&&!hunts(pl)&&!(pl.parryCd>0)&&!(pl.parryT>0)){const h=foes().find(h=>!spared(h,pl)&&!(h.numb>0)&&h.pos.distanceTo(pl.pos)<(h.wind>0?3.4:2.1)&&(h.wind>0||h.v.dot(pl.pos.clone().sub(h.pos))>0));if(h){B.hold+=D;if(B.hold>.045){B.hold=0;press('f');useF();B.rest=0;B.re=0}}else B.hold=0}
       /* a low box in the way is hopped, anything else that stops it is a reason to think again */
       if(go_&&pl.ground){const x=pl.pos.x+go_.x*.75,z=pl.pos.z+go_.z*.75;hop=obstacles().some(b=>{const u=b.max.y-pl.pos.y;return u>.25&&u<HOP+.02&&b.min.y<pl.pos.y+1&&x>b.min.x-.1&&x<b.max.x+.1&&z>b.min.z-.1&&z<b.max.z+.1})}
       if(go_&&run_>.9){B.stuck=pl.pos.distanceTo(B.lastPos)<D*1.6?B.stuck+D:Math.max(0,B.stuck-D*2);if(B.stuck>.35){hop=true;B.act=null;B.path=null;B.re=0;B.goalAge=0;B.stuck=0;B.rest=Math.max(B.rest,.2)}}
@@ -4607,13 +4612,14 @@ if(LIVE)whenReady(()=>{
     /* about to run the other way: turn round first, then go */
     if(go_&&!aim&&B.plan!=='flee'&&Math.abs(near_(yawOf(go_),pl.yaw))>2)run_*=.35;
     if(go_){const a=near_(yawOf(go_),pl.yaw);move.x=-Math.sin(a)*run_;move.y=-Math.cos(a)*run_}else move.x=move.y=0;
-    if(hop)jumpNow=true;
+    if(hop){jumpNow=true;press('sp')}
+    IN.w=move.y<-.34;IN.s=move.y>.34;IN.a=move.x<-.34;IN.d=move.x>.34;IN.sh=!!go_&&Math.hypot(move.x,move.y)>.8;
     stepPlayer(dt);move.x=move.y=0;return true};
   let opened_=0;
   /* every step is felt: the head dips and leans, and rolls a touch into a turn */
   addEventListener('pointerdown',e=>{if(!mine_&&open_&&!setOpen)e.stopImmediatePropagation()},true);addEventListener('mousedown',e=>{if(!mine_&&open_&&!setOpen)e.stopImmediatePropagation()},true);
   let dip=0,lean=0,t0=0,fallV=0;
-  liveCam=()=>{if(mine_||pl.dead)return view();const dt=clamp(clock-t0,0,.1);t0=clock;const G=pl.ground?pl.gait||0:0,p=pl.stride||0;
+  liveCam=()=>{hudTick();if(mine_||pl.dead)return view();const dt=clamp(clock-t0,0,.1);t0=clock;const G=pl.ground?pl.gait||0:0,p=pl.stride||0;
     if(!pl.ground)fallV=Math.min(fallV,pl.v.y);else if(fallV<-2){dip=Math.min(.16,-fallV*.016);fallV=0}dip*=Math.exp(-dt*8);
     lean+=(clamp(-vy*.006,-.02,.02)-lean)*(1-Math.exp(-dt*7));
     camera.position.y+=-.03*Math.abs(Math.sin(p))*G-dip+.006*Math.sin(clock*1.9);
@@ -4622,17 +4628,72 @@ if(LIVE)whenReady(()=>{
   Object.assign(build.run,{speed:2,cool:0,phase:-2,pair:0});Object.assign(build.hunt,{speed:2,cool:0,reach:0,rift:-2,pair:0}); /* its own build; yours is never saved over */
   document.body.classList.add('live');life.games=Math.max(9,life.games);trained=true;lang=new URLSearchParams(location.search).get('live')==='th'?'th':'en';speak();
   const bar=document.createElement('div');bar.id='livebar';document.body.append(bar);
-  const go=()=>{const [t,k]=SHOW[at++%SHOW.length];nextIn=0;pickLevel(t);autopilot=false;brainReset();startGame(k);showOverlay()};
-  const words=()=>[tx('ใครจะชนะ? พิมพ์สีในแชต','Who wins? Type a colour'),lastOne?tx('โดนครั้งที่ 4 = ตาย · เหลือคนสุดท้ายชนะ','4th hit = dead · last one wins'):tx('เป็นผู้ล่าน้อยสุดชนะ','Least time as hunter wins'),tx('ตัวดำเขาแดง = ผู้ล่า','Black with horns = the hunter')];
+  const go=()=>{const [t,k,w]=SHOW[at++%SHOW.length];TW=w;grudge=w==='grudge'?bots[Math.floor(Math.random()*4)]:null;MS=null;ask=null;nextIn=0;pickLevel(t);autopilot=false;brainReset();startGame(k);showOverlay()};
+  /* ---- things to watch for: a handicap for the whole game, a mission for each round, and questions that get an answer ---- */
+  let TW='',grudge=null,order=null,ordered=false,MS=null,ask=null,askRest=4,msRound=-1,alive_=0,hookAt=0,hookT=0,wasH=false,flash_=0;
+  const ST={games:0,wins:0,tags:0,dodge:0,best:0,ms:0,msAll:0};
+  const wanted=()=>order&&order.till>clock&&!order.b.dead?order.b:MS&&MS.b&&!MS.over&&!MS.b.dead?MS.b:grudge&&!grudge.dead?grudge:null;
+  const YN=()=>tx('พิมพ์ ใช่ / ไม่','YES or NO');
+  const TWIST={nodoor:()=>tx('ชาเลนจ์: ห้ามใช้ประตู','Challenge: no doors'),nophase:()=>tx('ชาเลนจ์: ห้ามกด F','Challenge: no F'),onedoor:()=>tx('ชาเลนจ์: ประตูทีละคู่','Challenge: one pair at a time'),grudge:()=>tx('ชาเลนจ์: ล่า ','Challenge: hunt ')+(grudge?grudge.name:tx('คนเดียว','one colour'))+tx(' ก่อน',' first')};
+  const twist=()=>TW?TWIST[TW]():'';
+  const missions=()=>{const c=bots.filter(b=>!b.dead),b=c[Math.floor(Math.random()*c.length)];return [
+    b&&{n:2,b,say:()=>tx('ฟาด '+b.name+' 2 ครั้ง','Tag '+b.name+' twice'),tag:h=>h===b},
+    TW!=='nodoor'&&{n:2,say:()=>tx('ออกจากประตูแล้วฟาด 2 ครั้ง','2 tags straight out of a door'),tag:()=>pl.sprung!==undefined&&clock-pl.sprung<1.3},
+    TW!=='nophase'&&{n:2,say:()=>tx('หลบแส้ด้วย F 2 ครั้ง','Dodge 2 hits with F'),dodge:1},
+    {n:10,say:()=>tx('ห้ามโดนฟาด 10 วิ','10 s without being hit'),safe:1},
+    {n:1,say:()=>tx('ฟาดให้ได้ใน 4 วิหลังเป็นผู้ล่า','A tag within 4 s of hunting'),tag:()=>pl.stint<4},
+    {n:4,say:()=>tx('ฟาดรวม 4 ครั้ง','4 tags in one go'),tag:()=>true}].filter(Boolean)};
+  let lastMs='';
+  const newMission=()=>{let L=missions();L=L.filter(m=>m.say()!==lastMs);MS=L[Math.floor(Math.random()*L.length)];lastMs=MS.say();MS.k=0;MS.left=60;MS.over='';ST.msAll++;if(!ask&&Math.random()<.6)put({q:()=>tx('ทำภารกิจทันไหม? ','Will it finish the mission? ')+YN(),ms:1,left:62})};
+  const put=a=>{ask=a;a.done='';return a};
+  const answer=s=>{if(ask&&!ask.done){ask.done=s;ask.hold=4;flash_=1}};
+  const msEnd=ok=>{if(!MS||MS.over)return;MS.over=ok?'ok':'no';MS.rest=5;if(ok)ST.ms++;if(ask&&ask.ms)answer(ok?tx('ทำได้! ภารกิจสำเร็จ','YES. Mission done'):tx('ไม่ทัน ภารกิจล้มเหลว','NO. Mission failed'))};
+  const msAdd=()=>{if(MS&&!MS.over&&++MS.k>=MS.n)msEnd(true)};
+  liveEvent=(a,hit)=>{const b=hit.b;if(!playing()||b.dead)return;const dodged=b.parryT>0&&!hit.rift;
+    if(b===pl){if(dodged){ST.dodge++;if(MS&&MS.dodge)msAdd()}else{alive_=0;if(MS&&MS.safe&&!MS.over)MS.k=0;if(ask&&ask.live)answer(tx('ไม่รอด โดน '+a.name+' ฟาด','NO. '+a.name+' got it'))}}
+    else if(a===pl&&!dodged){ST.tags++;if(MS&&MS.tag&&MS.tag(b))msAdd();if(ask&&ask.who)answer(tx('คำตอบคือ ','It was ')+b.name)}
+  };
+  const HOOK=[()=>tx('คุณชนะบอตตัวนี้ได้ไหม? ','Could you beat this bot? ')+YN(),()=>tx('ให้คะแนนท่าประตูเมื่อกี้ 1–10','Rate that last door 1 to 10'),()=>ST.games?tx('ชนะ '+ST.wins+' จาก '+ST.games+' เกม เกมนี้จะชนะไหม?','Won '+ST.wins+' of '+ST.games+'. Does it win this one?'):tx('มันจะได้ที่เท่าไหร่? พิมพ์ 1–5','Where does it finish? Type 1 to 5'),
+    ()=>tx('ถ้าเป็นคุณ หนีหรือสู้?','Run or fight? What would you do?'),()=>tx('มันกด F ไวกว่าคุณกะพริบตา แฟร์ไหม?','It hits F faster than you blink. Fair?'),()=>tx('แมพนี้ซ่อนตรงไหนดีสุด?','Best place to hide on this map?'),()=>tx('สีไหนกวนที่สุด?','Which colour is the most annoying?'),
+    ()=>tx('เพิ่งมา? ตัวดำเขาแดงคือผู้ล่า','New here? Black with horns is the hunter'),()=>lastOne?tx('โดนครั้งที่ 4 = ตาย ใครจะเหลือคนสุดท้าย?','4th hit is death. Who is the last one?'):tx('เป็นผู้ล่าน้อยสุดชนะ ใครจะชนะ?','Least time hunting wins. Who takes it?'),()=>tx('อยากให้เพิ่มอะไรในเกม?','What should the maker add next?'),()=>ordered?tx('ให้มันล่าใครต่อ? พิมพ์สี','Who should it hunt next? Type a colour'):tx('คุณจะรอดกี่วินาทีในนี้?','How many seconds would you last?')];
+  const tellTime=dt=>{if(mode!=='play'){return}
+    if(!hunts(pl)&&!pl.dead){alive_+=dt;ST.best=Math.max(ST.best,alive_);if(MS&&MS.safe&&!MS.over){MS.k=Math.min(MS.n,MS.k+dt);if(MS.k>=MS.n)msEnd(true)}}
+    if(pl.dead){if(MS&&!MS.over)msEnd(false)}else if(!MS||MS.over&&(MS.rest-=dt)<=0){if(left>25)newMission();else MS=null}
+    if(MS&&!MS.over&&((MS.left-=dt)<=0||left<.3))msEnd(false);
+    if(ask){if(ask.done){if((ask.hold-=dt)<=0){ask=null;askRest=6}}else if(!ask.ms&&(ask.left-=dt)<=0)ask.live?answer(tx('รอด! ครบ 8 วิ','YES. It survived')):answer(tx('ยังไม่มีใครโดน','Nobody yet'));if(ask&&ask.live&&pl.dead&&!ask.done)answer(tx('ตายแล้ว','NO. It is out'))}
+    else if((askRest-=dt)<=0&&!pl.dead){const h=hunts(pl),near=foes().some(x=>x.pos.distanceTo(pl.pos)<9&&!spared(x,pl));
+      if(!h&&!near&&alive_<4&&left>14)put({q:()=>tx('มันจะรอดอีก 8 วิไหม? ','Does it survive 8 seconds? ')+YN(),live:1,left:8});
+      else if(h&&!wasH)put({q:()=>tx('ใครโดนฟาดคนต่อไป? พิมพ์สี','Who gets tagged next? Type a colour'),who:1,left:22})}
+    wasH=hunts(pl);if((hookT-=dt)<=0){hookT=8;hookAt=(hookAt+1+Math.floor(Math.random()*3))%HOOK.length}};
+  const line_=()=>ask?ask.done||ask.q()+(ask.ms?'':' · '+Math.ceil(ask.left)):HOOK[hookAt]();
+  /* ---- the hands: every key here is an order the player really gave this moment ---- */
+  const IN={},TAP={};const press=k=>{TAP[k]=performance.now()+190};
+  const pad=document.createElement('div');pad.id='livekeys';pad.innerHTML='<i data-k="w" style="grid-area:1/2">W</i><i data-k="r" style="grid-area:1/4">R</i><i data-k="a" style="grid-area:2/1">A</i><i data-k="s" style="grid-area:2/2">S</i><i data-k="d" style="grid-area:2/3">D</i><i data-k="f" style="grid-area:2/4">F</i><i data-k="sh" style="grid-area:3/1/4/3">Shift</i><i data-k="v" style="grid-area:3/4">V</i><i data-k="sp" style="grid-area:4/1/5/5">Space</i>';
+  const mouse_=document.createElement('div');mouse_.id='livemouse';mouse_.innerHTML='<canvas width="176" height="176"></canvas><svg viewBox="0 0 40 60"><path d="M20 2C9 2 3 10 3 20v20c0 11 7 18 17 18s17-7 17-18V20C37 10 31 2 20 2Z" fill="#0a1210" stroke="#8f8a78" stroke-width="2"/><path d="M3 23h34M20 2v9M20 21v2" stroke="#8f8a78" stroke-width="2"/><rect id="lw" x="16" y="9" width="8" height="13" rx="4" fill="#26332f" stroke="#8f8a78" stroke-width="1.5"/></svg>';
+  const info=document.createElement('div');info.id='liveinfo';document.body.append(pad,mouse_,info);
+  const keyEl=[...pad.children],wheel_=mouse_.querySelector('#lw'),cx2=mouse_.querySelector('canvas').getContext('2d');let mx=0,my=0,ly=0,lp=0,lw_=0,tr=[],ht=0,wOn=null;
+  const hudTick=()=>{const dt=clamp(clock-ht,0,.1);ht=clock;const now_=performance.now(),me_=mine_&&!pl.dead;tellTime(dt);
+    const real={w:'KeyW',a:'KeyA',s:'KeyS',d:'KeyD',sh:'ShiftLeft',sp:'Space',f:'KeyF',v:'KeyV',r:'KeyR'};
+    for(const e of keyEl){const k=e.dataset.k,on=!pl.dead&&(me_?!!keys[real[k]]:playing()&&(!!IN[k]||TAP[k]>now_));if(e.on_!==on){e.on_=on;e.className=on?'on':''}}
+    const w=TAP.m>now_;if(w!==wOn){wOn=w;wheel_.setAttribute('fill',w?'#ffd24a':'#26332f')}
+    /* the pointer goes where the hand goes and slides back to the middle */
+    let dy=near_(pl.yaw,ly),dp=pl.pitch-lp;ly=pl.yaw;lp=pl.pitch;if(warps!==lw_||Math.abs(dy)>.6){lw_=warps;dy=dp=0}
+    mx=(mx-dy*150)*Math.exp(-dt*5);my=(my-dp*150)*Math.exp(-dt*5);const l=Math.hypot(mx,my),q=l>66?66/l:1;tr.push([mx*q,my*q]);if(tr.length>16)tr.shift();
+    const c=cx2;c.clearRect(0,0,176,176);c.lineWidth=2;c.strokeStyle='rgba(143,138,120,.55)';c.beginPath();c.arc(88,88,74,0,7);c.stroke();c.lineCap='round';
+    for(let i=1;i<tr.length;i++){c.strokeStyle='rgba(255,210,74,'+(i/tr.length*.85)+')';c.lineWidth=2+i*.35;c.beginPath();c.moveTo(88+tr[i-1][0],88+tr[i-1][1]);c.lineTo(88+tr[i][0],88+tr[i][1]);c.stroke()}
+    const [x,y]=tr[tr.length-1];c.fillStyle='#ffd24a';if(l>9){const a=Math.atan2(my,mx);c.save();c.translate(88+x,88+y);c.rotate(a);c.beginPath();c.moveTo(15,0);c.lineTo(-7,-10);c.lineTo(-7,10);c.fill();c.restore()}else{c.beginPath();c.arc(88+x,88+y,6,0,7);c.fill()}};
   let shown_='';
   setInterval(()=>{if(!open_)return;
     document.body.classList.toggle('over_',mode==='end'||mode==='between');
-    if(mode==='end'){if(!nextIn){nextIn=performance.now()+11000;const o=$('over'),w=lastOne?null:ranked()[0];o.innerHTML='<div><h1>'+(w||ranked()[0]).name+tx(' ชนะ',' wins')+'</h1>'+table()+'<p>'+tx('ใครทายถูกบ้าง? เกมต่อไปกำลังเริ่ม','Who called it? Next game starting')+'</p></div>'}if(performance.now()>nextIn)go()}
+    if(mode==='end'){if(!nextIn){nextIn=performance.now()+13000;ST.games++;if(ranked()[0]===pl)ST.wins++;const nx=SHOW[at%SHOW.length];const o=$('over'),w=lastOne?null:ranked()[0];o.innerHTML='<div><h1>'+(w||ranked()[0]).name+tx(' ชนะ',' wins')+'</h1>'+table()+'<p>'+tx('ใครทายถูกบ้าง?','Who called it?')+'</p><p>'+tx('ต่อไป: ','Next: ')+TIERS[nx[0]].name+' '+(nx[1]?'Last One':tx('ไล่จับ','Tag'))+(nx[2]?' · '+TWIST[nx[2]]():'')+'</p><p>'+tx('มันจะชนะไหม? ','Does it win? ')+YN()+'</p></div>'}if(performance.now()>nextIn)go()}
     if(!['play','ready','between'].includes(mode)&&mode!=='end'&&!setOpen)go();
     const who=mine_&&!pl.dead?tx('คนทำเกมกำลังเล่น','The maker is playing'):tx('บอตเล่นเอง · ','Bots are playing · ')+(pl.dead&&watch?tx('กล้อง ','camera ')+watch.name:say_||pl.name);
-    const l=words(),h='<b>'+who+'</b><span>'+l[Math.floor(performance.now()/7000)%l.length]+'</span>';if(h!==shown_)bar.innerHTML=shown_=h;
+const h='<b>'+who+'</b><span class="'+(ask&&ask.done?'got':ask?'ask':'')+'">'+line_()+'</span>';if(h!==shown_)bar.innerHTML=shown_=h;
+    const s_=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0'),g='<u>'+(MS?tx('ภารกิจ','Mission'):'')+'</u>'+(MS?'<p class="'+MS.over+'">'+MS.say()+' <em>'+(MS.over==='ok'?tx('สำเร็จ','done'):MS.over==='no'?tx('ล้มเหลว','failed'):(MS.safe?Math.floor(MS.k):MS.k)+'/'+MS.n+'</em> <em class="t">'+Math.ceil(MS.left)+'s')+'</em></p>':'')+(TW?'<p class="tw">'+twist()+'</p>':'')+'<u>'+tx('ตั้งแต่เริ่มไลฟ์','This stream')+'</u><p>'+tx('ชนะ ','Wins ')+ST.wins+'/'+ST.games+' · '+tx('ภารกิจ ','Missions ')+ST.ms+'/'+Math.max(0,ST.msAll-(MS&&!MS.over?1:0))+'<br>'+tx('ฟาด ','Tags ')+ST.tags+' · '+tx('ประตู ','Doors ')+opened_+'<br>'+tx('รอดนานสุด ','Longest safe ')+s_(ST.best)+'</p>';if(g!==info.h_)info.innerHTML=info.h_=g;
   },250);
-  addEventListener('keydown',e=>{if(typing(e))return;if(e.code==='KeyP'&&!e.repeat){mine_=!mine_;autopilot=false;brainReset();if(mine_)catchMouse();else if(document.exitPointerLock)document.exitPointerLock()}if(e.code==='KeyL'&&!e.repeat){lang=lang==='th'?'en':'th';speak()}});
+  /* 1 to 4: you read the chat and pass on the colour it chose */
+  addEventListener('keydown',e=>{if(typing(e)||mine_||e.repeat||!/^Digit[1-4]$/.test(e.code))return;const b=bots[+e.code[5]-1];order={b,till:clock+45};ordered=true;B.re=0;ask=put({q:()=>'',left:0});answer(tx('แชตสั่งล่า ','Chat says: hunt ')+b.name);e.stopImmediatePropagation()},true);
+  addEventListener('keydown',e=>{if(typing(e))return;if(e.code==='KeyK'&&!e.repeat)document.body.classList.toggle('nohands');if(e.code==='KeyP'&&!e.repeat){mine_=!mine_;autopilot=false;brainReset();if(mine_)catchMouse();else if(document.exitPointerLock)document.exitPointerLock()}if(e.code==='KeyL'&&!e.repeat){lang=lang==='th'?'en':'th';speak()}});
   /* ---- a song from the person's own disk (it is never part of this page). 150 beats a minute: the heart, the drops and the changes all land on its beat ---- */
   const DB=f=>new Promise((ok,no)=>{const q=indexedDB.open('rift-live',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('f','readwrite'),s=f(t.objectStore('f'));t.oncomplete=()=>ok(s&&s.result);t.onerror=()=>no(t.error)}});
   const SONG={name:'',buf:null,note:''};
@@ -4674,13 +4735,13 @@ if(LIVE)whenReady(()=>{
   setInterval(()=>{if(liveSong&&ac)liveSong.tick()},25);
   /* one click first: browsers keep a page silent until it is touched */
   const gate=document.createElement('div');gate.id='livegate';
-  gate.innerHTML='<div><h1>'+tx('โหมดไลฟ์','Live mode')+'</h1><p>'+tx('บอตเล่นต่อกันไม่หยุด<br>กด <b>P</b> เล่นเองหรือคืนให้บอต · <b>M</b> ปิดเสียง<br>อย่าย่อหน้าต่างนี้ ไม่งั้นภาพจะหยุด','Bots play without a break<br><b>P</b> take over or hand back · <b>M</b> mute<br>Do not minimise this window or the picture stops')+'</p><label class="song"><input type="file" accept="audio/*,video/mp4,video/webm"><span></span></label><button data-l="tall">'+tx('เปิดหน้าต่างแนวตั้ง','Open a tall window')+'</button><button data-l="here">'+tx('เริ่มในหน้าต่างนี้','Start here')+'</button></div>';
+  gate.innerHTML='<div><h1>'+tx('โหมดไลฟ์','Live mode')+'</h1><p>'+tx('บอตเล่นต่อกันไม่หยุด<br>กด <b>P</b> เล่นเองหรือคืนให้บอต · <b>M</b> ปิดเสียง<br><b>1–4</b> สั่งล่าตามแชต: ขาว ม่วง คราม มะนาว<br><b>K</b> เปิดปิดคีย์บอร์ด · <b>L</b> ภาษา<br>อย่าย่อหน้าต่างนี้ ไม่งั้นภาพจะหยุด','Bots play without a break<br><b>P</b> take over or hand back · <b>M</b> mute<br><b>1–4</b> pass on the chat\'s target: White, Violet, Indigo, Lime<br><b>K</b> keys and mouse on or off · <b>L</b> language<br>Do not minimise this window or the picture stops')+'</p><label class="song"><input type="file" accept="audio/*,video/mp4,video/webm"><span></span></label><button data-l="tall">'+tx('เปิดหน้าต่างแนวตั้ง','Open a tall window')+'</button><button data-l="here">'+tx('เริ่มในหน้าต่างนี้','Start here')+'</button></div>';
   gate.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;e.stopPropagation();if(b.dataset.l==='tall'){const h=Math.min(960,screen.availHeight-80),w=open(location.pathname+'?live','_blank','popup,width='+Math.round(h*9/16)+',height='+h);if(w){gate.querySelector('p').textContent=tx('เปิดแล้ว ปิดแท็บนี้ได้','Opened. You can close this tab');return}}gate.remove();open_=true;wake();loading.then(()=>{if(SONG.buf&&ac&&!liveSong)liveSong=player()});go()});
   const songNote=s=>{const e=gate.querySelector('.song span');if(e)e.textContent=s};const songWord=()=>songNote(SONG.buf?tx('เพลงพร้อม: ','Song ready: ')+SONG.name:tx('เลือกเพลงจากเครื่อง (ไม่บังคับ)','Choose a song from your computer (optional)'));songWord();
   let loading=DB(s=>s.get('song')).then(async v=>{if(v){songNote(tx('กำลังโหลดเพลง…','Loading the song…'));await songIn(v.blob,v.name)}}).catch(()=>{}).then(songWord);
   gate.querySelector('input').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;songNote(tx('กำลังอ่านเพลง…','Reading the song…'));loading=songIn(f,f.name.slice(0,60)).then(()=>DB(s=>{s.put({blob:new Blob([f],{type:f.type}),name:f.name.slice(0,60)},'song')}).catch(()=>{})).then(songWord,()=>songNote(tx('เปิดไฟล์นี้ไม่ได้ ลองไฟล์ mp3 หรือ m4a','Cannot read this file. Try mp3 or m4a')))});
   document.body.append(gate);
-  window.liveGo=go;window.liveSongDbg=()=>({SONG,live:liveSong});window.liveDbg=()=>({act:B.act,plan:B.plan,path:!!B.path,say:say_,opened:opened_,exit:B.exit,B});
+  window.liveGo=go;window.liveSongDbg=()=>({SONG,live:liveSong});window.liveHud=()=>({ST,MS,ask,TW,IN,TAP});window.liveDbg=()=>({act:B.act,plan:B.plan,path:!!B.path,say:say_,opened:opened_,exit:B.exit,B});
 });
 last=performance.now();requestAnimationFrame(loop);
 </script>
