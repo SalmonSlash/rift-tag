@@ -199,6 +199,7 @@ body.live #role,body.live #pairs,body.live #btns,body.live #menu,body.live #full
 #livemouse{right:18px;bottom:26px;align-items:center;gap:6px} #livemouse canvas{width:92px;height:92px;background:rgba(6,9,9,.55);border-radius:50%} #livemouse svg{width:38px}
 #liveinfo{left:18px;top:18px;max-width:210px;font-size:14px;line-height:1.45;color:var(--bone);background:rgba(6,9,9,.62);padding:8px 12px} #liveinfo p{margin:0 0 6px} #liveinfo u{text-decoration:none;color:#c9b06a;font-size:12px} #liveinfo em{font-style:normal;color:#ffd24a;white-space:nowrap} #liveinfo .t{color:#a9a48f!important} #livebar{width:max-content;max-width:94vw} @media (min-aspect-ratio:4/5){body.live #kill{bottom:auto!important;top:52%!important}} #liveinfo .ok em{color:#9fe8b0} #liveinfo .no em{color:#ff8a80} #liveinfo .tw{color:#ff9d8a}
 @media (max-aspect-ratio:4/5){body.live #top{top:11%} body.live #score{top:27%;right:auto;left:10px} body.live #livebar{bottom:auto;top:18%;padding:6px 14px} body.live #livebar span{font-size:18px} body.live #card{top:44%;width:94%} body.live #feed{top:48%} body.live #card b{font-size:32px} #liveinfo{left:auto;right:8px;top:27%;width:172px;max-width:none;font-size:12.5px;padding:6px 9px} #livekeys{left:10px;bottom:auto;top:46%;grid-template-columns:repeat(4,27px);grid-auto-rows:25px;gap:3px} #livekeys i{font-size:12px} #livemouse{right:8px;bottom:auto;top:47%;gap:2px} #livemouse canvas{width:80px;height:80px} #livemouse svg{width:28px}  body.live #livebar span{white-space:normal;display:block;font-size:17px}}
+#fear,#phase,#guard,#white,#turn{display:none} #guard.on,#white.on,#turn.on{display:block} @media (prefers-reduced-motion:reduce){#white.on,#turn.on{display:none}}
 </style>
 </head>
 <body>
@@ -968,6 +969,8 @@ function stitch(props){
   /* depth first, a hair further back: of all the boxes behind one another only the nearest is then painted */
   const first=new THREE.Mesh(geo,DEPTHFIRST);first.frustumCulled=false;first.renderOrder=-3;s.add(first);return s;
 }
+MAPS[0].firm=[[.8,.6,.8,14,-8.6,9,1],[.5,.7,.5,14,-8.6,9.6,1],[.8,.6,.8,12.1,-8.2,7,1],[.5,.7,.5,12.1,-8.2,7.6,1]];
+MAPS[3].firm=[[.16,.24,26,-6.7,0,6.5],[.16,.24,22.2,7.4,1.9,6.5],[.16,.24,8,-13.8,-9,6.5],[.16,.24,8,-13.8,9,6.5]];
 const DEPTHFIRST=new THREE.ShaderMaterial({side:THREE.DoubleSide,colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2,vertexShader:'void main(){vec4 q=modelMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:'void main(){gl_FragColor=vec4(0.);}'});
 /* each place is put together once, the first time it is needed, and kept */
 function construct(i){
@@ -978,6 +981,7 @@ function construct(i){
     const m=new THREE.Mesh(g,hid?unseen:of(k));m.position.set(x,y+h/2,z);m.userData.prop=true;if(k==='round')m.userData.round=true;return m});
   const D=decorator((P,n)=>{const p=[P.x,P.y,P.z];return L.at(P.x,P.y,P.z,n.x,n.y,n.z,L.prep(p,p)).slice(0,3)});M.decor(D);
   const decor=D.done();decor.add(stitch(props));
+  for(const [w,h,d,x,z,y,k] of M.firm||[]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),unseen);m.position.set(x,y+h/2,z);m.userData.prop=true;if(k)m.userData.round=true;props.push(m)}
   return built[i]={props,sheet:sh,decor,art:drawings(M.art),room:M.room.map(([c,k])=>of(k,{side:THREE.FrontSide,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}))};
 }
 function buildMap(i,darkness){
@@ -1377,9 +1381,9 @@ function board(color,x,z,yaw,w=2.1){
   const face=(fw,h,fx,fy,fz,ry,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(fw,h),mat(c));m.position.set(fx,fy,fz);m.rotation.y=ry;g.add(m);return m};
   const front=face(w,BH,0,0,.05,0,color), edge=w/2-.9;
   const rim=[face(edge,BH,-.9-edge/2,0,.05,0,color),face(edge,BH,.9+edge/2,0,.05,0,color),face(1.8,.15,0,PH/2,.05,0,color)];
-  face(w,BH,0,0,-.05,Math.PI,0x555a66);
+  const rear=face(w,BH,0,0,-.05,Math.PI,color),rim2=[face(edge,BH,-.9-edge/2,0,-.05,Math.PI,color),face(edge,BH,.9+edge/2,0,-.05,Math.PI,color),face(1.8,.15,0,PH/2,-.05,Math.PI,color)];rim2.forEach(m=>m.visible=false);
   g.position.set(x,BH/2,z);g.rotation.y=yaw;scene.add(g);
-  const b={g,front,rim,w,h:BH/2};rim.forEach(m=>m.visible=false);boards.push(b);return b;
+  const b={g,front,rim,rear,rim2,w,h:BH/2};rim.forEach(m=>m.visible=false);boards.push(b);return b;
 }
 const carry=board(0x8e4ec6,1.5,-1,0);
 const cart=board(0xf5c518,0,4.5,Math.PI);
@@ -1496,7 +1500,7 @@ function crossing(a,b,moving){
   return null;
 }
 const nearest=list=>list.filter(x=>x).sort((a,b)=>a.s-b.s)[0];
-const boardFace=b=>{const y=b.g.rotation.y,n=V(Math.sin(y),0,Math.cos(y));return frame3({board:b},b.g.position.clone().addScaledVector(n,.05),Y,n)};
+const boardFace=(b,back)=>{const y=b.g.rotation.y+(back?Math.PI:0),n=V(Math.sin(y),0,Math.cos(y));return frame3({board:b},b.g.position.clone().addScaledVector(n,.05),Y,n)};
 /* the flat faces of big things: a wall anywhere takes a door; aim at a hanging ledge and the door stands on top of it */
 const ledge=b=>b.min.y>2&&b.max.y<H-2&&b.max.y-b.min.y<1&&Math.min(b.max.x-b.min.x,b.max.z-b.min.z)>=2;
 function hitBox(o,d,b){
@@ -1544,7 +1548,7 @@ function trace(){
     const hit=nearest([
       ...(inCity()?surfaces.slice(0,1):surfaces).map(s=>{const r=hitRect(o,d,s,s.hw,s.hh);if(r)return Object.assign(r,{surface:s})}),
       ...obstacles().map(b=>hitBox(o,d,b)),
-      ...boards.map(b=>{const r=hitRect(o,d,boardFace(b),b.w/2,b.h);if(r)return Object.assign(r,{board:b})})]);
+      ...boards.flatMap(b=>[0,1].map(back=>{const r=hitRect(o,d,boardFace(b,back),b.w/2,b.h);if(r)return Object.assign(r,{board:b,back})}))]);
     if(!door||(hit&&hit.s<door.s-.08)){if(hit){hit.hops=hop;const f=V(d.x,0,d.z);hit.way=f.length()>.15?f.normalize():heading()}return {hit,o,d}}
     o=door.h.clone().applyMatrix4(door.q.M);d=d.clone().applyQuaternion(door.q.rot);o.addScaledVector(d,.01);
   }
@@ -1555,14 +1559,14 @@ const toast={text:'',t:0};
 const say=text=>{toast.text=text;toast.t=1.8};
 function syncDoors(){
   for(const b of boards){
-    const used=portals.some(q=>q.host===b);
-    b.front.visible=!used;b.rim.forEach(m=>m.visible=used);
+    const on=back=>portals.some(q=>q.host===b&&!!q.back===back),used=on(false),used2=on(true);
+    b.front.visible=!used;b.rim.forEach(m=>m.visible=used);b.rear.visible=!used2;b.rim2.forEach(m=>m.visible=used2);
   }
   placeGroups();relink();buildRoom();
   for(const it of items)if(it.t)it.cut=it===held||it.pocketed?[]:portals.filter(q=>!q.off&&slices(q,it.g.children));
 }
 function follow(q){
-  const g=q.host.g, y=g.rotation.y, n=V(Math.sin(y),0,Math.cos(y));
+  const g=q.host.g, y=g.rotation.y+(q.back?Math.PI:0), n=V(Math.sin(y),0,Math.cos(y));
   const p=g.position.clone().addScaledVector(n,.06);p.y+=PH/2-q.host.h;
   setDoor(q,p,Y,n);
 }
@@ -1621,8 +1625,8 @@ function place(i,hit=trace().hit){
   if(!hit){say(tx('วางไม่ได้',"Can't place here"));return false}
   if(hit.takes)return mount(i,hit);
   if(hit.board){
-    if(portals.some(x=>x!==q&&!x.off&&x.host===hit.board)){say(tx('ป้ายนี้มีประตูแล้ว','Board already has a door'));return false}
-    q.host=hit.board;follow(q);
+    if(portals.some(x=>x!==q&&!x.off&&x.host===hit.board&&!!x.back===!!hit.back)){say(tx('ด้านนี้มีประตูแล้ว อีกด้านยังว่าง','This side has a door. The other side is free'));return false}
+    q.host=hit.board;q.back=!!hit.back;follow(q);
   }else{
     const s=hit.surface;let p,u;
     if(Math.abs(s.n.y)<.5){
@@ -2162,7 +2166,7 @@ function render(){
   const frustum=sight.setFromProjectionMatrix(M_.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));ball.radius=1.7;
   const live=portals.filter(q=>linked(q)&&local(q,camera.position).d>-.2&&frustum.intersectsSphere((ball.center.copy(q.p),ball))&&!masked(camera.position,q))
     .sort((a,b)=>a.p.distanceTo(camera.position)-b.p.distanceTo(camera.position))  .slice(0,[1,2,3,6][budget]);
-  live.forEach((q,i)=>q.rt=pool[i]);const full=[res.x,res.y];
+  live.forEach((q,i)=>q.rt=pool[i]);doorsSeen+=live.length;doorN++;const full=[res.x,res.y];
   const dark=()=>portals.forEach(x=>{x.screenMat.uniforms.live.value=0;x.screenMat.uniforms.map.value=null});
   /* the world as seen through q; maps = pictures for the doors visible in there */
   const pass=(cam,q,target,maps,rect)=>{
@@ -2200,7 +2204,7 @@ function render(){
           .sort((a,b)=>a.r.p.distanceTo(at)-b.r.p.distanceTo(at)).slice(0,2).forEach(({r,a},i)=>{if(deepBy&&deepBy!==q)return;deepBy=q;through(vcam2,vcam,r);oblique(vcam2,r.other);pass(vcam2,r,deep[i],[],a);maps.push([r,deep[i]])});
       }
       oblique(vcam,q.other);
-      const target=q.rt[level%2];pass(vcam,q,target,maps,area[level]);prev=target;
+      const target=q.rt[level%2];{const f_=(budget<3||sharp<finest-.01)&&(live.indexOf(q)>0||level>1)?.75:1,w=Math.max(4,res.x*f_|0),h=Math.max(4,res.y*f_|0);if(target.w_!==w||target.h_!==h){target.w_=w;target.h_=h;target.fit.set(w/target.width,h/target.height,(w-.5)/target.width,(h-.5)/target.height)}}pass(vcam,q,target,maps,area[level]);prev=target;
     }
     q.final=prev;
   }
@@ -2593,6 +2597,7 @@ function payTag(a,medals,sprung){
   const s=Math.max(0,Math.min(sprung?3.5:2,a.stint*(sprung?.6:.35)-a.back,a.score));a.back+=s;a.score-=s;a.paid=s;
   if(a===pl&&mode==='play'){const x=8+medals.reduce((n,m)=>n+m.xp,0);gained+=x;a.paidXp=x;tally.tag=(tally.tag||0)+1;tally.back=(tally.back||0)+s}
 }
+['guard','white','turn'].forEach(id=>document.getElementById(id).addEventListener('animationend',e=>e.target.className=''));
 let killT=0;const log=[];
 function again(el,cls){if(!el.next_)requestAnimationFrame(()=>{const c=el.next_;el.next_='';el.className=c});el.next_=cls}
 function killCard(b,medals,sprung){
@@ -3617,7 +3622,8 @@ function feel(dt){
   embers.forEach((l,i)=>{const h=hunters[i], lit=playing()&&h&&h!==pl;l.intensity+=((lit?(scene.fog.far<100?2.2:.7):0)-l.intensity)*Math.min(1,dt*5);if(h)l.position.set(h.pos.x,h.pos.y+1.5,h.pos.z)});
   dread.forEach((o,i)=>{const h=hunters[i],on=playing()&&h&&h!==pl&&!h.dead&&!hunts(pl);o.visible=!!on;if(!on)return;const v=h.pos.clone().sub(pl.pos).setY(0);if(v.lengthSq()>.01)v.normalize();o.position.copy(h.pos).addScaledVector(v,.55).setY(h.pos.y+1.35);o.material.opacity=.62+.12*Math.sin(clock*3+i)});
   embers.forEach((l,i)=>{neon.E.value[i].copy(l.position);neon.K.value[i]=clamp(l.intensity*(neon.dim?1.1:1.15),0,2)*(1-pale)});
-  {const t=clock*1.7,f=Math.sin(t*3.1)*Math.sin(t*7.7)*Math.sin(t*1.3);const dip=!calmMotion&&Math.sin(t*.21)*Math.sin(t*.083)>.62&&f>.05?.55:1;neon.power.value=(neon.dim?(f>.55?.12:.42):(MAPS[mapNow].dusk||.8)*dip*(fear.on&&!calmMotion&&fear.k>.25?1-.5*fear.k*(Math.sin(t*9)*Math.sin(t*23.7)>.12?1:0):1))*tune.glow/100*(1+.55*pale)}
+  {const t=clock*1.7,f=Math.sin(t*3.1)*Math.sin(t*7.7)*Math.sin(t*1.3);const dip=!calmMotion&&Math.sin(t*.21)*Math.sin(t*.083)>.62&&f>.05?.55:1;neon.power.value=(neon.dim?(f>.55?.12:.42):(MAPS[mapNow].dusk||.8)*dip*(fear.on&&!calmMotion&&fear.k>.25?1-.5*fear.k*(Math.sin(t*9)*Math.sin(t*23.7)>.12?1:0):1))*tune.glow/100*(1+.55*pale);
+    const lit_=mode==='learn';if(lit_||neon.lit_){neon.lit_=lit_;if(mapNow>=0&&MAPS[mapNow].neon){neon.amb.value.setHex(lit_?0x4c4f49:neon.dim?0x0f1118:0x121716);neon.thick.value=lit_?.2:neon.dim?.8:MAPS[mapNow].haze[1];sky.intensity=lit_?1.15:neon.dim?.36:MAPS[mapNow].sky[1];if(lit_)neon.power.value=1.5*tune.glow/100}}}
   const target=(inGame()||mode==='learn'||mode==='free')&&hunts(pl)&&!(pl.turnT>TURN*.48)&&!pl.dead?.94:0;               /* red is the hunter's alone */
   pale+=(target-pale)*Math.min(1,dt*7);pallor.value=pale<.01?0:pale;
 }
@@ -4045,6 +4051,7 @@ function stat(r,k){
 }
 const o_sick=()=>document.querySelector('#over .sick');
 const stepNext=()=>{if(lastOne)return '';const p=ranked().indexOf(pl);return p<2&&chosen<4?`<p>${tx('ง่ายไปแล้ว','Too easy for you')}</p><button data-go="up">${tx('ขึ้น','Go')} ${TIERS[chosen+1].name}</button>`:p>2&&chosen>0?`<p>${tx('ตามไม่ทัน? ลดก่อนได้','Too fast? Step down')}</p><button data-go="down">${tx('ลอง','Try')} ${TIERS[chosen-1].name}</button>`:''};
+function SOFT_(){if(SOFT_.is===undefined){try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');SOFT_.is=/swiftshader|basic render|llvmpipe|software/i.test(String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)))}catch(_){SOFT_.is=false}}return SOFT_.is}
 function showOverlay(){
   if(!showOverlay.got){showOverlay.got=1;try{finisher=clamp(JSON.parse(localStorage.getItem('portal-tag')||'{}').fin|0,0,2)}catch(_){}}
   const o=$('over');document.body.classList.toggle('game',inGame());document.body.classList.toggle('home',mode==='menu'||mode==='room');
@@ -4054,7 +4061,7 @@ function showOverlay(){
     ${!trained&&!life.games?`<div class="nav"><button data-go="learn" class="full first">${tx('เริ่มเล่น','Start')}<small>${tx('สอนให้ก่อน 1 นาที','A 1 minute lesson first')}</small></button><button data-go="first" class="full soft">${tx('ข้ามบทสอน เล่นเลย','Skip the lesson')}</button><button data-go="friends" class="wide soft">${tx('เล่นกับเพื่อน','Play with friends')}</button><button data-go="set" class="wide soft">${tx('ตั้งค่า','Settings')}</button></div>`:`<div class="levels">${TIERS.map((l,i)=>`<button data-level="${i}" class="${i===chosen?'pick':''}">${l.name}</button>`).join('')}</div><p class="note">${TIERS[chosen].note}</p>
     <div class="nav">${trained?'':`<button data-go="learn" class="full">Tutorial<small>${tx('มือใหม่ เริ่มตรงนี้ · 1 นาที','New? Start here · 1 min')}</small></button>`}<button data-go="game" class="wide ${trained?'':'soft'}">Play<small>${TIERS[chosen].name}</small></button><button data-go="last" class="wide ${trained?'':'soft'}">Last One<small>${tx('โดน 3 ครั้ง ครั้งต่อไปตาย','3 lives, then the kill')}</small></button><button data-go="friends" class="full soft pals">${tx('เล่นกับเพื่อน','Play with friends')}<small>${tx('ส่งลิงก์ เข้าห้องได้เลย','Send a link, no install')}</small></button>${trained?`<button data-go="learn" class="soft full">Tutorial<small>${tx('พื้นฐาน 6 ขั้น','Basics · 6 steps')}</small></button>`:''}<button data-go="build" class="soft wide">Build<small>${tx('แลกสแตทของคุณ','Trade your stats')}</small></button><button data-go="finer" class="soft wide">Skill Stages<small>${tx('ฝึกทีละท่า เก็บดาว','One move at a time')} ★${FINER.reduce((a,x)=>a+(stars[LESSONS[x].id]||0),0)}/${FINER.length*3}</small></button><button data-go="free" class="soft wide">Sandbox<small>${tx('บินทั่วเมือง เสกบอต เสกของ','Fly a city, spawn things')}</small></button><button data-go="set" class="soft wide">Settings<small>${tx('ปุ่ม เสียง เมาส์','Keys, sound, mouse')}</small></button></div>`}
     ${rankBar(null,true)}<div class="robes">${RANKS.map((r,i)=>`<button data-robe="${i}" class="${i===robe?'pick':''}" ${i>rankOf(xp)?'disabled':''} title="${r[3]}${i>rankOf(xp)?' · LV '+r[0]:''}" aria-label="${r[3]}" style="background:${hex(r[2])}"></button>`).join('')}</div>
-    <p class="keys">${!trained&&!life.games?'':keyed(tx('<b>MMB</b> Quick Door · <b>V</b> ฟาด · <b>F</b> Phase · <b>R</b> Rift ฟาดคนนำโดนแน่','<b>MMB</b> Quick Door · <b>V</b> Whip · <b>F</b> Phase · <b>R</b> Rift: sure hit on the leader'))+'<br>'}${tx('<b>H</b> ปุ่มทั้งหมด · <b>O</b> ตั้งค่า · <b>M</b> ปิดเสียง','<b>H</b> all keys · <b>O</b> settings · <b>M</b> mute')}<br>${tx('เกมโดย','A game by')} SalmonSlash · salmonslash.github.io/rift-tag</p></div>`;
+    ${SOFT_()?`<p class="note" style="color:#ff8a72">${tx('เบราว์เซอร์นี้ปิดการ์ดจออยู่ เกมจะช้ามาก เปิด Hardware acceleration ในตั้งค่าเบราว์เซอร์','This browser is not using your graphics card, so the game will be very slow. Turn on hardware acceleration in its settings')}</p>`:''}<p class="keys">${!trained&&!life.games?'':keyed(tx('<b>MMB</b> Quick Door · <b>V</b> ฟาด · <b>F</b> Phase · <b>R</b> Rift ฟาดคนนำโดนแน่','<b>MMB</b> Quick Door · <b>V</b> Whip · <b>F</b> Phase · <b>R</b> Rift: sure hit on the leader'))+'<br>'}${tx('<b>H</b> ปุ่มทั้งหมด · <b>O</b> ตั้งค่า · <b>M</b> ปิดเสียง','<b>H</b> all keys · <b>O</b> settings · <b>M</b> mute')}<br>${tx('เกมโดย','A game by')} SalmonSlash · salmonslash.github.io/rift-tag</p></div>`;
   if(mode==='room')o.innerHTML=roomPage();
   const row=k_=>{const k=clamp(k_|0,0,3);return '★'.repeat(k)+'<s>'+'★'.repeat(3-k)+'</s>'};
   if(mode==='build')o.innerHTML=`<div class="build"><h1>Build</h1><p>${tx('เพิ่ม 1 ต้องลด 1 ตั้งแยกตอนหนีกับตอนล่า','Give one to take one. One build to run, one to hunt')}</p>${Object.keys(build).map(r=>`<h3>${r==='run'?tx('ตอนถูกล่า','When hunted'):tx('ตอนเป็นผู้ล่า','When hunting')}<span>${tx('แต้มเหลือ','Points')} <b>${spare(r)}</b></span></h3>${Object.keys(build[r]).map(k=>stat(r,k)).join('')}`).join('')}<h3>${tx('ท่าปิดฉาก','Finisher')}<span>${tx('ฆ่าไปแล้ว','Kills')} <b>${life.kills}</b></span></h3><div class="fins">${FINISH.map((f,i)=>`<button data-fin="${i}" class="${i===myFinish()?'pick':''}" ${life.kills>=f.at?'':'disabled'}>${tx(f.th,f.name)}${life.kills>=f.at?'':`<small>${f.at} kills</small>`}</button>`).join('')}</div><button data-go="menu">${tx('เสร็จ','Done')}</button><button data-reset="1" class="soft">${tx('คืนค่าเดิม','Reset')}</button></div>`;
@@ -4326,7 +4333,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;
   if(e.code==='KeyM'){mute=!mute;mix();keepTune();say(mute?tx('ปิดเสียง','Muted'):tx('เปิดเสียง','Sound on'))}});
 tap('bv',()=>lash(pl));tap('br',()=>rift(pl));
 const seen={};
-const put_=(id,key,val)=>{if(seen[id+key]!==val){seen[id+key]=val;key==='html'?$(id).innerHTML=val:key==='class'?$(id).className=val:$(id).style[key]=val}};
+const put_=(id,key,val)=>{if(seen[id+key]!==val){seen[id+key]=val;if(id==='fear'){veilK=+val;return}if(id==='phase'&&key==='opacity')$(id).style.display=+val>0?'block':'none';key==='html'?$(id).innerHTML=val:key==='class'?$(id).className=val:$(id).style[key]=val}};
 let hudDt=.016;
 /* one short line for the first few games: only what helps this second */
 function coach(){
@@ -4397,8 +4404,14 @@ function present(dt){
   guide(dt);hudDt=dt;hud();playDemo(dt);windNoise();
 }
 /* final pass: fade the colours, except what was marked red */
+let veilK=0;
+const veilScene=new THREE.Scene(), veilCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1), veilMat=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{k:{value:0}},
+  vertexShader:'varying vec2 at;void main(){at=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:'uniform float k;varying vec2 at;void main(){float r=length(at)*.70711,a=0.;vec4 c=r<.82?vec4(vec3(26.,0.,0.)/255.,.55*clamp((r-.46)/.36,0.,1.)):mix(vec4(26./255.,0.,0.,.55),vec4(8./255.,0.,0.,.9),clamp((r-.82)/.18,0.,1.));gl_FragColor=vec4(c.rgb,c.a*k);}'});
+{Object.defineProperty(veilMat,'onBeforeCompile',{get:()=>AS_IS,set(){}});const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),veilMat);m.frustumCulled=false;veilScene.add(m)}
 function finish(){
   renderer.setRenderTarget(null);renderer.render(scene,camera);
+  if(veilK>.01){veilMat.uniforms.k.value=veilK;const was=renderer.autoClear;renderer.autoClear=false;renderer.render(veilScene,veilCam);renderer.autoClear=was}
 }
 
 const stateEl=document.getElementById('state');
@@ -4442,29 +4455,42 @@ let auto=true;let last=performance.now(), running=true, lag=.016, drawn=0, sharp
 let tick=0, good=0, ups=0, still=0;
 /* the shortest usual gap between two pictures is this screen's own beat. Only when a good share of a two-second stretch misses that beat is the machine short of breath:
    first fewer doors show their far side, then the picture gets softer. Never more than one step in three seconds, because a step costs a hitch of its own */
-let beatMs=16.7, gaps=[], stepAt=0, budget=3, easy_=0;
+let vs=16.7, calmTicks=[], ev=1, rafAt=0, skips=0, fence=null, fast=[0,0], gaps=[], stepAt=0, budget=3, easy_=0, quicker=0, doorsSeen=0, doorN=0, before_=null, holdTill=0;
+const GL_=renderer.getContext(), FLOOR_=.45;
+/* the screen's own beat, read from the ticks on which nothing was drawn */
+function beatOf(gap){if(gap<2.5||gap>45)return;calmTicks.push(gap);if(calmTicks.length>=24){const l=calmTicks.sort((a,b)=>a-b);const v=l[5];calmTicks=[];if(Math.abs(v-vs)>.4){const first=vs===16.7&&v<15;vs=v;if(first||ev*vs<11||ev*vs>28)ev=Math.max(1,Math.round(13.4/vs))}}}
+const size_=v=>{sharp=v;renderer.setPixelRatio(sharp);resize(true)};
+/* late pictures: fewer doors show their far side (when doors are what is costing), then softer, and only then a slower beat */
 function tuneUp(dt,now){
-  gaps.push(dt*1000);if(gaps.length<100)return;
-  const l=gaps.slice().sort((a,b)=>a-b);gaps=[];beatMs=clamp(l[10],4,17.5);
-  const late=l.filter(x=>x>beatMs*1.45).length/l.length;
-  if(!auto||now-stepAt<(late>.45?1000:3000))return;
-  if(late>.18){easy_=0;stepAt=now;if(budget>1)budget--;else if(sharp>.55){sharp=Math.max(.55,sharp-.12);renderer.setPixelRatio(sharp);resize(true)}}
-  else if(late<.03){if(++easy_>8&&ups<2){easy_=0;ups++;stepAt=now;if(budget<3)budget++;else if(sharp<finest-.05){sharp=Math.min(finest,sharp+.12);renderer.setPixelRatio(sharp);resize(true)}}}else easy_=0;
+  gaps.push(dt*1000);const T=ev*vs, sum=gaps.reduce((a,b)=>a+b,0);if(gaps.length<24||sum<1100)return;
+  const l=gaps.slice().sort((a,b)=>a-b), late=l.filter(x=>x>T+vs*.5).length/l.length, mid=l[l.length>>1], ready=fast[1]>20?fast[0]/fast[1]:0, doors=doorsSeen/Math.max(1,doorN);gaps=[];fast=[0,0];doorsSeen=doorN=0;
+  if(now-stepAt<(late>.4?500:2500))return;
+  if(before_){const [size,was]=before_;before_=null;if(sum/l.length>was*.97&&late>.12){holdTill=now+30000;stepAt=now;size_(size);return}}   /* it was not the size of the picture: give the sharpness back */
+  if(late>.12){easy_=0;
+    if(auto&&budget>1&&doors>.8){stepAt=now;budget--}
+    else if(auto&&sharp>FLOOR_+.01&&now>holdTill){stepAt=now;before_=[sharp,sum/l.length];size_(Math.max(FLOOR_,sharp*clamp(Math.sqrt(T/Math.max(mid,T*1.2)),.72,.86)))}
+    else if(late>.45&&(ev+1)*vs<17.6){stepAt=now;ev++}
+  }else if(late<.04){
+    if(++easy_<4)return;easy_=0;
+    if(ev>1&&ready>.97&&quicker<2){quicker++;stepAt=now;ev--}
+    else if(auto&&ups<3&&(ev===1||ready>.6)){if(budget<3){ups++;stepAt=now;budget++}else if(sharp<finest-.05){ups++;stepAt=now;size_(Math.min(finest,sharp*1.1))}}
+  }else easy_=0;
 }
 function loop(now){
   if(!running)return;
-  requestAnimationFrame(loop);if(!READY)return;                                /* asked for first, so one bad frame can never stop the game */
+  requestAnimationFrame(loop);const gap_=now-rafAt;rafAt=now;if(skips>0)beatOf(gap_);skips++;if(!READY)return;  /* asked for first, so one bad frame can never stop the game */
   const idle=setOpen&&!NET.on||['menu','room','end','taught','stages','cleared','build'].includes(mode), away=!LIVE&&!document.hasFocus()&&!document.pointerLockElement;
-  if(now-tick<(away&&!(NET.on&&inGame())?240:idle&&!$('set').classList.contains('see')?90:6.2))return;
-  tick=now;
-  const dt=clamp((now-last)/1000,0,.05);last=now;
+  if(now-tick<(away&&!(NET.on&&inGame())?240:idle&&!$('set').classList.contains('see')?90:(ev-.5)*vs)){if(fence&&skips===ev-1){fast[1]++;if(GL_.getSyncParameter(fence,GL_.SYNC_STATUS)===GL_.SIGNALED)fast[0]++}return}
+  tick=now;skips=0;
+  const real=(now-last)/1000,dt=clamp(real,0,.1);last=now;
   if(away&&mode==='play'&&!autopilot&&!NET.on&&++still>1){if(still===3)render();return}      /* a round waits for you to come back */
   if(!away)still=0;
   slow=Math.max(0,slow-dt);if(calmMotion||NET.on)slow=0;const pace=(slow>0?.25:1)*(mode==='free'?sand.pace:1); /* the blow hangs in the air for a moment */
-  if(!setOpen||NET.on&&inGame()){const n=dt>.0185?2:1;for(let i=0;i<n;i++)frame(dt/n*pace);present(dt)}render();
+  if(!setOpen||NET.on&&inGame()){const n=Math.min(5,Math.ceil(dt/.0185-.1))||1;for(let i=0;i<n;i++)frame(dt/n*pace);present(dt)}render();
+  if(GL_.fenceSync&&ev>1){if(fence)GL_.deleteSync(fence);fence=GL_.fenceSync(GL_.SYNC_GPU_COMMANDS_COMPLETE,0);GL_.flush()}
   if(idle||away)return;
   /* a slow machine gets a softer picture instead of a jerky one, and gets the sharp one back when it can manage */
-  if(dt<.045)tuneUp(dt,now);
+  if(real<.4)tuneUp(real,now);
 }
 menu();
 
@@ -4473,7 +4499,7 @@ function gauge(){
   if(tune.gfx!==0){auto=false;sharp=[1,.55,.75,1,1.5][tune.gfx]*Math.min(1,devicePixelRatio);renderer.setPixelRatio(sharp);resize();return}
   const gl=renderer.getContext(),px=new Uint8Array(4),sync=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px),was=pl.pos.clone();renderer.setPixelRatio(1);resize();
   for(let i=0;i<4;i++)render();sync();const t=performance.now();for(let i=0;i<8;i++)render();sync();const ms=(performance.now()-t)/8;
-  auto=true;sharp=clamp(Math.sqrt(6/Math.max(.5,ms)),.55,finest);renderer.setPixelRatio(sharp);resize();pl.pos.copy(was);
+  auto=true;sharp=clamp(Math.sqrt(6/Math.max(.5,ms)),FLOOR_,finest);renderer.setPixelRatio(sharp);resize();pl.pos.copy(was);
 }
 /* everything a game needs is made ready behind the first page, a few milliseconds at a time: maps, their light, and every kind of paint */
 let READY=false;const waiting_=[];
