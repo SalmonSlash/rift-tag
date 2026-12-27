@@ -1121,16 +1121,17 @@ const woodFrag=kind=>`precision highp float;uniform float pallor,time;uniform ve
       float d=length(q),ring=1.-smoothstep(.02,.02+a*2.,abs(d-.55));ring*=step(.9,h.y)*step(abs(nn.y),.5);own+=rc*ring*.14*(.6+.4*sin(time*1.5+kv.y*30.));vein+=ring;}
     else if(k<4.5){own=mix(rc,vec3(1.),.25)*(.55+.45*sin(time*1.2+kv.y*40.))*(.35+.65*max(n.y,0.));base=vec3(0.);}
     else{base=vec3(.10,.11,.10)*(.6+.5*J(floor(w.xz*3.+w.yy)));}`}
-    ${kind==='sky'?'':`
+    ${kind==='sky'?'':kind==='leaf'?`
+    vec3 c=base*vec3(.05,.075,.085)+base*rc*.03,hz=vec3(.0085,.0185,.0255)+rc*.011;c=mix(c,hz,1.-exp(-max(z-4.,0.)*.034));gl_FragColor=vec4(c,1.);${GRADE}}`:`
     vec3 l=vec3(.012,.02,.026)*(1.+.8*n.y)+rc*.006,ve=vec3(0.);
     for(int i=0;i<${WL};i++){vec4 P=Lp[i];if(P.w<=0.)continue;vec3 d=P.xyz-w;float r2=dot(d,d);if(r2>324.)continue;float a=P.w/(1.+.16*r2)*(1.-r2/324.);l+=Lc[i]*a*(.3+.9*max(0.,dot(n,d)*inversesqrt(r2+.01)));
-      ${kind==='ground'?'float r=sqrt(r2),wv=mod(time*5.5+float(i)*3.1,15.);ve+=Lc[i]*P.w*(exp(-r*.42)*1.1+exp(-pow(r-wv,2.)*3.)*exp(-r*.16)*.9);':'ve+=Lc[i]*a*2.4;'}}
+      ${kind==='ground'?'float r=sqrt(r2),wv=mod(time*5.5+float(i)*3.1,15.);ve+=Lc[i]*P.w*(exp(-r*.42)*1.1+exp(-(r-wv)*(r-wv)*3.)*exp(-r*.16)*.9);':'ve+=Lc[i]*a*2.4;'}}
     ve/=1.+.42*max(ve.r,max(ve.g,ve.b));vec3 c=(base*l*1.9+own+ve*vein)*(1.+pallor*1.1);
     vec3 hz=vec3(.0085,.0185,.0255)+rc*.011;c=mix(c,hz,(1.-exp(-max(z-4.,0.)*.034))*(1.-.35*min(1.,dot(own,vec3(1.)))));
     gl_FragColor=vec4(c,1.);${GRADE}}`}`;
 const woodVert='attribute vec4 fc,kd;varying vec4 fv,kv;varying vec3 w,nn;void main(){fv=fc;kv=kd;w=position;nn=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
   woodRoomVert='varying vec4 fv,kv;varying vec3 w,nn;void main(){fv=kv=vec4(0.);vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;nn=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*q;}';
-const woodMat=(k,o={})=>{const m=new THREE.ShaderMaterial(Object.assign({uniforms:woodU,extensions:{derivatives:true},vertexShader:k==='solid'?woodVert:woodRoomVert,fragmentShader:woodFrag(k),side:THREE.DoubleSide},o));Object.defineProperty(m,'onBeforeCompile',{get:()=>AS_IS,set(){}});return m};
+const woodMat=(k,o={})=>{const m=new THREE.ShaderMaterial(Object.assign({uniforms:woodU,extensions:{derivatives:true},vertexShader:k==='solid'||k==='leaf'?woodVert:woodRoomVert,fragmentShader:woodFrag(k),side:THREE.DoubleSide},o));Object.defineProperty(m,'onBeforeCompile',{get:()=>AS_IS,set(){}});return m};
 /* the same wood every time: what stands where is dealt once from a fixed seed */
 const GLADES=[[-18,-18],[18,-18],[-18,18],[18,18]], TREES=[], STONES=[], LOGS=[];
 {let seed=91;const rn=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -1143,22 +1144,23 @@ const GLADES=[[-18,-18],[18,-18],[-18,18],[18,18]], TREES=[], STONES=[], LOGS=[]
 }
 function raiseWood(){
   if(woodMesh)return;
-  const pos=[],nor=[],fc=[],kd=[],ix=[];
-  const tri=(a,b,c)=>ix.push(a,b,c), put=(p,n,f,k)=>{pos.push(...p);nor.push(...n);fc.push(...f);kd.push(...k);return pos.length/3-1};
+  const pos=[],nor=[],fc=[],kd=[],ix=[],leaf=[];let into=ix;
+  const tri=(a,b,c)=>into.push(a,b,c), put=(p,n,f,k)=>{pos.push(...p);nor.push(...n);fc.push(...f);kd.push(...k);return pos.length/3-1};
   /* a round thing: rings of [height, radius] */
   const turn=(x,z,rings,sides,kind,id,skew=0)=>{let from=0;rings.forEach(([y,r],i)=>{for(let s=0;s<=sides;s++){const a=s/sides*6.2832,c=Math.cos(a),e=Math.sin(a),n=put([x+c*r+skew*y*.05,y,z+e*r],[c,kind===2?.5:.05,e],[a*Math.max(r,.4),y-rings[0][0]-(rings[rings.length-1][0]-rings[0][0])/2,1,(rings[rings.length-1][0]-rings[0][0])/2],[kind,id,0,0]);if(!i&&!s)from=n;if(i&&s){const o=from+(i-1)*(sides+1)+s-1,u=o+sides+1;tri(o,u,o+1);tri(o+1,u,u+1)}}})};
   let seed=5;const rn=()=>(seed=(seed*16807)%2147483647)/2147483647;
   for(const [x,z,r,id] of TREES){
     turn(x,z,[[0,r*1.55],[.35,r*1.15],[1.1,r],[9,r*.72],[23.5,r*.2]],7,1,id);
-    const at=7.5+rn()*3.5,top=22+rn()*2,w=2.1+r*2.2;for(let k=0;k<4;k++){const y=at+(top-at)*k/4,R_=w*(1-k*.21);turn(x,z,[[y,R_],[y+(top-at)/3.1,.12]],8,2,id+k*.13)}
+    const at=7.5+rn()*3.5,top=22+rn()*2,w=2.1+r*2.2;for(let k=0;k<4;k++){const y=at+(top-at)*k/4,R_=w*(1-k*.21);into=leaf;turn(x,z,[[y,R_],[y+(top-at)/3.1,.12]],8,2,id+k*.13);into=ix}
   }
   const box=([w,h,d,x,z,y],kind,id)=>{const g=new THREE.BoxGeometry(w,h,d),p=g.attributes.position,n=g.attributes.normal,o=pos.length/3;for(let i=0;i<24;i++){const N=[n.getX(i),n.getY(i),n.getZ(i)],P=[p.getX(i),p.getY(i),p.getZ(i)];put([P[0]+x,P[1]+y+h/2,P[2]+z],N,Math.abs(N[0])>.5?[P[2],P[1],d/2,h/2]:Math.abs(N[1])>.5?[P[0],P[2],w/2,d/2]:[P[0],P[1],w/2,h/2],[kind,id,0,0])}for(const i of g.index.array)ix.push(o+i);g.dispose()};
   STONES.forEach((s,i)=>box(s,3,i*.137%1));
   for(const [w,h,d,x,z] of LOGS){const along=w>d,L=(along?w:d),S=9;let o=0;for(let e=0;e<2;e++)for(let s=0;s<=S;s++){const a=s/S*6.2832,c=Math.cos(a)*.44,y=.4+Math.sin(a)*.42,k=(e-.5)*L,i=put(along?[x+k,y,z+c]:[x+c,y,z+k],along?[0,Math.sin(a),Math.cos(a)]:[Math.cos(a),Math.sin(a),0],[a*.5,k,1,L/2],[1,.31,0,0]);if(!e&&!s)o=i;if(e&&s){tri(o+s-1,o+S+s,o+s);tri(o+s,o+S+s,o+S+1+s)}}}
   /* glowing caps at the feet of the trees */
   for(const [x,z,r,id] of TREES)if(id>.35)for(let k=0;k<3;k++){const a=rn()*6.28,R_=r*1.5+.12+rn()*.5,m=.07+rn()*.12;turn(x+Math.cos(a)*R_,z+Math.sin(a)*R_,[[.05+m*.7,m],[.05+m*1.2,m*.7],[.05+m*1.45,.01]],6,4,rn());turn(x+Math.cos(a)*R_,z+Math.sin(a)*R_,[[0,m*.25],[.05+m,m*.2]],4,5,id)}
-  const g=new THREE.BufferGeometry(),F=(a,n)=>new THREE.Float32BufferAttribute(a,n);g.setAttribute('position',F(pos,3));g.setAttribute('normal',F(nor,3));g.setAttribute('fc',F(fc,4));g.setAttribute('kd',F(kd,4));g.setIndex(ix);
-  woodMesh=new THREE.Group();const m=new THREE.Mesh(g,woodMat('solid'));m.frustumCulled=false;woodMesh.add(m);
+  const g=new THREE.BufferGeometry(),F=(a,n)=>new THREE.Float32BufferAttribute(a,n);g.setAttribute('position',F(pos,3));g.setAttribute('normal',F(nor,3));g.setAttribute('fc',F(fc,4));g.setAttribute('kd',F(kd,4));g.setIndex(ix.concat(leaf));g.addGroup(0,ix.length,0);g.addGroup(ix.length,leaf.length,1);
+  woodMesh=new THREE.Group();const m=new THREE.Mesh(g,[woodMat('solid'),woodMat('leaf')]);m.frustumCulled=false;woodMesh.add(m);
+  const near=new THREE.BufferGeometry();near.setAttribute('position',g.attributes.position);near.setIndex(ix);const first=new THREE.Mesh(near,DEPTHFIRST);first.frustumCulled=false;first.renderOrder=-3;woodMesh.add(first);
   /* fireflies */
   const n=260,fp=new Float32Array(n*3);for(let i=0;i<n;i++){fp[3*i]=(rn()*2-1)*30;fp[3*i+1]=.4+rn()*rn()*6;fp[3*i+2]=(rn()*2-1)*30}
   const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(fp,3));
