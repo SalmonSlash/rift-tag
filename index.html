@@ -2273,7 +2273,7 @@ try{const m=JSON.parse(localStorage.getItem('portal-tag')||'{}');trained=!!m.tra
 const keep=()=>{if(liveCam)return;try{const o=JSON.parse(localStorage.getItem('portal-tag')||'{}');if(o.build&&keep.b&&JSON.stringify(build)===keep.b&&JSON.stringify(o.build)!==keep.b)for(const r in build)for(const k in build[r])if(Number.isFinite(+(o.build[r]||{})[k]))build[r][k]=clamp(+o.build[r][k],-2,2);xp=Math.max(xp,+o.xp||0);trained=trained||!!o.trained;for(const k in o.stars||{})stars[k]=Math.max(stars[k]||0,+o.stars[k]||0);for(const k in life)life[k]=Math.max(life[k],+(o.life||{})[k]||0)}catch(_){}try{localStorage.setItem('portal-tag',JSON.stringify({tier:chosen,build,fin:finisher,trained,xp:Math.round(xp),robe,past,life,stars}))}catch(_){}keep.b=JSON.stringify(build)};
 pl.color=RANKS[robe][2];
 const lv=a=>a===pl?LEVELS[1]:plus?EASYP:LEVELS[level];
-const HUNT=1.12, NO_BACK=Infinity, SAFE=3, REEL=1.5, ROUND=90, ROUNDS=5, PENALTY=15;
+const HUNT=1.12, NO_BACK=Infinity, SAFE=3, REEL=1.5, ROUND=90, ROUNDS=3, PENALTY=15;
 const SNIFF=10, LOCK=2, PULSE=5, SHOW=1.5;                       /* scent */
 const PALE=.8;                                                   /* how washed out a hunter sees; prey get half at most */
 const agents=[Object.assign(pl,{name:tx('คุณ','You'),color:0xffc53d,t:me,pair:0,score:0,whip:0,think:0,doorCd:0,stuck:0,fear:99})];
@@ -2784,7 +2784,7 @@ function tickScent(dt){
   attend(pl);
 }
 /* you: always the nearest one. A new face takes over only when clearly nearer, so the line does not flicker between two */
-function follow(h,dt){
+function nose(h,dt){
   const all=cast().filter(b=>!hunts(b)&&!b.dead), can=all.filter(b=>!spared(h,b)), L=(can.length?can:all).map(b=>({b,d:reachOf(b)})).sort((x,y)=>x.d-y.d), best=L[0], now=L.find(x=>x.b===scent.target);
   scent.lock-=dt;scent.held=(scent.held||0)+dt;
   if(best&&(!now||best.b!==now.b&&(best.d<now.d-2.5||best.d<RANGE+.6&&now.d>RANGE+.6)&&scent.held>.25)){scent.target=best.b;scent.held=0;scent.lock=0}
@@ -2794,7 +2794,7 @@ function follow(h,dt){
   scent.show=scent.fresh=!!scent.target;if(scent.target)scent.seen=scent.target.pos.clone();
 }
 function sniff(h,dt){
-  if(h===pl)return follow(h,dt);
+  if(h===pl)return nose(h,dt);
   const prey=cast().filter(b=>!hunts(b)&&!spared(h,b)).map(b=>{const d=reachOf(b);return {b,d,k:d+(h!==pl&&hunters.some(o=>o!==h&&o.scent&&o.scent.target===b)?5:0)}}).sort((x,y)=>x.k-y.k)[0]; /* bots split up rather than chase the same one */
   const locked=scent.lock>0;scent.lock-=dt;
   if(scent.lock<=0||hunts(scent.target)){
@@ -3869,7 +3869,7 @@ function roomClick(go){
 
 /* ---------- rounds ---------- */
 const SPOTS=[[12,-6],[-7,-13.5],[-13,6.5],[6,13]];
-const PLAN=[[3,0],[1,0],[2,0],[1,1],[3,1]], GENTLE=[[1,0],[3,0],[2,0],[1,0],[3,0]]; /* map, lights out */
+const PLAN=[[3,0],[2,0],[1,1]], ANY=[[3,0],[1,0],[2,0],[1,1],[3,1]], GENTLE=[[1,0],[3,0],[2,0]]; /* map, lights out */
 const HABITS={hop:1,bhop:1,leap:1};
 function dealHabits(){const l=['hop','bhop','leap',['hop','bhop','leap'][Math.floor(Math.random()*3)]].sort(()=>Math.random()-.5);bots.forEach((b,i)=>{b.habit=l[i];b.zig=1;b.landT=0;b.hopT=Math.random()})}
 function startGame(kind=false){
@@ -3888,8 +3888,8 @@ function headcount(){
 function startRound(){
   if(NET.hold)return;if(NET.client)return;
   headcount();order=order.filter(a=>!a.gone).concat(inPlay().filter(a=>!order.includes(a)));
-  const [map,dark]=(level===0||plus?GENTLE:PLAN)[lastOne?Math.floor(Math.random()*PLAN.length):round%PLAN.length];buildMap(map,dark);reset(true);buildGrid();mode='ready';wait=3.99;left=lastOne?LAST_TIME:ROUND;scareCd=0;jolt=0;slow=0;
-  const first=order[round%order.length], pair=[first,order[(round+1)%order.length]].slice(0,hunterCount());let k=0;const spots=SPOTS.slice().sort(()=>Math.random()-.5), dens=[[-2,2],[2.5,-2.5]];
+  const [map,dark]=(l=>l[lastOne?Math.floor(Math.random()*l.length):round%l.length])(level===0||plus?GENTLE:lastOne?ANY:PLAN);buildMap(map,dark);reset(true);buildGrid();mode='ready';wait=3.99;left=lastOne?LAST_TIME:ROUND;scareCd=0;jolt=0;slow=0;
+  const turn_=round*hunterCount(), first=order[turn_%order.length], pair=[first,order[(turn_+1)%order.length]].slice(0,hunterCount());let k=0;const spots=SPOTS.slice().sort(()=>Math.random()-.5), dens=[[-2,2],[2.5,-2.5]];
   for(const a of inPlay()){
     const at=pair.includes(a)?dens[pair.indexOf(a)]:spots[k++], c=openCell(at[0],at[1]), x=cx(c), z=cz(c);
     a.pos.set(x,0,z);a.v.set(0,0,0);a.yaw=Math.atan2(x-0,z-0);if(pair.includes(a))a.yaw=Math.random()*6.28;a.whip=a.reel=a.swing=a.numb=0;a.rip=null;a.freeT=0;a.rage=0;a.parryT=a.parryCd=a.askT=0;a.lastTag=a.lastFoe=a.oldFoe=a.sprung=undefined;a.cheer=0;a.trickT=Math.random()*1.5;a.last='';
@@ -3961,8 +3961,12 @@ const LESSONS=[
   {demo:'move',keys:['KeyW','KeyA','KeyS','KeyD','ShiftLeft'],get say(){return tx('<b>WASD</b> เดิน · ค้าง <b>Shift</b> วิ่ง · เมาส์หัน','<b>WASD</b> move · hold <b>Shift</b> to sprint · mouse to look')},get touch(){return tx('ลากซ้ายเดิน · ลากขวาหัน','Drag left to move · right to look')},go(){mem.d=0;mem.p=pl.pos.clone()},part(){mem.d+=mem.p.distanceTo(pl.pos)*(touchy()||keys.ShiftLeft||keys.ShiftRight?1:.3);mem.p.copy(pl.pos);return mem.d/18}},
   {demo:'two',keys:['Mouse0','Mouse2'],id:'two',name:'Two Doors',best:[10,20],get say(){return tx('<b>LMB</b> ที่กำแพงหนึ่ง <b>RMB</b> ที่อีกกำแพง แล้วเดินเข้า','<b>LMB</b> one wall, <b>RMB</b> another, then walk in')},get touch(){return tx('<b>A</b> ที่กำแพงหนึ่ง <b>B</b> ที่อีกกำแพง แล้วเดินเข้า','<b>A</b> on one wall, <b>B</b> on another, then walk in')},go(){mem.w=warps},part:()=>warps>mem.w?1:portals.filter(q=>!q.off).length*.3},
   {demo:'quick',walk:1,get keys(){return [spareC?'KeyC':'Mouse1']},get say(){return tx('เล็งกำแพง แล้ว'+quickWord()+'<br>ประตูเปิดตรงหน้า <b>เดินเข้าไปเลย</b> ×3','Aim at a wall and '+quickWord()+'<br>A door opens in front of you. <b>Walk in</b> ×3')},get touch(){return tx('เล็งกำแพง แล้วกด <b>Quick</b> ×3','Aim at a wall, tap <b>Quick</b> ×3')},go(){mem.w=warps},part(){if(!spareC&&!touchy()&&mem.w===warps&&clock-(mem.told||-9)>4&&(portals.some(q=>q.i<4&&!q.off&&q.other.off)||mem.clock>12&&!mem.opened)){mem.told=clock;say(tx('ไม่มีล้อเมาส์? กด C','No mouse wheel? Press C'))}return (warps-mem.w)/3}},
-  {demo:'upright',get keys(){return [['Mouse0'],['KeyQ','Mouse0'],['Mouse2']][mem.at||0]},id:'up',name:'Stand Up',best:[9,18],get say(){return [tx('1) คลิกที่พื้น <b>LMB</b> → ประตู<b>นอนราบ</b> เดินผ่านจะร่วงลงไป','1) Click the floor <b>LMB</b> → the door <b>lies flat</b>, a pit'),tx('2) ค้าง <b>Q</b> แล้วคลิกที่พื้น → ประตู<b>ตั้งขึ้น</b> เดินเข้าได้','2) Hold <b>Q</b>, click the floor → the door <b>stands up</b>, walk in'),tx('3) วางอีกบานที่กำแพง <b>RMB</b> แล้วเดินเข้าบานที่ตั้ง','3) <b>RMB</b> on a wall, then walk into the standing one')][mem.at||0]},get touch(){return [tx('1) กด <b>A</b> ที่พื้น → ประตู<b>นอนราบ</b>','1) <b>A</b> on the floor → <b>lies flat</b>'),tx('2) กด <b>Mode</b> แล้วกด <b>A</b> ที่พื้น → <b>ตั้งขึ้น</b>','2) <b>Mode</b>, then <b>A</b> on the floor → <b>stands up</b>'),tx('3) กด <b>B</b> ที่กำแพง แล้วเดินเข้า','3) <b>B</b> on a wall, then walk in')][mem.at||0]},
-    go(){mem.at=0;mem.s=used.stand;touchUp=0},part(){if(!mem.at&&portals.some(q=>!q.off&&isFloor(q))){mem.at=1;mem.s=used.stand;sound('charged')}if(mem.at===1&&used.stand>mem.s){mem.at=2;mem.w=warps;sound('charged');touchUp=0}return mem.at===2&&warps>mem.w?1:mem.at*.33}},
+  {demo:'qe',hold:1,walk:1,get keys(){return [mem.at?'KeyE':'KeyQ',spareC?'KeyC':'Mouse1']},skip:()=>plainDoors(),id:'up',name:'Q / E',best:[12,24],
+    get say(){return mem.at?tx('2) เล็งที่เดิม <b>ค้าง E</b> แทน แล้ว'+quickWord()+' เดินเข้าไป<br>โผล่แล้ว<b>ไปต่อทางเดิม</b>','2) Same aim, <b>hold E</b> instead, '+quickWord()+', walk in<br>You come out and <b>keep going</b>'):tx('1) เล็ง<b>พื้นกลางห้อง</b> <b>ค้าง Q</b> แล้ว'+quickWord()+' เดินเข้าไป<br>โผล่แล้ว<b>หันกลับมา</b>ทางเดิมที่คุณยืน','1) Aim at the <b>floor mid-room</b>, <b>hold Q</b>, '+quickWord()+', walk in<br>You come out <b>facing back</b> to where you stood')},
+    get touch(){return mem.at?tx('2) กด <b>Mode</b> จนขึ้นบานพลิก แล้วกด <b>Quick</b> เดินเข้าไป = ไปต่อทางเดิม','2) <b>Mode</b> until Flip, then <b>Quick</b>, walk in = keep going'):tx('1) กด <b>Mode</b> จนขึ้นบานตั้ง แล้วกด <b>Quick</b> เดินเข้าไป = หันกลับมา','1) <b>Mode</b> until Upright, then <b>Quick</b>, walk in = facing back')},
+    go(){mem.at=0;mem.s=used.stand;mem.f=used.flip;mem.w=warps;mem.b=clock;touchUp=0},
+    part(){if(warps>mem.w){const f=used.flip>mem.f,q=used.stand>mem.s,made=portals.some(p=>!p.off&&p.born>mem.b);mem.w=warps;if(made){mem.s=used.stand;mem.f=used.flip;mem.b=clock;
+      if(mem.at?f:q&&!f){mem.at++;sound('charged')}else say(mem.at?tx('รอบนี้ค้าง E','Hold E this time'):f?tx('อันนั้น E ลองค้าง Q ก่อน','That was E. Q first'):tx('ลืมค้าง Q','Keep Q held down'))}}return mem.at/2}},
   {demo:'flip',keys:['KeyE','Mouse1'],id:'flip',name:'Flip Run',best:[8,15],get say(){return tx('ค้าง <b>E</b> แล้วกด <b>MMB</b> โผล่แล้วไปต่อทางเดิม ×2','Hold <b>E</b>, hit <b>MMB</b>: you come out heading the same way ×2')},get touch(){return tx('กด <b>Mode</b> จนขึ้นบานพลิก วิ่งแล้วกด <b>Quick</b> ×2','<b>Mode</b> until Flip, run, tap <b>Quick</b> ×2')},go(){mem.s=used.flip;mem.w=warps},part:()=>Math.min(used.flip-mem.s,warps-mem.w)/2},
   {demo:'beyond',keys:['Mouse0','Mouse2'],id:'beyond',name:'Through & Through',best:[8,15],get say(){return tx('เปิดหนึ่งคู่ แล้วเล็ง<b>ทะลุประตู</b> วางอีกบานฝั่งโน้น','Open a pair, aim <b>through it</b>, place a door on the far side')},go(){mem.s=used.beyond;touchUp=0},part:()=>used.beyond>mem.s?1:portals.filter(q=>!q.off).length*.3},
   {demo:'hunt',keys:['KeyV'],get say(){return tx('คุณคือผู้ล่า ตาม<b>เส้นสีขาว</b> วงเล็บแดงเมื่อไหร่ กด <b>V</b>',"You're the hunter. Follow the <b>white line</b>, hit <b>V</b> when the brackets turn red")},get touch(){return tx('คุณคือผู้ล่า ตาม<b>เส้นสีขาว</b> วงเล็บแดงแล้วกด <b>Whip</b>','Follow the <b>white line</b>, tap <b>Whip</b> when the brackets turn red')},go(){pupil(9,-13,false);mem.t=tags},part:()=>tags>mem.t?1:0},
@@ -3990,7 +3994,7 @@ const LESSONS=[
     part(){if(hunts(pl)){say(tx('กดก่อนมันถึงตัว','Press it before it reaches you'));this.again()}const d=bots[0].pos.distanceTo(pl.pos);if(pl.parryT>0){if(d<6)return 1;if(!mem.early||clock-mem.early>2){mem.early=clock;say(tx('เร็วไป รอให้มันใกล้กว่านี้','Too early, let it come closer'))}pl.parryCd=0}return 0}}
 ];
 const used={stand:0,beyond:0,flip:0,sent:0};
-const BASIC=[0,2,6,7,13,12], FINER=[1,3,4,5,8,9,10,11];let course=BASIC;
+const BASIC=[0,2,6,7,13,3], FINER=[1,3,5,8,9,10,11];let course=BASIC;
 function learn(n=0,which=null){
   if(which)course=which;
   if(mode!=='learn'){tidy();sand.dark=false;mode='learn';buildMap(0,false);reset();level=0;plus=false}
@@ -4016,10 +4020,10 @@ function tickLearn(dt){
 /* what this game was worth, and how it compares with the last one at this level */
 function settle(){
   if(lastOne){const place=ranked().indexOf(pl),from=xp;gained=Math.round(gained+[200,120,60,25,10][place]);xp+=gained;life.games++;if(place===0)life.wins++;life.tags+=stats.tags;report={gained,from,lvl:levelAt(xp).l-levelAt(from).l,rank:rankOf(xp),up:rankOf(xp)>rankOf(from),diff:null,best:false};keep();return}
-  const place=ranked().indexOf(pl), last=past['t'+chosen], bonus=[180,110,60,25,10][place], from=xp;
+  const place=ranked().indexOf(pl), last=past['t3'+chosen], bonus=[180,110,60,25,10][place], from=xp;
   gained=Math.round(gained+bonus);xp+=gained;life.games++;if(place===0)life.wins++;life.tags+=stats.tags;life.ambush+=stats.ambush;
-  report={gained,from,lvl:levelAt(xp).l-levelAt(from).l,rank:rankOf(xp),up:rankOf(xp)>rankOf(from),diff:last===undefined?null:last-pl.score,best:past['r'+chosen]===undefined||pl.score<past['r'+chosen]};
-  past['t'+chosen]=pl.score;if(report.best)past['r'+chosen]=pl.score;keep();
+  report={gained,from,lvl:levelAt(xp).l-levelAt(from).l,rank:rankOf(xp),up:rankOf(xp)>rankOf(from),diff:last===undefined?null:last-pl.score,best:past['r3'+chosen]===undefined||pl.score<past['r3'+chosen]};
+  past['t3'+chosen]=pl.score;if(report.best)past['r3'+chosen]=pl.score;keep();
 }
 /* the profile card; from = where the bar starts filling */
 function rankBar(from=null,full=false){
@@ -4046,9 +4050,9 @@ function showOverlay(){
   const o=$('over');document.body.classList.toggle('game',inGame());document.body.classList.toggle('home',mode==='menu'||mode==='room');
   o.style.display=['menu','room','between','end','taught','stages','cleared','build'].includes(mode)?'flex':'none';
   document.body.classList.toggle('learn',mode==='learn');$('lesson').style.display=mode==='learn'?'block':'none';
-  if(mode==='menu')o.innerHTML=`<div><div class="lang"><button data-lang="th" class="${lang==='th'?'pick':''}">ไทย</button><button data-lang="en" class="${lang==='en'?'pick':''}">EN</button></div><h1>${tx('ประตู<br>คร่อมมิติ','RIFT<br>TAG')}</h1><p>${!trained&&!life.games?tx('มีผู้ล่า 1 คน โดนฟาดเมื่อไหร่ คุณเป็นผู้ล่าแทน<br>ใครเป็นผู้ล่าน้อยสุดชนะ','One hunter. Get hit and you become it<br>Least time as hunter wins'):tx(`ไล่จับ ${hunterCount()} ต่อ ${5-hunterCount()} · 5 รอบ รอบละ 90 วิ<br>เป็นผู้ล่าน้อยสุดชนะ`,`${hunterCount()}v${5-hunterCount()} tag · 5 rounds × 90s<br>Least time as hunter wins`)}</p>
+  if(mode==='menu')o.innerHTML=`<div><div class="lang"><button data-lang="th" class="${lang==='th'?'pick':''}">ไทย</button><button data-lang="en" class="${lang==='en'?'pick':''}">EN</button></div><h1>${tx('ประตู<br>คร่อมมิติ','RIFT<br>TAG')}</h1><p>${!trained&&!life.games?tx('มีผู้ล่า 1 คน โดนฟาดเมื่อไหร่ คุณเป็นผู้ล่าแทน<br>ใครเป็นผู้ล่าน้อยสุดชนะ','One hunter. Get hit and you become it<br>Least time as hunter wins'):tx(`ไล่จับ ${hunterCount()} ต่อ ${5-hunterCount()} · ${ROUNDS} รอบ รอบละ 90 วิ<br>เป็นผู้ล่าน้อยสุดชนะ`,`${hunterCount()}v${5-hunterCount()} tag · ${ROUNDS} rounds × 90s<br>Least time as hunter wins`)}</p>
     ${!trained&&!life.games?`<div class="nav"><button data-go="learn" class="full first">${tx('เริ่มเล่น','Start')}<small>${tx('สอนให้ก่อน 1 นาที','A 1 minute lesson first')}</small></button><button data-go="first" class="full soft">${tx('ข้ามบทสอน เล่นเลย','Skip the lesson')}</button><button data-go="friends" class="wide soft">${tx('เล่นกับเพื่อน','Play with friends')}</button><button data-go="set" class="wide soft">${tx('ตั้งค่า','Settings')}</button></div>`:`<div class="levels">${TIERS.map((l,i)=>`<button data-level="${i}" class="${i===chosen?'pick':''}">${l.name}</button>`).join('')}</div><p class="note">${TIERS[chosen].note}</p>
-    <div class="nav">${trained?'':`<button data-go="learn" class="full">Tutorial<small>${tx('มือใหม่ เริ่มตรงนี้ · 1 นาที','New? Start here · 1 min')}</small></button>`}<button data-go="game" class="wide ${trained?'':'soft'}">Play<small>${TIERS[chosen].name}</small></button><button data-go="last" class="wide ${trained?'':'soft'}">Last One<small>${tx('โดน 3 ครั้ง ครั้งต่อไปตาย','3 lives, then the kill')}</small></button><button data-go="friends" class="full soft pals">${tx('เล่นกับเพื่อน','Play with friends')}<small>${tx('ส่งลิงก์ เข้าห้องได้เลย','Send a link, no install')}</small></button>${trained?`<button data-go="learn" class="soft full">Tutorial<small>${tx('พื้นฐาน 6 ขั้น','Basics · 6 steps')}</small></button>`:''}<button data-go="build" class="soft wide">Build<small>${tx('แลกสแตทของคุณ','Trade your stats')}</small></button><button data-go="finer" class="soft wide">Skill Stages<small>${tx('ฝึกทีละท่า เก็บดาว','One move at a time')} ★${Object.values(stars).reduce((a,b)=>a+b,0)}/${FINER.length*3}</small></button><button data-go="free" class="soft wide">Sandbox<small>${tx('บินทั่วเมือง เสกบอต เสกของ','Fly a city, spawn things')}</small></button><button data-go="set" class="soft wide">Settings<small>${tx('ปุ่ม เสียง เมาส์','Keys, sound, mouse')}</small></button></div>`}
+    <div class="nav">${trained?'':`<button data-go="learn" class="full">Tutorial<small>${tx('มือใหม่ เริ่มตรงนี้ · 1 นาที','New? Start here · 1 min')}</small></button>`}<button data-go="game" class="wide ${trained?'':'soft'}">Play<small>${TIERS[chosen].name}</small></button><button data-go="last" class="wide ${trained?'':'soft'}">Last One<small>${tx('โดน 3 ครั้ง ครั้งต่อไปตาย','3 lives, then the kill')}</small></button><button data-go="friends" class="full soft pals">${tx('เล่นกับเพื่อน','Play with friends')}<small>${tx('ส่งลิงก์ เข้าห้องได้เลย','Send a link, no install')}</small></button>${trained?`<button data-go="learn" class="soft full">Tutorial<small>${tx('พื้นฐาน 6 ขั้น','Basics · 6 steps')}</small></button>`:''}<button data-go="build" class="soft wide">Build<small>${tx('แลกสแตทของคุณ','Trade your stats')}</small></button><button data-go="finer" class="soft wide">Skill Stages<small>${tx('ฝึกทีละท่า เก็บดาว','One move at a time')} ★${FINER.reduce((a,x)=>a+(stars[LESSONS[x].id]||0),0)}/${FINER.length*3}</small></button><button data-go="free" class="soft wide">Sandbox<small>${tx('บินทั่วเมือง เสกบอต เสกของ','Fly a city, spawn things')}</small></button><button data-go="set" class="soft wide">Settings<small>${tx('ปุ่ม เสียง เมาส์','Keys, sound, mouse')}</small></button></div>`}
     ${rankBar(null,true)}<div class="robes">${RANKS.map((r,i)=>`<button data-robe="${i}" class="${i===robe?'pick':''}" ${i>rankOf(xp)?'disabled':''} title="${r[3]}${i>rankOf(xp)?' · LV '+r[0]:''}" aria-label="${r[3]}" style="background:${hex(r[2])}"></button>`).join('')}</div>
     <p class="keys">${!trained&&!life.games?'':keyed(tx('<b>MMB</b> Quick Door · <b>V</b> ฟาด · <b>F</b> Phase · <b>R</b> Rift ฟาดคนนำโดนแน่','<b>MMB</b> Quick Door · <b>V</b> Whip · <b>F</b> Phase · <b>R</b> Rift: sure hit on the leader'))+'<br>'}${tx('<b>H</b> ปุ่มทั้งหมด · <b>O</b> ตั้งค่า · <b>M</b> ปิดเสียง','<b>H</b> all keys · <b>O</b> settings · <b>M</b> mute')}<br>${tx('เกมโดย','A game by')} SalmonSlash · salmonslash.github.io/rift-tag</p></div>`;
   if(mode==='room')o.innerHTML=roomPage();
@@ -4170,6 +4174,9 @@ const DEMOS={
     DC.fillStyle='#0a0f1c';DC.fillRect(0,196,480,74);
     D2.text(q?tx('ค้าง Q = ตั้งขึ้น เดินเข้า','HOLD Q = STANDS, WALK IN'):tx('ไม่กด Q = นอนราบ ร่วงลง','NO Q = LIES FLAT, FALL IN'),240,30,21,q?'#ffd24a':'#aab8dc');
     D2.keys(q?[['KeyQ',true],['+'],['Mouse0',onFor(z,.6,1)]]:[['Mouse0',onFor(z,.6,1)]])}],
+  qe:[4,s=>{const e=mem.at>0,x=mid(40,190,s/1.4),o=span(s,.9,1.1),w=span(s,1.4,2.8);if(s<1.4)D2.aim(x,140,300,60);D2.door(196,140,RL,SKY,o);D2.door(300,60,e?R0:RL,ORG,o);
+    if(s<1.4)D2.who(x,140,R0);else D2.who(e?mid(302,460,w):mid(298,150,w),60,e?R0:RL);if(s>1.5)D2.text(e?tx('E = ไปต่อ →','E = ONWARD →'):tx('← Q = หันกลับ','← Q = BACK'),390,110,19,'#ffd24a');
+    D2.keys([[e?'KeyE':'KeyQ',s<1.6],['+'],['Mouse1',onFor(s,.8,1.15)]])}],
   flip:[4,s=>{const x=mid(40,190,s/1.4),o=span(s,.9,1.1);if(s<1.4)D2.aim(x,140,300,60);D2.door(196,140,RL,SKY,o);D2.door(300,60,R0,ORG,o);if(s<1.4)D2.who(x,140,R0);else D2.who(mid(302,460,span(s,1.4,2.8)),60,R0);if(s>1.5)D2.text(tx('ไปทางเดิม →','SAME WAY →'),380,110,17,'#ffd24a');D2.keys([['KeyE',s<1.6],['+'],['Mouse1',onFor(s,.8,1.15)]])}],
   beyond:[4.6,s=>{D2.wall(236,16,10,180);D2.door(150,70,RL,SKY,1);D2.door(256,150,R0,ORG,1);D2.who(60,70,R0);const o=span(s,1.6,1.8);DC.save();DC.setLineDash([6,6]);DC.strokeStyle='rgba(255,255,255,.6)';DC.lineWidth=2;DC.beginPath();DC.moveTo(80,70);DC.lineTo(146,70);DC.stroke();DC.restore();D2.aim(262,150,430,150);D2.door(436,150,RL,GRN,o);D2.keys([['Mouse0',onFor(s,1.5,1.9)]])}],
   cut:[4.2,s=>{const px=s<2.15?mid(120,330,s/2.15):330,hx=mid(40,170,s/1.3),o=span(s,.8,1);D2.who(px,60,R0,{col:'#a56bff'});if(s<1.3)D2.aim(hx,150,mid(200,270,s/1.3),60);D2.door(178,150,RL,SKY,o);D2.door(250,60,R0,ORG,o);if(s<1.3)D2.who(hx,150,R0,{hunter:true});else D2.who(mid(252,286,span(s,1.3,1.9)),60,R0,{hunter:true});D2.whip(286,60,R0,span(s,1.85,2.15));D2.boom(330,60,span(s,2.1,2.9),'#ffd24a');if(s>2.15)D2.text('CUT OFF!',350,120,24,'#ffd24a');D2.keys([['KeyE',s<1.4],['+'],['Mouse1',onFor(s,.7,1.05)],['+'],['KeyV',onFor(s,1.8,2.2)]])}],
@@ -4332,22 +4339,25 @@ function coach(){
   if(t!==coach.t){const now_=performance.now()/1000;if(now_-(coach.at||-9)<1.1&&coach.t&&coach.side===hunts(pl)&&!/>(F|V)</.test(t)&&mode==='play')t=coach.t;else{coach.t=t;coach.at=now_;coach.side=hunts(pl)}}
   put_('coach','html',t);
 }
+function riftBar(hunter){
+  put_('rage','display',hunter&&playing()?'block':'none');
+  if(hunter){put_('rage','class',pl.rage>=1?'full':'');put_('ragebar','width',Math.round(pl.rage*100)+'%');put_('ragetext','html',(pl.rage>=1?'<b>'+keyName('KeyR')+'</b> Rift → '+((leader(pl)||{}).name||tx('รอเป้าหมาย','no target yet')):tx('Rift · ใกล้เหยื่อยิ่งเต็มไว','Rift · charges faster near prey'))+(lastOne?tx(' · คำสาปกินใน ',' · curse in ')+Math.max(0,fuse()-pl.stint).toFixed(0)+tx(' วิ','s'):''))}
+}
 function hud(){
   const veil=()=>put_('fear','opacity',(Math.round(Math.max(flash*(calmMotion?.25:.8),fear.on?.12+fear.k*(.45+.4*fear.pulse):0)*25)/25).toFixed(2));
   if(killT>0&&(killT-=hudDt)<=0)$('kill').className='';
   if(mode==='learn'&&LESSONS[course[lesson]]){
-    const l=LESSONS[course[lesson]], fine=course===FINER, cap=a=>{const c=keyFor(a),on=keys[a]?'on':'';if(!/^Mouse[012]$/.test(c))return `<kbd class="${on}">${keyName(a)}</kbd>`;const b=+c[5],k=n=>`class="b ${b===n?'want':''} ${b===n?on:''}"`;
+    put_('rage','display','none');const l=LESSONS[course[lesson]], fine=course===FINER, cap=a=>{const c=keyFor(a),on=keys[a]?'on':'';if(!/^Mouse[012]$/.test(c))return `<kbd class="${on}">${keyName(a)}</kbd>`;const b=+c[5],k=n=>`class="b ${b===n?'want':''} ${b===n?on:''}"`;
       return `<svg viewBox="0 0 34 50"><rect x="2" y="2" width="30" height="46" rx="14" fill="#1b2540"/><path d="M2 21V16A14 14 0 0 1 16 2V21Z" ${k(0)}/><path d="M32 21V16A14 14 0 0 0 18 2V21Z" ${k(2)}/><rect x="13.5" y="6" width="7" height="13" rx="3.5" stroke="#1b2540" stroke-width="2" ${k(1)}/><rect x="2" y="2" width="30" height="46" rx="14" fill="none" stroke="#dfe7fb" stroke-width="2.4"/></svg>`};
     put_('lesson','html',`<small>${fine?'Skill Stages':'Tutorial'} ${lesson+1}/${course.filter(k=>!(LESSONS[k].skip&&LESSONS[k].skip())).length}</small>${fine?`<b class="big">${l.name}</b>`:''}${touchy()?'':`<div class="caps">${l.keys.map(cap).join(l.hold||/^Key[EQ]$/.test(l.keys[0])&&l.keys.length===2?'<i class="plus">+</i>':'')}</div>`}${touchy()&&l.touch||keyed(l.say)}<em><i style="width:${Math.round((mem.part||0)*100)}%"></i></em><small>${fine?`${mem.clock.toFixed(1)}s · ★★★ ≤ ${l.best[0]}s${touchy()?'':tx(' · Backspace เริ่มใหม่',' · Backspace to restart')}`:touchy()?'':tx('N ข้าม','N to skip')}</small>`);veil();return}
-  coach();const g=inGame();if(!g){put_('fear','opacity',0);put_('rage','display','none');return}
+  coach();const g=inGame();if(!g){put_('fear','opacity',0);riftBar(mode==='free'&&hunts(pl));return}
   for(const l of log)l.t-=hudDt;while(log.length&&log[log.length-1].t<=0)log.pop();
   put_('log','html',log.map(l=>`<div class="${l.me?'me':''}">${l.html}</div>`).join(''));
   const hunter=hunts(pl);
   put_('clock','html',mode==='ready'?String(Math.ceil(wait)):Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0'));
   if(feed.length){feed.forEach(f=>f.t-=hudDt);feed=feed.filter(f=>f.t>0)}
   put_('feed','html',feed.map(f=>`<div>${f.html}</div>`).join(''));
-  put_('rage','display',hunter&&playing()&&(life.games>0||pl.rage>=1)?'block':'none');
-  if(hunter){put_('rage','class',pl.rage>=1?'full':'');put_('ragebar','width',Math.round(pl.rage*100)+'%');put_('ragetext','html',(pl.rage>=1?'<b>'+keyName('KeyR')+'</b> Rift → '+((leader(pl)||{}).name||''):tx('Rift · ใกล้เหยื่อยิ่งเต็มไว','Rift · charges faster near prey'))+(lastOne?tx(' · คำสาปกินใน ',' · curse in ')+Math.max(0,fuse()-pl.stint).toFixed(0)+tx(' วิ','s'):''))}
+  riftBar(hunter);
   put_('role','html',pl.dead?tx('คุณตายแล้ว อันดับ '+pl.place+' · <b>Space</b> ดูคนอื่น'+(NET.on?'':' · <b>Enter</b> จบเกม'),'You are out, #'+pl.place+' · <b>Space</b> next view'+(NET.on?'':' · <b>Enter</b> to finish')):hunter?(numbed>0?tx('<b>ช็อต!</b> ประตูคนอื่น ฟาดไม่ได้แป๊บนึง',"<b>STUNNED</b> · someone else's door"):tx('คุณคือผู้ล่า',"You're the hunter")+(hunters.length>1?tx(' คู่กับ ',' with ')+names(hunters.filter(h=>h!==pl)):'')+(pl.before&&pl.noBack>0&&!duel()&&!hunts(pl.before)?tx(' · ฟาด '+pl.before.name+' คืนไม่ได้',' · no tag-back on '+pl.before.name):'')+' <b>['+keyName('KeyV')+']</b>'):hunters.every(h=>spared(h,pl))?tx('ปลอดภัยแป๊บนึง · ','Safe for now · ')+`<b>${names(hunters)}</b>`:(rookie()?tx('หนี! ตัวดำเขาแดงคือผู้ล่า: ','RUN! The black one with horns: '):tx('หนี! ผู้ล่า: ','RUN! Hunter: '))+`<b>${names(hunters.filter(h=>!spared(h,pl)))}</b>`);
   put_('role','class',hunter?'hunt':fear.on?'hunted':'');
   put_('round','html',lastOne?'Last One · '+(liveCam?TIERS[chosen].name+' · ':'')+tx('เหลือ '+alive().length+' คน',alive().length+' left'):tx('รอบ ','Round ')+Math.min(ROUNDS,round+(mode==='play'||mode==='ready'?1:0))+'/'+ROUNDS+(liveCam?' · '+TIERS[chosen].name:''));
