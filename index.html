@@ -216,6 +216,7 @@ body.home #card{display:none} #over .nav button.big{font-size:26px;padding-top:1
 #rep{display:none;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:18px 24px 22px;justify-content:space-between;align-items:center;gap:16px;background:linear-gradient(transparent,rgba(5,7,7,.85));color:var(--bone);font:400 17px Plex,sans-serif} body.rep #rep{display:flex} #rep b{font:400 24px Trirong,serif} #rep div{display:flex;gap:8px} #rep button{padding:11px 18px;border:0;background:rgba(217,213,199,.14);color:var(--bone);font:600 15px Plex,sans-serif;cursor:pointer} #rep button.first{background:var(--bone);color:#0a0d0d}
 body.rep #card,body.rep #kill,body.rep #unl,body.rep #dot,body.rep #pairs,body.rep #gear,body.rep #full,body.rep #menu,body.rep #state,body.rep #help,body.rep #top,body.rep #score,body.rep #fear{display:none!important}
 #over .reps{margin:14px 0;text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:6px} #over .reps h3{grid-column:1/-1;margin:0;font-size:15px;color:var(--brass);font-weight:600} #over .reps button{margin:0;padding:9px 12px;text-align:left;background:rgba(217,213,199,.07);color:var(--bone);font-size:15px} #over .reps small{display:block;color:var(--dim);font-weight:400;font-size:12.5px}
+#over .rate .ladder{display:flex;justify-content:space-between;align-items:stretch;gap:4px;margin:9px 0 5px} #over .rate .ladder span{flex:1;padding-top:5px;border-top:2px solid var(--k);font-size:12px;color:var(--dim);opacity:.6} #over .rate .ladder span.at{opacity:1;color:var(--bone)} #over .rate .ladder span b{display:block;font-size:12.5px;color:inherit;font-weight:400} #over .rate .ladder .end{border-top-color:var(--line);flex:.7}
 </style>
 </head>
 <body>
@@ -2583,7 +2584,7 @@ const EASYP={name:'Easy+',guard:0.1,miss:1.4,trick:.02,get note(){return tx('ผ
 const TIERS=[LEVELS[0],EASYP,LEVELS[1],LEVELS[2],LEVELS[3]];let plus=false;
 const pickLevel=i=>{chosen=i;plus=i===1;level=[0,1,1,2,3][i]};
 const BANDS=[[0,'Bronze','#b9855a'],[250,'Silver','#b9c4cc'],[500,'Gold','#e6b84a'],[750,'Diamond','#7fd4ff'],[1000,'Rift','#ff4a3a']], bandOf=r=>BANDS.reduce((k,b,i)=>r>=b[0]?i:k,0);
-const rate={r:100,top:100,n:0,aim:null}, TRIAL=5;
+const PEAK=1500, rate={r:100,top:100,n:0,aim:null}, TRIAL=5;
 const RAMP=3, newbie=()=>life.games<RAMP&&!rate.vet, stepNow=()=>!newbie()?9:Math.max(life.games,trained?1:0);
 /* 0 doors only · 1 and the parry · 2 and the second pair and Rift · 9 everything */
 let ramp=9;
@@ -2591,7 +2592,7 @@ const aimAt=()=>rate.aim===null?rate.r:clamp(rate.aim,0,rate.r);
 /* what a place is worth. The first five games move three times as far; past 1000 the bots get no better, so winning is worth less and less */
 function rateBy(place){
   const from=rate.r;let d=[34,16,1,-13,-24][place];if(rate.n<TRIAL)d*=3;if(d>0&&from>1000)d*=1000/from*Math.max(.15,1-(from-1000)/600);
-  rate.r=Math.max(0,Math.round(from+d));rate.n++;rate.top=rate.n<=TRIAL?rate.r:Math.max(rate.top,rate.r);return {from,to:rate.r,d:rate.r-from,n:rate.n};
+  rate.r=clamp(Math.round(from+d),0,PEAK);rate.n++;rate.top=rate.n<=TRIAL?rate.r:Math.max(rate.top,rate.r);return {from,to:rate.r,d:rate.r-from,n:rate.n};
 }
 const RANKS=[[1,'Novice',0xffc53d,'Amber'],[3,'Door Opener',0x2ad4b8,'Jade'],[6,'Shade',0xff7ac6,'Rose'],[10,'Archmage',0xff8a3d,'Ember'],[15,'Riftlord',0x9fe8ff,'Frost']];
 let xp=0, robe=0, past={}, report=null, life={games:0,wins:0,tags:0,ambush:0,kills:0};
@@ -2603,7 +2604,7 @@ const build={run:{speed:0,cool:0,phase:0,pair:0},hunt:{speed:0,cool:0,reach:0,ri
 const spare=r=>-Object.entries(build[r]).reduce((n,[k,v])=>n+(k==='pair'?(v>0?PAIR:0):v),0);
 const st=k=>mode==='learn'||NET.on?0:build[hunts(pl)?'hunt':'run'][k]||0;                /* lessons are the same for everybody */
 let stars={}, level=0, chosen=0, unlocked=3, trained=false; /* every level is open; the one picked is remembered */
-try{const m=JSON.parse(localStorage.getItem('portal-tag')||'{}');trained=!!m.trained;if(m.stars&&typeof m.stars==='object')stars=m.stars;pickLevel(m.tier!==undefined?clamp(m.tier|0,0,4):m.lvl===undefined?(m.life&&m.life.games>0?4:0):[0,2,3,4][clamp(m.lvl|0,0,3)]);if(m.build)for(const r in build)for(const k in build[r])build[r][k]=clamp(+(m.build[r]||{})[k]|0,-2,2);for(const r in build)if(spare(r)<0)for(const k in build[r])build[r][k]=0;xp=Math.max(0,+m.xp||0);robe=clamp(m.robe|0,0,rankOf(xp));past=m.past&&typeof m.past==='object'?m.past:{};for(const k in life)life[k]=Math.max(0,+(m.life||{})[k]||0);if(m.rate&&Number.isFinite(+m.rate.r)){rate.r=clamp(Math.round(+m.rate.r),0,3000);rate.top=Math.max(rate.r,+m.rate.top||0);rate.n=+m.rate.n|0;rate.vet=!!m.rate.vet;rate.aim=m.rate.aim===null||!Number.isFinite(+m.rate.aim)?null:+m.rate.aim}else if(life.games>0)rate.vet=true,rate.r=rate.top=Math.min(500,Math.max(100,chosen*250))}catch(_){}
+try{const m=JSON.parse(localStorage.getItem('portal-tag')||'{}');trained=!!m.trained;if(m.stars&&typeof m.stars==='object')stars=m.stars;pickLevel(m.tier!==undefined?clamp(m.tier|0,0,4):m.lvl===undefined?(m.life&&m.life.games>0?4:0):[0,2,3,4][clamp(m.lvl|0,0,3)]);if(m.build)for(const r in build)for(const k in build[r])build[r][k]=clamp(+(m.build[r]||{})[k]|0,-2,2);for(const r in build)if(spare(r)<0)for(const k in build[r])build[r][k]=0;xp=Math.max(0,+m.xp||0);robe=clamp(m.robe|0,0,rankOf(xp));past=m.past&&typeof m.past==='object'?m.past:{};for(const k in life)life[k]=Math.max(0,+(m.life||{})[k]||0);if(m.rate&&Number.isFinite(+m.rate.r)){rate.r=clamp(Math.round(+m.rate.r),0,PEAK);rate.top=clamp(+m.rate.top||0,rate.r,PEAK);rate.n=+m.rate.n|0;rate.vet=!!m.rate.vet;rate.aim=m.rate.aim===null||!Number.isFinite(+m.rate.aim)?null:+m.rate.aim}else if(life.games>0)rate.vet=true,rate.r=rate.top=Math.min(500,Math.max(100,chosen*250))}catch(_){}
 /* another tab may have been left open with older progress: never write less than what is already there */
 const keep=()=>{if(liveCam)return;try{const o=JSON.parse(localStorage.getItem('portal-tag')||'{}');if(o.build&&keep.b&&JSON.stringify(build)===keep.b&&JSON.stringify(o.build)!==keep.b)for(const r in build)for(const k in build[r])if(Number.isFinite(+(o.build[r]||{})[k]))build[r][k]=clamp(+o.build[r][k],-2,2);xp=Math.max(xp,+o.xp||0);trained=trained||!!o.trained;for(const k in o.stars||{})stars[k]=Math.max(stars[k]||0,+o.stars[k]||0);for(const k in life)life[k]=Math.max(life[k],+(o.life||{})[k]||0)}catch(_){}try{localStorage.setItem('portal-tag',JSON.stringify({rate,tier:chosen,build,fin:finisher,trained,xp:Math.round(xp),robe,past,life,stars}))}catch(_){}keep.b=JSON.stringify(build)};
 pl.color=RANKS[robe][2];
@@ -3097,6 +3098,7 @@ function blow(a,hit){
     NET.style=a===pl?myFinish():a.net?a.fin|0:Math.floor(Math.random()*FINISH.length);tell(['blow',seatOf(a),seatOf(hit.b),hit.rift?1:0,hit.b.parryT>0?1:0,hit.b.marks|0,NET.style,hit.r.door?1:0]);
   }
   if(hit.b.parryT>0){parried(a,hit.b,!!hit.rift);return true}
+  if(a.dummy&&hunts(a)){a.swing=0;if(hit.b===pl){flash=calmMotion?.25:.9;jolt=.4;punch=.6;sound('hit');say(tx('โดน! ลองกด F ช้าหรือเร็วกว่านี้','Hit! Try F a touch earlier or later'))}return true}
   if(hit.b.dummy&&sand.kill&&!hit.b.t.dying){const b=hit.b;a.swing=0;b.out=true;b.t.dying={style:myFinishTry(),T:0,len:1.5,side:V().crossVectors(b.pos.clone().sub(a.pos).setY(0).normalize(),Y),at:b.pos.clone(),yaw:b.yaw,a:b};dying.push(b.t);b.t.group.visible=true;sound('slay');slow=1;punch=-1.4;jolt=.5;return true}
   if(hit.b.dummy){a.swing=0;hit.b.freeT=clock+.9;shatter(hit.b,a,true);sound('kill',a===pl?undefined:hit.b.pos);if(a===pl){slow=.25;punch=-1;jolt=.3}return true}
   if(hit.b.dead)return true;
@@ -3611,6 +3613,13 @@ function steer(a,dt){
   return w.multiplyScalar(speed);
 }
 function botStrike(a,dt){
+  if(a.dummy){                                                               /* stands where it was put, turns to you and strikes to a beat */
+    if(!hunts(a))return;a.prey=null;if(dazed(a)){a.nextHit=clock+1.2;return}
+    if(a.ground){a.v.x=(a.home.x-a.pos.x)*3;a.v.z=(a.home.z-a.pos.z)*3;a.pos.x+=a.v.x*dt;a.pos.z+=a.v.z*dt}
+    const d=pl.pos.clone().sub(a.pos),n=Math.hypot(d.x,d.z);if(n>7||hunts(pl))return;const y=Math.atan2(-d.x,-d.z);a.yaw+=Math.atan2(Math.sin(y-a.yaw),Math.cos(y-a.yaw))*Math.min(1,dt*8);
+    if(n>RANGE+.35||a.numb>0)a.nextHit=Math.max(a.nextHit,clock+.5);else{if(clock>a.nextHit-.35&&!a.warned){a.warned=true;sound('tick',a.pos)}if(clock>a.nextHit){a.nextHit=clock+2;a.warned=false;a.yaw=y;a.whip=0;a.aimY=0;lash(a)}}
+    return;
+  }
   if(!(a.wind>0))a.warned=false;
   if(!hunts(a)||!a.prey||a.whip>0||a.numb>0){a.wind=0;return}
   if(lvl_(a)>2.4&&a.prey.parryT>.12){a.wind=0;return}
@@ -4026,6 +4035,7 @@ function feel(dt){
   let hunted=false,want=0;
   if(playing()&&!hunts(pl))for(const h of hunters)if(h.scent&&h.scent.target===pl){hunted=true;focus(h);if(h.scent.lock>0)want=Math.max(want,clamp((SNIFF-reachOf(pl))/(SNIFF-RANGE),0,1))}
   if(playing())attend(pl);
+  if(hunters.length&&hunters.every(h=>h.dummy)){want=0;hunted=false}
   fear.on=hunted;fear.k+=(want-fear.k)*Math.min(1,dt*4);
   fear.next-=dt;fear.pulse=Math.max(0,fear.pulse-dt*3);
   if(hunted&&!liveSong&&fear.next<=0){beat(fear.k);fear.pulse=1;fear.next=1.05-.72*fear.k}
@@ -4038,8 +4048,8 @@ function feel(dt){
   embers.forEach((l,i)=>{const h=hunters[i], lit=playing()&&h&&h!==pl;l.intensity+=((lit?(scene.fog.far<100?2.2:.7):0)-l.intensity)*Math.min(1,dt*5);if(h)l.position.set(h.pos.x,h.pos.y+1.5,h.pos.z)});
   dread.forEach((o,i)=>{const h=hunters[i],on=playing()&&h&&h!==pl&&!h.dead&&!hunts(pl);o.visible=!!on;if(!on)return;const v=h.pos.clone().sub(pl.pos).setY(0);if(v.lengthSq()>.01)v.normalize();o.position.copy(h.pos).addScaledVector(v,.55).setY(h.pos.y+1.35);o.material.opacity=.62+.12*Math.sin(clock*3+i)});
   embers.forEach((l,i)=>{neon.E.value[i].copy(l.position);neon.K.value[i]=clamp(l.intensity*(neon.dim?1.1:1.15),0,2)*(1-pale)});
-  {const t=clock*1.7,f=Math.sin(t*3.1)*Math.sin(t*7.7)*Math.sin(t*1.3);const dip=!calmMotion&&Math.sin(t*.21)*Math.sin(t*.083)>.62&&f>.05?.55:1;neon.power.value=(neon.dim?(f>.55?.12:.42):(MAPS[mapNow].dusk||.8)*dip*(fear.on&&!calmMotion&&fear.k>.25?1-.5*fear.k*(Math.sin(t*9)*Math.sin(t*23.7)>.12?1:0):1))*tune.glow/100*(1+.55*pale);
-    const lit_=mode==='learn';if(lit_||neon.lit_){neon.lit_=lit_;if(mapNow>=0&&MAPS[mapNow].neon){neon.amb.value.setHex(lit_?0x4c4f49:neon.dim?0x0f1118:0x121716);neon.thick.value=lit_?.2:neon.dim?.8:MAPS[mapNow].haze[1];sky.intensity=lit_?1.15:neon.dim?.36:MAPS[mapNow].sky[1];if(lit_)neon.power.value=1.5*tune.glow/100}}}
+  {const t=clock*1.7,f=Math.sin(t*3.1)*Math.sin(t*7.7)*Math.sin(t*1.3);const dip=!calmMotion&&Math.sin(t*.21)*Math.sin(t*.083)>.62&&f>.05?.55:1;neon.power.value=(neon.dim?(f>.55?.12:.42):(MAPS[mapNow].dusk||.8)*dip*(fear.on&&!calmMotion&&fear.k>.25?1-.5*fear.k*(Math.sin(t*9)*Math.sin(t*23.7)>.12?1:0):1))*(1+.55*pale);
+    const lit_=mode==='learn';if(lit_||neon.lit_){neon.lit_=lit_;if(mapNow>=0&&MAPS[mapNow].neon){neon.amb.value.setHex(lit_?0x4c4f49:neon.dim?0x0f1118:0x121716);neon.thick.value=lit_?.2:neon.dim?.8:MAPS[mapNow].haze[1];sky.intensity=lit_?1.15:neon.dim?.36:MAPS[mapNow].sky[1];if(lit_)neon.power.value=1.5}}}
   const target=(inGame()||mode==='learn'||mode==='free')&&hunts(pl)&&!(pl.turnT>TURN*.48)&&!pl.dead?.94:0;               /* red is the hunter's alone */
   pale+=(target-pale)*Math.min(1,dt*7);pallor.value=pale<.01?0:pale;
 }
@@ -4506,7 +4516,7 @@ function settle(){
 function rateCard(rep_=null){
   const r=rep_?rep_.to:aimAt(),k=bandOf(r),lo=BANDS[k][0],hi=k<BANDS.length-1?BANDS[k+1][0]:lo+500,pct=v=>clamp((v-lo)/(hi-lo)*100,0,100).toFixed(1),trial=rate.n<TRIAL||rep_&&rep_.n<=TRIAL;
   if(rep_)setTimeout(()=>{const i=document.querySelector('#over .rate i.fill');if(i)i.style.width=pct(r)+'%'},120);
-  return `<div class="rate" style="--k:${BANDS[k][2]}"><div><b>${BANDS[k][1]}</b><strong>${r}</strong>${rep_?`<em class="${rep_.d<0?'down':'up'}">${rep_.d>0?'+':''}${rep_.d}</em>`:`<span class="aim"><button data-aim="-1" ${r<=0?'disabled':''} aria-label="${tx('ลดแรงค์','Lower')}">−</button><button data-aim="1" ${r>=rate.r?'disabled':''} aria-label="${tx('เพิ่มแรงค์','Higher')}">+</button>${r<rate.r?`<button data-aim="max" class="max">Max ${rate.r}</button>`:''}</span>`}</div><i class="bar"><i class="fill" style="width:${pct(rep_?rep_.from:r)}%"></i></i><small>${trial?tx('กำลังหาแรงค์ของคุณ · เกมที่ ','Finding your rank · game ')+Math.min(TRIAL,rep_?rep_.n:rate.n+1)+'/'+TRIAL:tx('สูงสุดที่เคยถึง ','Best ever ')+rate.top}</small></div>`;
+  return `<div class="rate" style="--k:${BANDS[k][2]}"><div><b>${BANDS[k][1]}</b><strong>${r}</strong>${rep_?`<em class="${rep_.d<0?'down':'up'}">${rep_.d>0?'+':''}${rep_.d}</em>`:`<span class="aim"><button data-aim="-1" ${r<=0?'disabled':''} aria-label="${tx('ลดแรงค์','Lower')}">−</button><button data-aim="1" ${r>=rate.r?'disabled':''} aria-label="${tx('เพิ่มแรงค์','Higher')}">+</button>${r<rate.r?`<button data-aim="max" class="max">Max ${rate.r}</button>`:''}</span>`}</div><i class="bar"><i class="fill" style="width:${pct(rep_?rep_.from:r)}%"></i></i><small>${trial?tx('กำลังหาแรงค์ของคุณ · เกมที่ ','Finding your rank · game ')+Math.min(TRIAL,rep_?rep_.n:rate.n+1)+'/'+TRIAL:tx('สูงสุดที่เคยถึง ','Best ever ')+rate.top}</small>${rep_?'':`<div class="ladder">${BANDS.map((b,i)=>`<span class="${i===k?'at':''}" style="--k:${b[2]}">${b[1]}<b>${b[0]}</b></span>`).join('')}<span class="end">${tx('ตัน','Top')}<b>${PEAK}</b></span></div><small>${r>=1000?tx('บอตเก่งสุดแล้ว จากนี้แต้มขึ้นช้าลงจนถึง ','Bots are at full strength now. Points come slower, up to ')+PEAK:tx('บอตเก่งสุดที่ 1000 · แรงค์ตันที่ ','Bots reach full strength at 1000 · the ladder ends at ')+PEAK}</small>`}</div>`;
 }
 function rankBar(from=null,full=false){
   const a=levelAt(xp), b=from===null?a:levelAt(from), pct=v=>clamp(v.into/v.need*100,0,100).toFixed(1);
@@ -4725,11 +4735,11 @@ function drop(kind){
 }
 function call(kind){
   const b=bots.find(b=>b.out);if(!b)return say(tx('บอตครบ 4 ตัวแล้ว','4 bots max'));
-  const f=heading(), at=pl.pos.clone().addScaledVector(f,5), c=openCell(clamp(at.x,-R+1.5,R-1.5),clamp(at.z,-R+1.5,R-1.5));
+  const doll=kind==='dummy'||kind==='striker', f=heading(), at=pl.pos.clone().addScaledVector(f,kind==='striker'?1.7:doll?2.4:5), c=openCell(clamp(at.x,-R+1.5,R-1.5),clamp(at.z,-R+1.5,R-1.5),pl.pos.y);
   if(!hunters.length)buildGrid();
-  b.out=false;b.t.group.visible=true;b.pos.set(cx(c),0,cz(c));b.v.set(0,0,0);b.yaw=pl.yaw+Math.PI;
-  Object.assign(b,{dummy:kind==='dummy',blind:false,path:null,commit:null,perch:null,leapAt:null,rip:null,goDoor:null,dodgeHole:null,prey:null,think:0,doorCd:1,trickT:kind==='dummy'?1e9:1,stun:kind==='dummy'?1e9:0,whip:0,swing:0,reel:kind==='hunter'?1:0,numb:0,rage:0,fear:99,freeT:0,parryT:0,parryCd:0,askT:0,habit:Object.keys(HABITS)[Math.floor(Math.random()*3)],zig:1,landT:0,hopT:0,stuck:0});
-  if(kind==='hunter')enlist(b);else paint(b,false);
+  b.out=false;b.t.group.visible=true;b.pos.set(cx(c),0,cz(c));if(doll){const box=obstacles(),free=q=>!box.some(o=>o.max.y>q.y+.25&&o.min.y<q.y+1.7&&q.x>o.min.x-.4&&q.x<o.max.x+.4&&q.z>o.min.z-.4&&q.z<o.max.z+.4)&&Math.abs(q.x)<R-.45&&Math.abs(q.z)<R-.45;for(let d=1;d>.55;d-=.15){const q=pl.pos.clone().lerp(at,d);if(free(q)){b.pos.copy(q);break}}}b.home=b.pos.clone();b.v.set(0,0,0);b.yaw=pl.yaw+Math.PI;
+  Object.assign(b,{dummy:doll,blind:false,path:null,commit:null,perch:null,leapAt:null,rip:null,goDoor:null,dodgeHole:null,prey:null,think:0,doorCd:1,trickT:doll?1e9:1,stun:doll?1e9:0,nextHit:clock+1.4,whip:0,swing:0,reel:kind==='hunter'?1:0,numb:0,rage:0,fear:99,freeT:0,parryT:0,parryCd:0,askT:0,habit:Object.keys(HABITS)[Math.floor(Math.random()*3)],zig:1,landT:0,hopT:0,stuck:0});
+  if(kind==='hunter')enlist(b);else if(kind==='striker'){enlist(b);if(!hunts(b)){b.out=true;b.dummy=false;b.t.group.visible=b.t.ghost.visible=false}else if(hunts(pl))say(tx('คุณเป็นผู้ล่าอยู่ เปลี่ยนเป็นเหยื่อก่อนถึงจะซ้อมแพรี่ได้','You are a hunter. Be prey to practise the parry'));else say(tx('มันจะฟาดทุก 2 วิ กด F ให้ตรงจังหวะ','It strikes every 2 seconds. Hit F in time'))}else paint(b,false);
 }
 function enlist(a){
   if(hunts(a)||hunters.length>1)return hunters.length>1&&say(tx('ผู้ล่าได้ 2 คน','2 hunters max'));
@@ -4743,7 +4753,7 @@ function drawSand(){
   const free=mode==='free';document.body.classList.toggle('free',free);if(!free)sand.open=false;
   $('sandbtn').textContent='['+keyName('KeyB')+'] Sandbox';$('sand').style.display=free&&sand.open?'block':'none';if(!free||!sand.open)return;
   const b=(id,label,on)=>`<button data-sand="${id}" class="${on?'on':''}">${label}</button>`, row=(t,l)=>`<h3>${t}</h3><div>${l.join('')}</div>`;
-  $('sand').innerHTML=row(tx('เรียกบอต','Spawn bots'),[b('runner',tx('เหยื่อ','Prey')),b('hunter',tx('ผู้ล่า','Hunter')),b('dummy',tx('หุ่นซ้อม','Dummy')),b('nobots',tx('ลบบอต','Clear')),b('kill',tx('ฟาดหุ่น = ท่าปิดฉาก','Finish dummies'),sand.kill)])
+  $('sand').innerHTML=row(tx('เรียกบอต','Spawn bots'),[b('runner',tx('เหยื่อ','Prey')),b('hunter',tx('ผู้ล่า','Hunter')),b('dummy',tx('หุ่นเหยื่อ (ซ้อมฟาด)','Prey dummy (whip it)')),b('striker',tx('หุ่นผู้ล่า (ซ้อมแพรี่)','Hunter dummy (parry it)')),b('nobots',tx('ลบบอต','Clear')),b('kill',tx('ฟาดหุ่น = ท่าปิดฉาก','Finish dummies'),sand.kill)])
     +row(tx('คุณเป็น','You are'),[b('me',tx('เหยื่อ','Prey'),!hunts(pl)),b('me2',tx('ผู้ล่า','Hunter'),hunts(pl))])
     +row(tx('เสกของ','Spawn items'),[b('crate',tx('ลัง','Crate')),b('slab',tx('แผ่น','Slab')),b('beam',tx('คาน','Beam')),b('pebble',tx('ก้อนเล็ก','Pebble')),b('noitems',tx('ลบของ','Clear'))])
     +row(tx('แมพ','Map'),MAPS.map((m,i)=>b('map'+i,m.name,mapNow===i)).concat(b('dark',tx('ไฟดับ','Lights out'),sand.dark)))
@@ -4752,7 +4762,7 @@ function drawSand(){
 }
 function toy(id){
   if(CRATES[id])drop(id);
-  else if(['runner','hunter','dummy'].includes(id))call(id);
+  else if(['runner','hunter','dummy','striker'].includes(id))call(id);
   else if(id==='nobots')clearBots();
   else if(id==='me'){if(hunts(pl))role()}else if(id==='me2'){if(!hunts(pl))role()}
   else if(id==='noitems'){const s={...sand},d_=bots.map(b=>b.dummy);tidy();bots.forEach((b,i)=>b.dummy=d_[i]);Object.assign(sand,{keep:s.keep,moon:s.moon,pace:s.pace,open:s.open,made:[]});G=s.moon?3:14}
@@ -4797,7 +4807,7 @@ $('set').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(
   const t=REC.text(),ok=()=>b.textContent=tx('คัดลอกแล้ว วางส่งได้เลย','Copied, paste it to us');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{document.execCommand('copy');ok()}catch(_){}x.remove()})});
 $('set').addEventListener('click',e=>{const b=e.target.closest('[data-gfx]');if(!b)return;e.preventDefault();tune.gfx=+b.dataset.gfx;keepTune();gauge();ups=0;for(const x of b.parentNode.children)x.classList.toggle('pick',x===b);b.closest('label').querySelector('small').textContent=tx('ตอนนี้ ','now ')+Math.round(sharp/Math.min(1,devicePixelRatio)*100)+'%'});
 $('set').addEventListener('input',e=>{const k=e.target.dataset.tune;if(!k)return;tune[k]=+e.target.value;$('n-'+k).textContent=tune[k];if(k==='fov'){fov=camera.fov=lens();camera.updateProjectionMatrix()}mix();keepTune()});
-for(const [k,on] of [['pointerdown',1],['pointerup',0],['pointercancel',0],['focusout',0]])$('set').addEventListener(k,e=>{if(!on||e.target.dataset.tune==='fov')$('set').classList.toggle('see',!!on)});
+for(const [k,on] of [['pointerdown',1],['pointerup',0],['pointercancel',0],['focusout',0]])$('set').addEventListener(k,e=>{if(!on||['fov','glow'].includes(e.target.dataset.tune))$('set').classList.toggle('see',!!on)});
 $('set').addEventListener('change',e=>{
   const d=e.target.dataset;
   if(d.flip==='guide')setGuide(e.target.checked);
@@ -4948,12 +4958,17 @@ function present(dt){
 }
 /* final pass: fade the colours, except what was marked red */
 let veilK=0;
+const flat_=(frag,o)=>{const m=new THREE.ShaderMaterial(Object.assign({transparent:true,depthTest:false,depthWrite:false,blending:THREE.CustomBlending,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,uniforms:{k:{value:new THREE.Vector2()}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform vec2 k;void main(){gl_FragColor=vec4(vec3('+frag+'),1.);}'},o));Object.defineProperty(m,'onBeforeCompile',{get:()=>AS_IS,set(){}});return m};
+const gainMat=flat_('k.x',{blendSrc:THREE.DstColorFactor,blendDst:THREE.OneFactor}), liftMat=flat_('k.y',{blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor});liftMat.uniforms=gainMat.uniforms;
 const veilScene=new THREE.Scene(), veilCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1), veilMat=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{k:{value:0}},
   vertexShader:'varying vec2 at;void main(){at=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:'uniform float k;varying vec2 at;void main(){float r=length(at)*.70711,a=0.;vec4 c=r<.82?vec4(vec3(26.,0.,0.)/255.,.55*clamp((r-.46)/.36,0.,1.)):mix(vec4(26./255.,0.,0.,.55),vec4(8./255.,0.,0.,.9),clamp((r-.82)/.18,0.,1.));gl_FragColor=vec4(c.rgb,c.a*k);}'});
-{Object.defineProperty(veilMat,'onBeforeCompile',{get:()=>AS_IS,set(){}});const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),veilMat);m.frustumCulled=false;veilScene.add(m)}
+const veilMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),veilMat);
+{Object.defineProperty(veilMat,'onBeforeCompile',{get:()=>AS_IS,set(){}});veilMesh.frustumCulled=false;veilScene.add(veilMesh)}
+const gainMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),gainMat), liftMesh=new THREE.Mesh(gainMesh.geometry,liftMat);for(const m of [gainMesh,liftMesh]){m.frustumCulled=false;m.visible=false;veilScene.add(m)}
 function finish(){
   renderer.setRenderTarget(null);renderer.render(scene,camera);
+  if(tune.glow!==100){const up=tune.glow>100,k=tune.glow/100;gainMat.blendDst=up?THREE.OneFactor:THREE.ZeroFactor;gainMat.blendSrc=up?THREE.DstColorFactor:THREE.DstColorFactor;gainMat.uniforms.k.value.set(up?(k-1)*1.25:k*k,up?(k-1)*.022:0);const was=renderer.autoClear;renderer.autoClear=false;gainMesh.visible=true;veilMesh.visible=false;renderer.render(veilScene,veilCam);if(up){liftMesh.visible=true;gainMesh.visible=false;renderer.render(veilScene,veilCam)}gainMesh.visible=liftMesh.visible=false;veilMesh.visible=true;renderer.autoClear=was}
   if(veilK>.01){veilMat.uniforms.k.value=veilK;const was=renderer.autoClear;renderer.autoClear=false;renderer.render(veilScene,veilCam);renderer.autoClear=was}
 }
 
