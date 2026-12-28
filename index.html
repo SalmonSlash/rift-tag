@@ -1603,7 +1603,9 @@ function chPut(i){
 }
 function chQuick(stood){
   if(!chMay('quick'))return chFizz();
-  const hit=trace().hit,dir=(pl.moving&&pl.walk?pl.walk:heading()).clone(),near=portals[2*active],was=near.off;let flip=flipped();if(plainDoors()&&!stood)stood=flip=true;
+  const hit=trace().hit,dir=(pl.moving&&pl.walk?pl.walk:heading()).clone(),near=portals[2*active],was=near.off;
+  if(ch.def.side&&!(pl.moving&&dir.dot(heading())<.75))return chFizz(hit);      /* this room is about the feet going one way and the eyes another */
+  let flip=flipped();if(plainDoors()&&!stood)stood=flip=true;
   near.off=true;const ok=chPlace(2*active+1,hit,stood,flip);near.off=was;if(!ok)return chFizz(hit);
   const n=dir.clone().negate(),at=launch(dir,near);
   /* looking through a door while you open the next: the new one comes up on your side of it, not behind it */
@@ -4761,6 +4763,16 @@ function pupil(x,z,hunter){
 }
 /* ---------- the rooms themselves. First seven: one new thing each. Then seven where it has to be done well ---------- */
 const NUM_=(C,z=9.2,side=-1)=>{const x=side<0?C.bounds[0]+.02:C.bounds[1]-.02;C.sign(x,(C.numY||FL)+2.2,z,3.8,chNumber,side<0?'x+':'x-',true)};
+/* seen from above: the eyes go up to the wall, the feet go to the side, and that is where the door stands */
+function chSide(g,k,d){
+  const X=256-d*96,D=256+d*92,y=268;P_.pale(g,X-62,112,124,16);
+  g.save();const v=g.createLinearGradient(0,y,0,128);v.addColorStop(0,'rgba(255,226,166,.42)');v.addColorStop(1,'rgba(255,226,166,.06)');g.fillStyle=v;g.beginPath();g.moveTo(X,y-16);g.lineTo(X-44,130);g.lineTo(X+44,130);g.fill();g.restore();
+  P_.path(g,[[X,y-34],[X,136]],{w:4,a:.8});
+  if(k>0){g.save();g.fillStyle=BLUE_;g.fillRect(D-6,y-46,12,92);g.fillStyle=GOLD_;g.fillRect(X-46,126,92,12);g.restore()}
+  const px=k===2?D-d*34:X;g.save();g.fillStyle='#ffd27a';g.beginPath();const a=X+d*44,b=D-d*20;g.moveTo(a,y-9);g.lineTo(b-d*30,y-9);g.lineTo(b-d*30,y-27);g.lineTo(b,y);g.lineTo(b-d*30,y+27);g.lineTo(b-d*30,y+9);g.lineTo(a,y+9);g.fill();
+  g.fillStyle=INK;g.beginPath();g.arc(px,y,25,0,7);g.fill();g.fillStyle='#141615';g.beginPath();g.arc(px,y-13,9,0,7);g.fill();g.restore();
+  if(touchy()){g.save();g.strokeStyle=INK;g.lineWidth=5;g.beginPath();g.arc(196,58,40,0,7);g.stroke();g.fillStyle=INK;g.beginPath();g.arc(196+d*30,58,20,0,7);g.fill();g.restore()}else P_.key(g,196,58,keyName(d>0?'KeyD':'KeyA'),true);
+  P_.plus(g,262,58);P_.press(g,326,58,'Mouse1',k===1)}
 /* one picture: you, a standing door, and the way you come out of it. The arrow is the whole lesson */
 function chTurn(g,k,on){
   P_.ground(g,16,496,322);P_.who(g,82,320,120,{up:1});P_.door(g,on?250:330,320,190,GOLD_,on?1:-1);P_.sheet(g,on?250:330,320,190);
@@ -4768,15 +4780,20 @@ function chTurn(g,k,on){
   g.moveTo(x0+m,y-17);g.lineTo(x1-d*52+m,y-17);g.lineTo(x1-d*52+m,y-46);g.lineTo(x1+m,y);g.lineTo(x1-d*52+m,y+46);g.lineTo(x1-d*52+m,y+17);g.lineTo(x0+m,y+17);g.fill();g.restore();
   P_.press(g,190,68,on?'KeyE':'KeyQ',true);P_.plus(g,260,68);P_.press(g,326,68,'Mouse1',k%2===0)}
 const LESSONS=[
-  /* 1 walk, look, jump: a step too high to walk up, then a gap */
+  /* 1 walk, look, jump, run: a step too high to walk up, a gap a jump clears (2.8 m walking), and one only a running jump does (4.7 m) */
   {id:'t1',may:[],make(C){
-    C.hall(-4,4,-11,13.5,FL+6,0);C.floor(-4,4,5,13.5);C.floor(-4,4,1.5,5,FL+.85,{lip:'z0z1'});C.floor(-4,4,-11,-1.8,FL,{lip:'z1'});NUM_(C,6.2,1);
+    C.hall(-4,4,-13,13.5,FL+6,0);C.floor(-4,4,5,13.5);C.floor(-4,4,1.5,5,FL+.85,{lip:'z0z1'});C.floor(-4,4,-5,-.7,FL,{lip:'z0z1'});C.floor(-4,4,-13,-8.9,FL,{lip:'z1'});NUM_(C,6.2,1);
     C.stele(-2.35,6.6,(g,k)=>{
       if(touchy()){g.strokeStyle=INK;g.lineWidth=5;g.beginPath();g.arc(120,120,64,0,7);g.stroke();g.fillStyle=INK;g.beginPath();g.arc(120+[0,18,0][k],120-[30,18,34][k],28,0,7);g.fill();P_.path(g,[[330,120],[410,120]],{dash:0});P_.path(g,[[310,120],[230,120]],{dash:0})}
       else{const on=[0,0,3][k];P_.key(g,130,62,keyName('KeyW'),true);[['KeyA',62],['KeyS',130],['KeyD',198]].forEach(([a,x])=>P_.key(g,x,136,keyName(a),false));P_.mouse(g,380,100,3,false);P_.path(g,[[425,100],[470,100]],{dash:0});P_.path(g,[[335,100],[290,100]],{dash:0})}
       P_.ground(g,30,482,322,0);P_.who(g,[100,230,370][k],320,120,{run:1,lean:.08});P_.path(g,[[[150,280,420][k],285],[[190,320,455][k],285]])},2.7);
     C.stele(2.5,3.1,(g,k)=>{P_.ground(g,20,250,300);P_.ground(g,372,500,300);P_.path(g,[[190,170],[310,40],[425,200]]);P_.who(g,[150,305,440][k],[298,172,298][k],120,{lean:[0,.14,0][k],run:k===1?1:0});P_.press(g,82,82,'Space',k!==2)},2.6,FL+1.25);
-    C.ghost=[[0,0,FL,10],[1.4,0,FL,6],[2,0,FL+.85,4.2,.7],[2.8,0,FL+.85,1.8],[3.6,0,FL,-2.6,1],[4.8,0,FL,-8]];C.spawn=[0,FL,12]}},
+    C.stele(-2.5,-4.75,(g,k)=>{P_.ground(g,14,150,300);P_.ground(g,382,500,300);
+      if(touchy()){g.strokeStyle=INK;g.lineWidth=5;g.beginPath();g.arc(150,76,46,0,7);g.stroke();g.fillStyle=INK;g.beginPath();g.arc(150,38,22,0,7);g.fill()}
+      else{P_.key(g,96,72,keyName('ShiftLeft'),true);P_.plus(g,176,72);P_.key(g,236,72,keyName('KeyW'),true)}
+      P_.plus(g,touchy()?250:296,72);P_.press(g,touchy()?340:390,72,'Space',k===1);P_.path(g,[[140,196],[270,60+70],[408,206]]);
+      const x=[96,272,430][k],y=[298,206,298][k];g.save();g.strokeStyle=INK;g.lineWidth=5;g.globalAlpha=.7;for(const d of [30,56,82]){g.beginPath();g.moveTo(x-34,y-d);g.lineTo(x-34-(k===2?26:52),y-d);g.stroke()}g.restore();P_.who(g,x,y,112,{run:1,lean:.2})},2.4);
+    C.ghost=[[0,0,FL,10],[1.4,0,FL,6],[2,0,FL+.85,4.2,.7],[2.8,0,FL+.85,1.8],[3.5,0,FL,-1.6,.8],[4.0,0,FL,-4.7],[4.7,0,FL,-9.3,1],[5.6,0,FL,-12.4]];C.spawn=[0,FL,12]}},
   /* 2 a pair of doors that is already there, and a gap nobody can jump */
   {id:'t2',may:[],make(C){
     C.hall(-5,5,-12,13.5,FL+6,2.3);C.floor(-5,5,5,13.5,FL,{lip:'z0'});C.floor(-5,5,-12,-4,FL,{lip:'z1'});NUM_(C,3);
@@ -4804,19 +4821,25 @@ const LESSONS=[
       P_.press(g,250,66,'Mouse1',k!==2)},3.1);
     C.stele(3.4,-6.35,(g,k)=>{P_.ground(g,16,250,330);P_.ground(g,300,500,190);P_.pale(g,474,30,24,162);if(k===0){P_.who(g,80,328,112,{up:1});P_.aim(g,118,258,446,112)}else{P_.door(g,170,328,150,BLUE_,-1);P_.door(g,458,188,150,GOLD_,-1);P_.who(g,k===1?96:400,k===1?328:188,112,{run:1,f:k===1?1:-1})}P_.press(g,60,70,'Mouse1',k!==2)},2.7);
     C.ghost=[[0,-1,FL,10],[1.2,-1.6,FL,8.4,0,'cut'],[1.25,-3.5,FL,-4],[2.2,-3,FL,-2],[3.4,-3,FL,-3.2,0,'cut'],[3.45,-2.6,U,-11.6],[4.2,-1,U,-9.4],[5.2,3,U,-11.4]];C.gd=[[.6,2.2,-1.5,FL+1.4,8.2,0],[.6,2.2,-3.5,FL+1.4,-4.4,0],[2.8,4.4,-3,FL+1.4,-3.4,0],[2.8,4.4,-2.6,U+2,-11.9,0]]}},
-  /* 5 a membrane stops you but holds a standing door. Behind it there is only a drop: Q, the door looks back at you and you come out this side */
+  /* 5 the near door comes up where your feet are going, not where you look: eyes on the far side, step sideways, click. Once to the right, once to the left */
+  {id:'t4s',may:['quick'],side:1,make(C){
+    C.hall(-6,6,-14,13.5,FL+6,3);C.floor(-6,6,5.5,13.5,FL,{lip:'z0'});C.floor(-6,6,-4.2,-.6,FL,{lip:'z0z1'});C.floor(-6,6,-14,-10.4,FL,{lip:'z1'});NUM_(C,4.2);
+    C.box(-4.9,-2.1,FL,FL+3.25,-4.2,-3.7,{});C.panel('z+',-3.7,-3.5,2.7);C.panel('z+',-14,-2.2,2.7);
+    C.stele(3.2,5.75,(g,k)=>chSide(g,k,1),2.6);C.stele(4.2,-3.95,(g,k)=>chSide(g,k,-1),2.6);
+    C.ghost=[[0,-3.6,FL,10],[.8,-3.4,FL,10],[1.8,-.9,FL,10,0,'cut'],[1.85,-3.5,FL,-3.2],[2.8,1.6,FL,-2],[3.7,-.6,FL,-2,0,'cut'],[3.75,-2.2,FL,-13.4],[5,3,FL,-13]];C.gd=[[1,2.6,-.7,FL+1.4,10,-Math.PI/2],[1,2.6,-3.5,FL+1.4,-3.5,0],[3,4.4,-.8,FL+1.4,-2,Math.PI/2],[3,4.4,-2.2,FL+1.4,-13.8,0]]}},
+  /* 6 a membrane stops you but holds a standing door. Behind it there is only a drop: Q, the door looks back at you and you come out this side */
   {id:'t5',may:['put','quick'],skip:()=>plainDoors(),make(C){
     C.hall(-5,5,-12,14.5,FL+6,3.2);C.floor(-5,5,8.4,14.5,FL,{lip:'z0'});C.floor(-5,5,-1.4,1.6,FL,{lip:'z1'});C.floor(1.6,5,-12,-1.4,FL);NUM_(C,5);
     C.arch('z',-1.3,-2.6);C.ward(-5,-.9,FL-.25,FL+3.2,-1.95,-1.9,0,false);C.kills.push([-5,-.9,-3,-1.43]);C.glass(1.5,1.6,FL-.25,FL+3.22,-12,-1.4,1);
     C.stele(2.6,8.6,(g,k)=>chTurn(g,k,0),1.6);
     C.ghost=[[0,-.6,FL,12.4],[1.2,-1.6,FL,10.4,0,'cut'],[1.25,-2.6,FL,-1],[2.2,-1.2,FL,.3],[3.2,3.2,FL,-1],[4.8,3.2,FL,-11.4]];C.gd=[[.6,2.2,-1.7,FL+1.4,10.1,0],[.6,2.2,-2.6,FL+1.4,-1.2,0]]}},
-  /* 5b the other way about: the drop is on this side. E, the door looks away from you and you come out going on */
+  /* 7 the other way about: the drop is on this side. E, the door looks away from you and you come out going on */
   {id:'t5e',may:['put','quick'],skip:()=>plainDoors(),make(C){
     C.hall(-5,5,-12,14.5,FL+6,-2.6);C.floor(-5,5,8.4,14.5,FL,{lip:'z0'});C.floor(-5,5,-12,-1.2,FL,{lip:'z1'});NUM_(C,5);
     C.arch('z',-1.1,0);
     C.stele(2.6,8.6,(g,k)=>chTurn(g,k,1),1.6);
     C.ghost=[[0,-.6,FL,12.4],[1.2,-1.2,FL,10.4,0,'cut'],[1.25,0,FL,-1.6],[2.4,-1,FL,-5],[4,-2.6,FL,-11.4]];C.gd=[[.6,2.2,-1.3,FL+1.4,10.1,0],[.6,2.2,0,FL+1.4,-1.2,Math.PI]]}},
-  /* 6 a corridor, a hunter, red thread tied to it. No way round, nothing takes a door: parry */
+  /* 8 a corridor, a hunter, red thread tied to it. No way round, nothing takes a door: parry */
   {id:'t6',may:['put','quick'],make(C){
     C.hall(-4,4,-12,13.5,FL+5.2,0,FL,{glow:.9});C.floor(-4,4,-12,13.5);C.box(-4,-1.6,FL,FL+5.2,-12,5.5,{shell:1});C.box(1.6,4,FL,FL+5.2,-12,5.5,{shell:1});NUM_(C,8.2,1);
     C.red=C.ward(-1.6,1.6,FL,FL+3.2,-5.05,-5,0);for(const s of [-1,1])C.box(s*1.6-(s>0?.12:0),s*1.6+(s<0?.12:0),FL,FL+3.3,-5.12,-4.93,{k:5});C.box(-1.6,1.6,FL+3.2,FL+3.32,-5.12,-4.93,{k:5});
@@ -4825,7 +4848,7 @@ const LESSONS=[
     C.ghost=null},
     start(C){const h=V(0,FL,-2.6);C.n=stats.parry||0;C.b=chGuest(0,-2.6,true,(b,dt)=>{if(C.s.won){b.numb=9;C.s.k=(C.s.k||0)+dt}chWarden(b,dt,h,p=>p.z<4.6&&p.z>-5&&!C.s.won,3.0,.5)})},
     tick(C){if(!C.s.won&&(stats.parry||0)>C.n){C.s.won=1;chStep();setSwitch(0,false);C.red.gone=true;C.red.m.userData.solid.set(V(0,-9,0),V(0,-9,0))}}},
-  /* 7 now you hunt. It runs its beat across the drop: open a door beside it and strike. Nothing else opens the way out */
+  /* 9 now you hunt. It runs its beat across the drop: open a door beside it and strike. Nothing else opens the way out */
   {id:'t7',may:['put','quick'],hunter:1,make(C){
     C.hall(-7.5,7.5,-12,13.5,FL+6,4.8,FL,{shut:1,count:1});C.floor(-7.5,7.5,6.4,13.5,FL,{lip:'z0'});C.floor(-7.5,7.5,-12,-1.2,FL,{lip:'z1'});NUM_(C,3,1);
     C.panel('z+',-12,-1.6,6.4);
@@ -4935,7 +4958,7 @@ function chParry(g,k,rift_=false){
   P_.press(g,130,86,'KeyF',k===1);
 }
 const used={stand:0,beyond:0,flip:0,sent:0};
-const BASIC=[0,1,2,3,4,5,6,7], FINER=[8,9,10,11,12,13,14];let course=BASIC;
+const BASIC=[0,1,2,3,4,5,6,7,8], FINER=[9,10,11,12,13,14,15];let course=BASIC;
 let cleared=null;
 function learn(n=0,which=null){REC.step('lesson');
   if(which)course=which;
