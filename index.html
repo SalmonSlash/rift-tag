@@ -2370,7 +2370,7 @@ function tickWant(dt){if(!want)return;if(pl.dead||(want.t-=dt)<=0){want=null;ret
 const loopPair=()=>{const h=hops.filter(x=>x[2]&&clock-x[0]<1.4),n=h.length;return !pl.ground&&n>1&&h[n-1][1]===h[n-2][1]&&mine().includes(h[n-1][1])&&paired(portals[2*h[n-1][1]])?h[n-1][1]:undefined};
 function carry_(i){
   if(inCham()||pl.reel>0)return false;
-  const L=loopPair(),k=L!==undefined?L:freeNow()||early(()=>{})?undefined:mine().filter(k=>lockT[k]>.2&&paired(portals[2*k])).sort((a,b)=>lockT[b]-lockT[a])[0];want=null;
+  const L=loopPair(),k=L;
   if(k===undefined)return false;
   let q=portals[2*k+i];if(L!==undefined)q=[q,q.other].find(isCeil)||q;
   if(travellers.some(t=>t.through===q&&t!==pl.t))return false;
@@ -2378,7 +2378,7 @@ function carry_(i){
   q.off=true;syncDoors();const hit=trace().hit,ok=!!hit&&!hit.sky&&(upright()?stand(q.i,hit):place(q.i,hit));
   if(!ok){[q.host,q.free,q.back,q.hatch,q.flip,q.by,q.sig,q.open,q.was,q.warned,q.born]=was;q.off=false;setDoor(q,...at);q.prevP.copy(q.p);syncDoors();[toast.text,toast.t]=said;return false}
   if(L!==undefined){q.sig=0;q.was=true;q.open=1;syncDoors()}
-  hfT=0;mark('carry');sound('door');if(!carry_.told){carry_.told=1;say(tx('คลิก = ย้ายประตูที่เปิดอยู่','Click = move your open door'))}
+  hfT=0;mark('carry');sound('door');
   return true;
 }
 function put(i){
