@@ -1405,7 +1405,7 @@ function raiseWood(){
 
 /* =====================================================================
    The chambers: fourteen small rooms, each shaped so that one move is the only way through. Nothing in them is written, only painted.
-   Everything solid is a box. Ribbed iron refuses a door, pale plaster takes one. The walking floor is at F; below it is a drop that puts you back at the door you came in by.
+   Everything solid is a box. Plain grey panel refuses a door, pale plaster takes one. The walking floor is at F; below it is a drop that puts you back at the door you came in by.
    ===================================================================== */
 const LABSIZE=[24,13.5], CHAM='cham', inCham=()=>mapNow===CHAM;MAPS[CHAM]={name:'Chamber',cham:true};      /* not one of the numbered maps, so nothing else ever deals it out */
 const FL=4, SW=8, chTime={value:0},chSet=()=>({pallor,off:{value:new THREE.Vector3()},time:chTime,lamp:{value:new Float32Array(SW)},on:{value:new Float32Array(SW).fill(1)},sweep:{value:0},pulse:{value:0},shot:{value:0},art:{value:null},own:{value:1},row:{value:new THREE.Vector4()},rows:{value:new THREE.Vector4()}}), chPool=[{U:chSet(),M:{}},{U:chSet(),M:{}}];
@@ -1415,27 +1415,27 @@ const CH_GRADE=PLAINGRADE+'gl_FragColor.rgb+=(fract(52.9829189*fract(dot(gl_Frag
 const chVert='attribute vec4 fc;attribute vec2 kd;attribute vec3 lt;varying vec4 fv;varying vec2 kv;varying vec3 w,nn,lv;uniform vec3 off;void main(){fv=fc;kv=kd;lv=lt;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz-off;nn=normal;gl_Position=projectionMatrix*viewMatrix*q;}';
 const chSolid=`precision highp float;uniform float pallor,time,own;uniform vec3 off;uniform vec4 row,rows;uniform float lamp[${SW}];varying vec4 fv;varying vec2 kv;varying vec3 w,nn,lv;${CH_NOISE}
   void main(){
-    float k=floor(kv.x+.5),far=length(w+off-cameraPosition);vec3 v=(cameraPosition-off-w)/max(far,.001),n=normalize(nn),L=lv*own,c;vec2 q=fv.xy,h=fv.zw,e=h-abs(q);float m=min(e.x,e.y),a=fwidth(m)+1e-4;
+    float k=floor(kv.x+.5),far=length(w+off-cameraPosition);vec3 v=(cameraPosition-off-w)/max(far,.001),n=normalize(nn),L=lv*own,c;L/=1.+.55*max(0.,max(L.r,max(L.g,L.b))-.72);vec2 q=fv.xy,h=fv.zw,e=h-abs(q);float m=min(e.x,e.y),a=fwidth(m)+1e-4;
     if(k<1.5){                                                             /* plaster: takes a door */
       float g=N(w.xz*1.7+w.y*1.3)*.6+N((w.xy+w.zz)*6.)*.25+N((w.zy+w.xx)*21.)*.15;c=vec3(1.04,.93,.72)*(.90+.14*g);
       float line=smoothstep(a*1.4+.012,.012,abs(m-.13));c=mix(c,vec3(.78,.47,.12),line);c*=mix(.80,1.,smoothstep(0.,.10,m));c*=L*(n.y>.5?.72:1.);c+=vec3(1.,.88,.62)*.16;
     }else if(k<2.5&&(w.y>rows.x||n.y<-.5&&w.y>rows.x-1.)){                 /* above the line, and overhead: smooth warm stone, out of reach of any aim worth taking */
       float up_=step(.5,abs(n.y));vec2 t=mix(vec2(w.x+w.z,w.y-rows.x),w.xz,up_);float z_=t.x/4.+.5*up_,f=abs(fract(z_)-.5),s=1.-smoothstep(.494-fwidth(z_),.5,f)*.38*(1.-up_);
-      c=vec3(.80,.815,.82)*(.88+.10*N(t*vec2(.55,.8))+.10*N(t*vec2(2.2,.35)+7.)+.05*N(t*9.))*s*mix(1.,.86,up_);if(abs(n.y)<.5)c=mix(vec3(.80,.52,.18),c,smoothstep(.05,.05+fwidth(w.y)*1.5,w.y-rows.x));c*=L;
-    }else if(k<2.5){                                                       /* ribbed iron: refuses */
-      float x=abs(n.y)>.5?q.y:q.x,p=x*3.6,fade=clamp(.30/fwidth(p),0.,1.),r=sin(p*6.2832);float shade=mix(1.,.62+.38*smoothstep(-.75,.5,r),fade),lip=pow(max(0.,sin(p*6.2832+1.1)),6.)*fade;
-      float seam=smoothstep(.03,.012,abs(fract(q.y/2.4+.5)-.5)*2.4);c=vec3(.70,.73,.75)*(.92+.10*N(w.xy*.9+w.zz*.7))*shade*(1.-.55*seam);c=c*L*1.05+vec3(.30,.31,.32)*lip*(L.r+L.g)*.18;
+      c=vec3(.87,.865,.84)*(.93+.04*N(t*vec2(.55,.8)))*s*mix(1.,.86,up_);if(abs(n.y)<.5)c=mix(vec3(.80,.52,.18),c,smoothstep(.05,.05+fwidth(w.y)*1.5,w.y-rows.x));c*=L;
+    }else if(k<2.5){                                                       /* grey panel: refuses */
+      vec2 t=abs(n.y)>.5?w.xz:vec2(w.x+w.z,q.y);vec2 z=t/2.4,f=abs(fract(z+.5)-.5)*2.4,fw=fwidth(t);float joint=max(1.-smoothstep(.012,.012+fw.x*1.5,f.x),1.-smoothstep(.012,.012+fw.y*1.5,f.y))*clamp(.05/max(fw.x,fw.y),0.,1.);
+      c=vec3(.62,.655,.68)*(.96+.03*N(t*.8)+.02*J(floor(z+.5)))*(1.-.26*joint)*L;
     }else if(k<3.5){                                                       /* floor: dark polished stone */
-      vec2 t=w.xz/1.6,f=abs(fract(t)-.5),fw=fwidth(t);float id=J(floor(t)),s=1.-smoothstep(.485-fw.x,.5,max(f.x,f.y));c=vec3(.56,.58,.59)*(.90+.12*id+.08*N(w.xz*3.))*mix(.72,1.,s);
+      vec2 t=w.xz/1.6,f=abs(fract(t)-.5),fw=fwidth(t);float id=J(floor(t)),s=1.-smoothstep(.485-fw.x,.5,max(f.x,f.y));c=vec3(.62,.625,.62)*(.92+.12*id+.08*N(w.xz*3.))*mix(.80,1.,s);
       float fr=pow(1.-clamp(v.y,0.,1.),4.);c=c*L+L*vec3(.60,.62,.64)*fr*.30*(.75+.25*id)*s;
       vec3 r=reflect(-v,n);if(r.y>.02){vec2 p=w.xz+r.xz*((rows.y-w.y)/r.y);float sf=.18+.05*length(p-w.xz),zz=(p.y-row.z)/row.w,dz=abs(fract(zz)-.5)*row.w;c+=vec3(1.,.93,.80)*smoothstep(row.y+sf,row.y-sf,abs(p.x-row.x))*smoothstep(1.05+sf,1.05-sf,dz)*step(0.,zz)*step(zz,rows.z)*(.05+.55*fr)*s*(.7+.3*id);}
-    }else if(k<4.5){float g=smoothstep(0.,.28,m);c=vec3(1.,.955,.86)*(1.02+.12*g);}      /* the lamps overhead */
+    }else if(k<4.5){float g=smoothstep(0.,.28,m);c=vec3(1.,.955,.86)*(.92+.06*g);}      /* the lamps overhead */
     else if(k<5.5){c=vec3(.74,.545,.28)*(L*.95+.16)+vec3(.9,.75,.5)*pow(1.-abs(dot(n,v)),3.)*.25*L;}   /* brass */
     else if(k<6.5){c=vec3(.085,.084,.080)*L;}
-    else if(k<7.5){c=mix(vec3(.96,.80,.52),vec3(1.05,.99,.88),smoothstep(-1.2,1.4,q.y))*(.92+.08*sin(time*1.3+w.z));}   /* behind the way out */
+    else if(k<7.5){c=mix(vec3(.96,.80,.52),vec3(1.,.93,.80),smoothstep(-1.2,1.4,q.y))*(.74+.08*sin(time*1.3+w.z));}   /* behind the way out */
     else{int i=int(kv.y+.5);float o=0.;for(int j=0;j<${SW};j++)if(j==i)o=lamp[j];float d=length(q/h);c=mix(vec3(.13,.115,.09),vec3(1.15,.90,.52),o)*(1.-.25*smoothstep(.4,1.,d))+vec3(.25,.18,.09)*(1.-o)*smoothstep(.72,.86,d);}
     if(k<6.5){float dn=smoothstep(${(FL-.05).toFixed(2)},${(FL-3.6).toFixed(2)},w.y);dn*=dn>0.&&k<1.5?.35:1.;c=mix(c,vec3(.035,.055,.075)+vec3(.03,.05,.06)*N(w.xz*.5+time*.05),dn);}
-    c=mix(c,vec3(.80,.83,.85),(1.-exp(-max(far-8.,0.)*.009)));c=c/(1.+.18*max(0.,dot(c,vec3(.33))-.75));
+    c=mix(c,vec3(.72,.74,.75),(1.-exp(-max(far-8.,0.)*.009)));c=c/(1.+.18*max(0.,dot(c,vec3(.33))-.75));
     gl_FragColor=vec4(c,1.);${CH_GRADE}}`;
 const chVeil=`precision highp float;uniform float pallor,time;uniform vec3 off;uniform float on[${SW}];varying vec4 fv;varying vec2 kv;varying vec3 w,nn,lv;${CH_NOISE}
   void main(){
@@ -1611,7 +1611,7 @@ function raiseCham(def){
   chU=ch.U;chTune(ch);chPlaceAt(ch,V());ch.root.visible=true;if(ch.gate)ch.gate.mesh.position.y=0;
   mapNow=CHAM;roomKey='';props=ch.props;tubes=new THREE.Group();tubes.add(ch.root);scene.add(tubes,...props);buildRoom();G=14;blindsOf=-1;
   chWarm();
-  sky.color.setHex(0xf6faff);sky.intensity=.95;sun.intensity=.35;neon.dim=false;scene.fog.color.setHex(0xb9c0c4);scene.fog.near=30;scene.fog.far=160;
+  sky.color.setHex(0xf6faff);sky.intensity=.80;sun.intensity=.35;neon.dim=false;scene.fog.color.setHex(0xb9c0c4);scene.fog.near=30;scene.fog.far=160;
 }
 
 /* ---------- doors in here: only plaster takes them, and a membrane takes one that is stood up with Q or E ---------- */
