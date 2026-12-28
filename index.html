@@ -2031,7 +2031,7 @@ const keyed=h=>h.replace(/<b>(WASD|Shift|Space|LMB|RMB|MMB|[VRQEFTX]|1–4)<\/b>
 const doorKey=b=>b===1?quick(upright()):put(b===2?1:0);
 const fire=(type,c)=>{const e=new KeyboardEvent(type,{code:c,cancelable:true});e.raw=true;dispatchEvent(e)};
 /* some have no wheel to click. Whoever uses C is told C from then on, everybody else never hears of it */
-let spareC=(()=>{try{return !!localStorage.getItem('portal-c')}catch(_){return false}})();
+const spareC=false;
 const quickWord=()=>spareC?tx('<b>กด C</b>','<b>press C</b>'):keyFor('Mouse1')==='Mouse1'?tx('<b>คลิกล้อเมาส์</b>','<b>click the wheel</b>'):tx('<b>กด '+keyName('Mouse1')+'</b>','<b>press '+keyName('Mouse1')+'</b>');
 const rookie=()=>life.games<3;
 const typing=e=>e.target&&e.target.tagName==='INPUT'&&!/range|checkbox/.test(e.target.type);
@@ -2039,8 +2039,7 @@ addEventListener('keydown',e=>{if(!typing(e))return;e.stopImmediatePropagation()
 addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?tx('ออกจากเต็มจอ','Exit full screen'):tx('เต็มจอ','Full screen')});
 addEventListener('input',e=>{if(e.target.id==='nick')try{localStorage.setItem('portal-name',tidyName(e.target.value))}catch(_){}});
 addEventListener('keydown',e=>{const c=codeOf(e);keys[c]=1;if(['Space','AltLeft','AltRight','Slash','Quote'].includes(e.code)&&e.target===document.body)e.preventDefault();if(e.repeat)return;
-  if(c==='KeyC'||c==='Mouse1'){const was=spareC;spareC=c==='KeyC';if(was!==spareC)try{localStorage.setItem('portal-c',spareC?'1':'')}catch(_){}}
-  if(c==='KeyF')useF();if(/^Digit[1-4]$/.test(c))toss(+c[5]-1);if(/^Mouse[012]$/.test(c)&&mode!=='menu')doorKey(+c[5]);if(c==='KeyC'&&mode!=='menu')doorKey(1);
+    if(c==='KeyF')useF();if(/^Digit[1-4]$/.test(c))toss(+c[5]-1);if(/^Mouse[012]$/.test(c)&&mode!=='menu')doorKey(+c[5]);if(c==='KeyC'&&mode!=='menu')doorKey(1);
   if(c==='KeyR'&&mode==='free'&&!hunts(pl))reset(inCity()||inWood());if(mode==='free'){if(c==='KeyB')openSand();}});
 addEventListener('keyup',e=>keys[codeOf(e)]=0);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
@@ -4946,10 +4945,13 @@ const LESSONS=[
     C.hall(-7.5,7.5,-12,13.5,FL+6,-4.6);C.floor(-7.5,7.5,6.2,13.5,FL,{lip:'z0'});C.floor(-7.5,-2,-12,-.8,FL,{lip:'z1x1'});NUM_(C,4.4,1);
     C.panel('x-',7.5,-3.8,2.6);C.panel('x+',-7.5,-3.8,2.6);C.glass(-7.5,2.4,0,FL+6,1.5,1.6,2);C.box(2.4,2.52,0,FL+6,1.44,1.66,{k:5});
     C.box(6.95,7.5,0,FL+3.35,-2.5,-2.3,{k:5,top:5});C.box(6.95,7.5,0,FL+3.35,-5.3,-5.1,{k:5,top:5});C.box(6.95,7.5,FL+3.15,FL+3.35,-5.1,-2.5,{k:5,top:5});C.box(6.95,7.5,0,FL-.25,-5.1,-2.5,{k:5,top:5});C.ward(6.98,7.02,FL-.25,FL+3.15,-5.1,-2.5,0,false);C.kills.push([6.72,7.6,-5.3,-2.3,FL-9,FL+3.2]);
-    C.spawn=[.3,FL,12.4];C.stele(0,6.9,(g,k)=>{P_.ground(g,16,150,310);P_.door(g,205,308,170,BLUE_,-1);P_.who(g,k===2?130:74,308,116,{up:k<2,run:k===2});
-      P_.pale(g,474,130,24,180);P_.ground(g,330,500,310);
-      if(k===1){P_.aim(g,110,238,450,212)}if(k===0){P_.path(g,[[110,238],[196,232]],{head:0,w:3.5});}if(k>0)P_.door(g,458,308,160,ROSE_,-1);if(k===2){P_.door(g,170,308,170,MINT_,-1);P_.who(g,404,308,116,{f:-1,run:1,a:.8})}
-      P_.press(g,196,64,'Mouse1',k===0);P_.path(g,[[240,64],[286,64]],{dash:0});P_.press(g,340,64,'Mouse1',k===1)},2.2);
+    C.spawn=[.3,FL,12.4];C.stele(.1,6.9,(g,k)=>{const Y=318,y=214,n=(x,t,on)=>{g.save();g.fillStyle=on?'#ffd27a':'rgba(241,235,220,.4)';g.font='700 34px Plex,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,64);g.restore()};
+      P_.ground(g,12,184,Y);P_.ground(g,226,338,Y);g.fillStyle='rgba(241,235,220,.55)';g.fillRect(190,118,14,206);P_.pale(g,208,150,16,168);P_.pale(g,490,150,14,168);
+      P_.thread(g,372,452,166,Y-6);P_.door(g,138,Y-2,158,k===2?MINT_:BLUE_,-1);if(k<2)P_.door(g,474,Y-2,158,BLUE_,-1);
+      if(k===0){P_.who(g,56,Y,112,{up:1});P_.path(g,[[90,y+40],[124,y+36]],{head:0,w:4})}
+      if(k===1){P_.who(g,56,Y,112,{up:1});g.save();g.strokeStyle='#ffd27a';g.fillStyle='#ffd27a';g.lineWidth=7;g.setLineDash([14,9]);g.beginPath();g.moveTo(90,y+34);g.lineTo(136,y+16);g.moveTo(466,y+12);g.lineTo(262,y);g.stroke();g.setLineDash([]);g.lineWidth=6;g.beginPath();g.arc(240,y,17,0,7);g.moveTo(240,y-28);g.lineTo(240,y+28);g.moveTo(212,y);g.lineTo(268,y);g.stroke();g.restore()}
+      if(k===2){P_.door(g,240,Y-2,158,MINT_,1);P_.who(g,298,Y,112,{run:1});P_.path(g,[[60,y+40],[116,y+40]],{dash:0,w:6})}
+      n(118,'1',k===0);P_.press(g,172,64,'Mouse1',k===0);n(308,'2',k===1);P_.press(g,362,64,'Mouse1',k===1)},2.6);
     C.ghost=[[0,2,FL,11],[1.4,3,FL,9.4],[3,3,FL,9.1],[3.6,3,FL,8.6,0,'cut'],[3.65,-7.1,FL,-3.8],[4.8,-4.6,FL,-6],[6,-4.6,FL,-11.4]];C.gd=[[.8,3.8,3.2,FL+1.4,7.6,.0],[.8,3.8,7.4,FL+1.4,-3.8,Math.PI/2],[2.2,4.4,3,FL+1.4,8.3,0],[2.2,4.4,-7.4,FL+1.4,-3.8,Math.PI/2]]}},
   /* 9 the island sinks under you: the second pair has to follow while the first still stands open */
   {id:'chain',name:'Double Warp',best:[8,16],make(C){
@@ -5013,15 +5015,15 @@ const LESSONS=[
       const n=(stats.parry||0)-C.n;if(n>s.hits){s.hits=n;chU.lamp.value[Math.min(1,n-1)]=1;sound('charged');chStep();if(n>=2){s.won=1;setSwitch(2,false);C.red.gone=true;C.red.m.userData.solid.set(V(0,-9,0),V(0,-9,0))}}}},
   /* 14 everything at once, with a wall of red thread at your back */
   {id:'escape',name:'Escape',best:[11,16],make(C){
-    C.hall(-4,4,-13,14.8,FL+6,0);C.floor(-4,4,10.4,14.8,FL,{lip:'z0'});C.floor(-4,4,.2,3.6,FL,{lip:'z0z1'});C.floor(-4,4,-13,-6.8,FL);NUM_(C,6.6);C.spawn=[0,FL,12.6];
+    C.hall(-4,4,-13,17.4,FL+6,0);C.floor(-4,4,10.4,17.4,FL,{lip:'z0'});C.floor(-4,4,.2,3.6,FL,{lip:'z0z1'});C.floor(-4,4,-13,-6.8,FL);NUM_(C,6.6);C.spawn=[0,FL,15.9];
     C.box(-3.6,-.8,FL,FL+3.2,.3,.6,{k:2,top:5});C.panel('z+',.6,-2.2,2.6);
     C.arch('z',-6.94,1.9);C.box(-4,.62,FL-.25,FL+3.22,-7.08,-6.8,{});C.box(3.18,4,FL-.25,FL+3.22,-7.08,-6.8,{});
-    C.red=C.ward(-4,4,FL,FL+3.2,-11.65,-11.6,0);C.run=C.ward(-4,4,FL-3,FL+6,14.9,15,1,false);C.run.runs=1;
-    C.sign(3.97,FL+2.1,8.2,2.6,(g,k)=>{P_.thread(g,20,k*20+60,60,310);P_.ground(g,90+0*k,170,300);P_.ground(g,230,310,300);P_.ground(g,370,500,300);P_.sheet(g,372,298,130);P_.who(g,[130,266,404][k],298,92,{run:1});P_.who(g,456,298,88,{horn:1,f:-1,a:k===2?1:.6});if(k===0)P_.door(g,166,298,120,BLUE_,-1);if(k===1)P_.door(g,304,298,120,MINT_,-1);
-      P_.press(g,150,70,'Mouse1',k===0);P_.press(g,270,70,'KeyE',k===1);P_.press(g,410,70,'KeyF',k===2)},'x-');
-    C.ghost=[[0,0,FL,12.4],[.8,-.6,FL,11.4,0,'cut'],[.85,-2.2,FL,1],[1.6,1,FL,2.4],[2.4,1.8,FL,1,0,'cut'],[2.45,1.9,FL,-7.4],[3.4,.6,FL,-9]];C.gd=[[.4,1.6,-.6,FL+1.4,11.2,0],[.4,1.6,-2.2,FL+1.4,.7,0],[1.9,3.2,1.8,FL+1.4,.7,0],[1.9,3.2,1.9,FL+1.4,-7,Math.PI]]},
+    C.red=C.ward(-4,4,FL,FL+3.2,-11.65,-11.6,0);C.run=C.ward(-4,4,FL-3,FL+6,17.5,17.6,1,false);C.run.runs=1;
+    C.stele(2.35,11.2,(g,k)=>{if(k)P_.thread(g,14,k*22+30,120,310);P_.ground(g,90+0*k,170,300);P_.ground(g,230,310,300);P_.ground(g,370,500,300);P_.sheet(g,372,298,130);P_.who(g,[130,266,404][k],298,92,{run:1});P_.who(g,456,298,88,{horn:1,f:-1,a:k===2?1:.6});if(k===0)P_.door(g,166,298,120,BLUE_,-1);if(k===1)P_.door(g,304,298,120,MINT_,-1);
+      P_.press(g,150,70,'Mouse1',k===0);P_.press(g,270,70,'KeyE',k===1);P_.press(g,410,70,'KeyF',k===2)},2.5);
+    C.ghost=[[0,0,FL,15.6],[.8,-.6,FL,11.4,0,'cut'],[.85,-2.2,FL,1],[1.6,1,FL,2.4],[2.4,1.8,FL,1,0,'cut'],[2.45,1.9,FL,-7.4],[3.4,.6,FL,-9]];C.gd=[[.4,1.6,-.6,FL+1.4,11.2,0],[.4,1.6,-2.2,FL+1.4,.7,0],[1.9,3.2,1.8,FL+1.4,.7,0],[1.9,3.2,1.9,FL+1.4,-7,Math.PI]]},
     start(C){mem.real=true;C.n=stats.parry||0;const h=V(0,FL,-10.6);C.b=chGuest(0,-10.6,true,(b,dt)=>{if(C.s.won)b.numb=9;chWarden(b,dt,h,p=>p.z<-6.9&&!C.s.won,3.2,.34)})},
-    tick(C,dt){const s=C.s;if(mem.started||s.go){s.go=1;s.t=(s.t||0)+dt}chU.sweep.value=-Math.max(0,(s.t||0)-1)*1.55;if(!s.won&&(stats.parry||0)>C.n){s.won=1;setSwitch(0,false);C.red.gone=true;C.red.m.userData.solid.set(V(0,-9,0),V(0,-9,0))}}}
+    tick(C,dt){const s=C.s;if(!s.go&&pl.pos.z<10.2){s.go=1;sound('charged');tone(70,46,.9,.2,'sawtooth')}if(s.go)s.t=(s.t||0)+dt;chU.sweep.value=-Math.max(0,(s.t||0)-.5)*2.3;if(!s.won&&(stats.parry||0)>C.n){s.won=1;setSwitch(0,false);C.red.gone=true;C.red.m.userData.solid.set(V(0,-9,0),V(0,-9,0))}}}
 ];
 /* prey that comes apart when it is hit, and may have to be hit again */
 function chPrey(C,b,dt,where,need,again){
