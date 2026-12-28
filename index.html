@@ -1010,7 +1010,7 @@ function construct(i){
   return built[i]={props,sheet:sh,decor,art:drawings(M.art),room:M.room.map(([c,k])=>of(k,{side:THREE.FrontSide,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}))};
 }
 function buildMap(i,darkness){
-  const M=MAPS[i];sizeTo(M.city?BIG:M.wood?WOODSIZE:SMALL);if(M.cham)return raiseCham();
+  const M=MAPS[i];sizeTo(M.city?BIG:M.wood?WOODSIZE:M.cham?LABSIZE:SMALL);if(M.cham)return raiseCham();
   if(M.wood){
     raiseWood();if(mapNow!==i){props.forEach(m=>scene.remove(m));if(tubes)scene.remove(tubes);mapNow=i;props=woodProps;G=14;tubes=new THREE.Group();tubes.add(woodMesh);scene.add(tubes,...props);buildRoom()}
     sky.color.setHex(M.sky[0]);sky.intensity=M.sky[1];sun.intensity=M.sky[2];neon.dim=true;scene.fog.color.setHex(0x060e13);scene.fog.near=5;scene.fog.far=46;return;
@@ -1407,44 +1407,42 @@ function raiseWood(){
    The chambers: fourteen small rooms, each shaped so that one move is the only way through. Nothing in them is written, only painted.
    Everything solid is a box. Ribbed iron refuses a door, pale plaster takes one. The walking floor is at F; below it is a drop that puts you back at the door you came in by.
    ===================================================================== */
-const CHAM='cham', inCham=()=>mapNow===CHAM;MAPS[CHAM]={name:'Chamber',cham:true};      /* not one of the numbered maps, so nothing else ever deals it out */
-const FL=4, SW=8, chU={pallor,time:{value:0},lamp:{value:new Float32Array(SW)},on:{value:new Float32Array(SW).fill(1)},sweep:{value:0},pulse:{value:0},shot:{value:0},art:{value:null},own:{value:1},row:{value:new THREE.Vector4()},rows:{value:new THREE.Vector4()}};
+const LABSIZE=[24,13.5], CHAM='cham', inCham=()=>mapNow===CHAM;MAPS[CHAM]={name:'Chamber',cham:true};      /* not one of the numbered maps, so nothing else ever deals it out */
+const FL=4, SW=8, chTime={value:0},chSet=()=>({pallor,off:{value:new THREE.Vector3()},time:chTime,lamp:{value:new Float32Array(SW)},on:{value:new Float32Array(SW).fill(1)},sweep:{value:0},pulse:{value:0},shot:{value:0},art:{value:null},own:{value:1},row:{value:new THREE.Vector4()},rows:{value:new THREE.Vector4()}}), chPool=[{U:chSet(),M:{}},{U:chSet(),M:{}}];
+let chU=chPool[0].U;
 const CH_NOISE='float J(vec2 i){return fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5453);}float N(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(J(i),J(i+vec2(1.,0.)),f.x),mix(J(i+vec2(0.,1.)),J(i+vec2(1.,1.)),f.x),f.y);}';
 const CH_GRADE=PLAINGRADE+'gl_FragColor.rgb+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.012;';
-const chVert='attribute vec4 fc;attribute vec2 kd;attribute vec3 lt;varying vec4 fv;varying vec2 kv;varying vec3 w,nn,lv;void main(){fv=fc;kv=kd;lv=lt;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;nn=normal;gl_Position=projectionMatrix*viewMatrix*q;}';
-const chSolid=`precision highp float;uniform float pallor,time,own;uniform vec4 row,rows;uniform float lamp[${SW}];varying vec4 fv;varying vec2 kv;varying vec3 w,nn,lv;${CH_NOISE}
+const chVert='attribute vec4 fc;attribute vec2 kd;attribute vec3 lt;varying vec4 fv;varying vec2 kv;varying vec3 w,nn,lv;uniform vec3 off;void main(){fv=fc;kv=kd;lv=lt;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz-off;nn=normal;gl_Position=projectionMatrix*viewMatrix*q;}';
+const chSolid=`precision highp float;uniform float pallor,time,own;uniform vec3 off;uniform vec4 row,rows;uniform float lamp[${SW}];varying vec4 fv;varying vec2 kv;varying vec3 w,nn,lv;${CH_NOISE}
   void main(){
-    float k=floor(kv.x+.5),far=length(w-cameraPosition);vec3 v=(cameraPosition-w)/max(far,.001),n=normalize(nn),L=lv*own,c;vec2 q=fv.xy,h=fv.zw,e=h-abs(q);float m=min(e.x,e.y),a=fwidth(m)+1e-4;
+    float k=floor(kv.x+.5),far=length(w+off-cameraPosition);vec3 v=(cameraPosition-off-w)/max(far,.001),n=normalize(nn),L=lv*own,c;vec2 q=fv.xy,h=fv.zw,e=h-abs(q);float m=min(e.x,e.y),a=fwidth(m)+1e-4;
     if(k<1.5){                                                             /* plaster: takes a door */
-      float g=N(w.xz*1.7+w.y*1.3)*.6+N((w.xy+w.zz)*6.)*.25+N((w.zy+w.xx)*21.)*.15;c=vec3(.93,.895,.82)*(.88+.14*g);
-      float line=smoothstep(a*1.4+.012,.012,abs(m-.13));float R_=min(h.x,h.y)*.66,d_=length(q),e_=length(q-vec2(R_*.42,R_*.14)),disc=smoothstep(a*1.5,-a*1.5,d_-R_),cres=disc*smoothstep(-a*1.5,a*1.5,e_-R_*.86);c=vec3(.84,.90,.97)*(.88+.14*g);c=mix(c,vec3(.44,.62,.86),line*.8);c=mix(c,vec3(.62,.74,.93),disc*.28);c=mix(c,vec3(1.,.985,.93),cres*.85);c*=mix(.80,1.,smoothstep(0.,.10,m));c*=L*(n.y>.5?.80:1.);c+=vec3(.55,.68,.90)*.16+vec3(1.,.95,.8)*cres*.10;
-    }else if(k<2.5){                                                       /* the garden wall: night-blue stone overgrown with things that glow. It refuses a door. The room's own walls end at the line; above them is only sky */
-      if(kv.y>8.5&&w.y>rows.x)discard;
-      float side=step(.5,abs(n.y));vec2 t=side>.5?w.xz:vec2(abs(n.x)>.5?w.z:w.x,w.y);vec2 b=t/vec2(1.5,.62);b.x+=.5*mod(floor(b.y),2.);vec2 f=abs(fract(b)-.5),fw=fwidth(b);float id=J(floor(b)),sm=1.-smoothstep(.47-fw.x,.5,f.x),sn_=1.-smoothstep(.43-fw.y,.5,f.y),s=min(sm,sn_);
-      c=vec3(.150,.170,.275)*(.62+.34*id+.30*N(t*4.)*N(t*11.))*mix(.50,1.,s);c*=L*1.1;
-      float z_=t.x/2.3,ci=floor(z_),r0=J(vec2(ci,3.)),grow=(1.2+2.6*r0),up=w.y-${FL.toFixed(1)},cx=(fract(z_)-.5)*2.3-.42*sin(up*1.7+r0*6.28)-.16*sin(up*4.3+r0*20.),near_=clamp(1.-far/34.,0.,1.);
-      if(side<.5&&r0>.30){float w_=mix(.030,.008,clamp(up/grow,0.,1.)),fz=fwidth(cx)+.002,st=smoothstep(w_+fz,w_-fz*.5,abs(cx))*step(up,grow),gl=exp(-abs(cx)*9.)*step(up,grow)*.22;
-        vec2 lf=vec2(cx,fract(up*2.1+r0)-.5);float leaf=smoothstep(.17,.11,length(lf*vec2(1.,.62)-vec2(.10*sign(sin(floor(up*2.1+r0)*3.14+1.57)),0.)))*step(up,grow-.1);
-        float bl=step(.55,J(vec2(ci,floor(up*2.1+r0))));vec3 lc=mix(vec3(.10,.62,.56),vec3(.62,.38,.98),bl*step(.6,r0));c+=near_*(lc*leaf*(.55+.15*sin(time*1.1+up*2.+r0*9.))+vec3(.20,.85,.74)*st*.5+lc*gl);}
-      if(side<.5&&kv.y>8.5)c=mix(vec3(.60,.68,.86)*(.55+.45*L),c,smoothstep(.13,.13+fwidth(w.y)*1.5,rows.x-w.y));
+      float g=N(w.xz*1.7+w.y*1.3)*.6+N((w.xy+w.zz)*6.)*.25+N((w.zy+w.xx)*21.)*.15;c=vec3(1.04,.93,.72)*(.90+.14*g);
+      float line=smoothstep(a*1.4+.012,.012,abs(m-.13));c=mix(c,vec3(.78,.47,.12),line);c*=mix(.80,1.,smoothstep(0.,.10,m));c*=L*(n.y>.5?.72:1.);c+=vec3(1.,.88,.62)*.16;
+    }else if(k<2.5&&(w.y>rows.x||n.y<-.5&&w.y>rows.x-1.)){                 /* above the line, and overhead: smooth warm stone, out of reach of any aim worth taking */
+      float up_=step(.5,abs(n.y));vec2 t=mix(vec2(w.x+w.z,w.y-rows.x),w.xz,up_);float z_=t.x/4.+.5*up_,f=abs(fract(z_)-.5),s=1.-smoothstep(.494-fwidth(z_),.5,f)*.38*(1.-up_);
+      c=vec3(.80,.815,.82)*(.88+.10*N(t*vec2(.55,.8))+.10*N(t*vec2(2.2,.35)+7.)+.05*N(t*9.))*s*mix(1.,.86,up_);if(abs(n.y)<.5)c=mix(vec3(.80,.52,.18),c,smoothstep(.05,.05+fwidth(w.y)*1.5,w.y-rows.x));c*=L;
+    }else if(k<2.5){                                                       /* ribbed iron: refuses */
+      float x=abs(n.y)>.5?q.y:q.x,p=x*3.6,fade=clamp(.30/fwidth(p),0.,1.),r=sin(p*6.2832);float shade=mix(1.,.62+.38*smoothstep(-.75,.5,r),fade),lip=pow(max(0.,sin(p*6.2832+1.1)),6.)*fade;
+      float seam=smoothstep(.03,.012,abs(fract(q.y/2.4+.5)-.5)*2.4);c=vec3(.70,.73,.75)*(.92+.10*N(w.xy*.9+w.zz*.7))*shade*(1.-.55*seam);c=c*L*1.05+vec3(.30,.31,.32)*lip*(L.r+L.g)*.18;
     }else if(k<3.5){                                                       /* floor: dark polished stone */
-      vec2 t=w.xz/1.6,f=abs(fract(t)-.5),fw=fwidth(t);float id=J(floor(t)),s=1.-smoothstep(.485-fw.x,.5,max(f.x,f.y));c=vec3(.200,.232,.335)*(.78+.26*id+.18*N(w.xz*3.))*mix(.55,1.,s);
-      vec2 o_=(fract(t)-.5)*1.6;float a2=fwidth(o_.x)+.002,m1=smoothstep(a2,-a2,length(o_)-.46),m2=smoothstep(-a2,a2,length(o_-vec2(.17,.06))-.40);c=mix(c,vec3(.50,.60,.80),m1*m2*step(.80,id)*.55);      /* a crescent let into one tile in five */
-      float fr=pow(1.-clamp(v.y,0.,1.),4.);c=c*L+L*vec3(.40,.52,.74)*fr*.30*(.75+.25*id)*s;vec3 r=reflect(-v,n);c+=vec3(.75,.86,1.)*(pow(max(0.,dot(r,normalize(vec3(-.42,.50,-.76)))),46.)*.55+pow(max(0.,dot(r,normalize(vec3(-.42,.50,-.76)))),7.)*.07)*(.35+.65*fr)*s*(.7+.3*id);
-    }else if(k<4.5)discard;      /* where the light comes from: nothing to see but the sky */
-    else if(k<5.5){c=vec3(.62,.72,.92)*(L*.80+.22)+vec3(.6,.8,1.)*pow(1.-abs(dot(n,v)),3.)*.25*L;}   /* silver */
-    else if(k<6.5){c=vec3(.052,.060,.115)*(L+.3);}
-    else if(k<7.5){c=mix(vec3(.50,.40,.98),vec3(.62,1.02,.95),smoothstep(-1.2,1.4,q.y+.25*sin(q.x*3.+time)))*(.92+.08*sin(time*1.3+w.z));}   /* behind the way out */
+      vec2 t=w.xz/1.6,f=abs(fract(t)-.5),fw=fwidth(t);float id=J(floor(t)),s=1.-smoothstep(.485-fw.x,.5,max(f.x,f.y));c=vec3(.56,.58,.59)*(.90+.12*id+.08*N(w.xz*3.))*mix(.72,1.,s);
+      float fr=pow(1.-clamp(v.y,0.,1.),4.);c=c*L+L*vec3(.60,.62,.64)*fr*.30*(.75+.25*id)*s;
+      vec3 r=reflect(-v,n);if(r.y>.02){vec2 p=w.xz+r.xz*((rows.y-w.y)/r.y);float sf=.18+.05*length(p-w.xz),zz=(p.y-row.z)/row.w,dz=abs(fract(zz)-.5)*row.w;c+=vec3(1.,.93,.80)*smoothstep(row.y+sf,row.y-sf,abs(p.x-row.x))*smoothstep(1.05+sf,1.05-sf,dz)*step(0.,zz)*step(zz,rows.z)*(.05+.55*fr)*s*(.7+.3*id);}
+    }else if(k<4.5){float g=smoothstep(0.,.28,m);c=vec3(1.,.955,.86)*(1.02+.12*g);}      /* the lamps overhead */
+    else if(k<5.5){c=vec3(.74,.545,.28)*(L*.95+.16)+vec3(.9,.75,.5)*pow(1.-abs(dot(n,v)),3.)*.25*L;}   /* brass */
+    else if(k<6.5){c=vec3(.085,.084,.080)*L;}
+    else if(k<7.5){c=mix(vec3(.96,.80,.52),vec3(1.05,.99,.88),smoothstep(-1.2,1.4,q.y))*(.92+.08*sin(time*1.3+w.z));}   /* behind the way out */
     else{int i=int(kv.y+.5);float o=0.;for(int j=0;j<${SW};j++)if(j==i)o=lamp[j];float d=length(q/h);c=mix(vec3(.13,.115,.09),vec3(1.15,.90,.52),o)*(1.-.25*smoothstep(.4,1.,d))+vec3(.25,.18,.09)*(1.-o)*smoothstep(.72,.86,d);}
-    if(k<6.5){float dn=smoothstep(${(FL-.05).toFixed(2)},${(FL-3.6).toFixed(2)},w.y);dn*=dn>0.&&k<1.5?.35:1.;c=mix(c,vec3(.030,.060,.135)+vec3(.10,.20,.33)*N(w.xz*.45+time*.06)*N(w.xz*1.3-time*.04),dn);}
-    c=mix(c,vec3(.16,.20,.36),(1.-exp(-max(far-8.,0.)*.010)));c=c/(1.+.18*max(0.,dot(c,vec3(.33))-.75));
+    if(k<6.5){float dn=smoothstep(${(FL-.05).toFixed(2)},${(FL-3.6).toFixed(2)},w.y);dn*=dn>0.&&k<1.5?.35:1.;c=mix(c,vec3(.035,.055,.075)+vec3(.03,.05,.06)*N(w.xz*.5+time*.05),dn);}
+    c=mix(c,vec3(.80,.83,.85),(1.-exp(-max(far-8.,0.)*.009)));c=c/(1.+.18*max(0.,dot(c,vec3(.33))-.75));
     gl_FragColor=vec4(c,1.);${CH_GRADE}}`;
-const chVeil=`precision highp float;uniform float pallor,time;uniform float on[${SW}];varying vec4 fv;varying vec2 kv;varying vec3 w,nn,lv;${CH_NOISE}
+const chVeil=`precision highp float;uniform float pallor,time;uniform vec3 off;uniform float on[${SW}];varying vec4 fv;varying vec2 kv;varying vec3 w,nn,lv;${CH_NOISE}
   void main(){
     float k=floor(kv.x+.5);int i=int(kv.y+.5);float o=1.;for(int j=0;j<${SW};j++)if(j==i)o=on[j];if(o<.004)discard;
-    vec2 q=fv.xy,h=fv.zw,e=h-abs(q);float m=min(e.x,e.y),a=fwidth(m)+1e-4;vec3 v=normalize(cameraPosition-w);float fr=pow(1.-abs(dot(normalize(nn),v)),3.),edge=1.-smoothstep(.05,.05+a*1.5,m);vec3 c;float A;
+    vec2 q=fv.xy,h=fv.zw,e=h-abs(q);float m=min(e.x,e.y),a=fwidth(m)+1e-4;vec3 v=normalize(cameraPosition-off-w);float fr=pow(1.-abs(dot(normalize(nn),v)),3.),edge=1.-smoothstep(.05,.05+a*1.5,m);vec3 c;float A;
     if(k<1.5){float s=smoothstep(.06,.0,abs(fract((q.x+q.y)*.17)-.5)-.10);c=vec3(.80,.90,.90);A=.055+.05*s+fr*.35+edge*.55;}                                    /* clear glass: the eye and the door go through, you do not */
-    else if(k<2.5){float p=q.y*4.2,f=clamp(.35/fwidth(p),0.,1.),r=smoothstep(.10,.30,abs(fract(p)-.5));c=mix(vec3(.10,.12,.22),vec3(.45,.56,.80),edge);A=mix(.34,(1.-r)*.72+.06,f)+edge*.6+fr*.2;}   /* louvred: only the eye does */
+    else if(k<2.5){float p=q.y*4.2,f=clamp(.35/fwidth(p),0.,1.),r=smoothstep(.10,.30,abs(fract(p)-.5));c=mix(vec3(.30,.32,.34),vec3(.62,.64,.66),edge);A=mix(.34,(1.-r)*.72+.06,f)+edge*.6+fr*.2;}   /* louvred: only the eye does */
     else if(k<3.5){float x=q.x*9.,s=pow(.5+.5*sin(x*2.+sin(q.y*2.1+time*.7)*1.6+time*.5),6.),t=pow(.5+.5*sin(x*3.1-sin(q.y*1.7-time*.6)*1.9),8.);vec2 d=abs(q)-vec2(.76,1.20);float b=abs(max(d.x,d.y)),dash=step(.42,fract((abs(d.x)>abs(d.y)?q.y:q.x)*2.6+time*.25));
       c=mix(vec3(.70,.93,.90),vec3(1.,.97,.9),s);A=.16+.30*s+.18*t+.55*(1.-smoothstep(.018,.018+a*1.5,b))*dash+edge*.5;}                                       /* a membrane: a door can stand in it, you cannot pass */
     else{float y=q.y*3.2,s=0.;for(int j=0;j<3;j++){float z=float(j);s+=.020/(.012+abs(sin(y*(1.+z*.37)+sin(q.x*(1.3+z)+time*(1.1+z*.6))*.55+time*(.5-z*.4))));}
@@ -1452,46 +1450,12 @@ const chVeil=`precision highp float;uniform float pallor,time;uniform float on[$
     gl_FragColor=vec4(c,clamp(A,0.,1.)*o);${CH_GRADE}}`;
 const chSign=`precision highp float;uniform float pallor,time,pulse,shot,own;uniform sampler2D art;varying vec4 fv;varying vec3 w,nn,lv;varying vec2 kv;
   void main(){vec4 t=texture2D(art,vec2(fv.x+(kv.x>.5?0.:floor(shot+.01)/3.),fv.y));if(t.a<.02)discard;vec3 c=t.rgb/max(t.a,.02);float k=.74+.20*clamp(lv.r,0.,1.)+pulse*(.28+.28*sin(time*7.));gl_FragColor=vec4(c*k,t.a);${CH_GRADE}}`;
-const chMat=(frag,o={})=>{const m=new THREE.ShaderMaterial(Object.assign({uniforms:chU,extensions:{derivatives:true},vertexShader:chVert,fragmentShader:frag},o));Object.defineProperty(m,'onBeforeCompile',{get:()=>AS_IS,set(){}});return m};
-const chMats={};
-const chPaint=()=>chMats.solid?chMats:Object.assign(chMats,{solid:chMat(chSolid),
-  sheer:chMat(chVeil.replace('int i=int','int i=int'),{side:THREE.DoubleSide,transparent:true,depthWrite:false}),
-  sweep:chMat(chVeil,{side:THREE.DoubleSide,transparent:true,depthWrite:false}),
-  sign:chMat(chSign,{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),
-  sky:chMat(chSky,{side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 d_;void main(){d_=position;gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+position*300.,1.);gl_Position.z=gl_Position.w*.99999;}'}),
-  flora:chMat(chFlora.replace(/pallor>0/g,'pallor>0'),{side:THREE.DoubleSide,vertexShader:'attribute vec3 tint;attribute float gl;varying vec3 c_,w;varying float g_;uniform float time;void main(){c_=tint;g_=gl;vec4 q=modelMatrix*vec4(position,1.);q.x+=gl*.018*sin(time*.9+q.z*2.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}'}),
+const chMat=(U,frag,o={})=>{const m=new THREE.ShaderMaterial(Object.assign({uniforms:U,extensions:{derivatives:true},vertexShader:chVert,fragmentShader:frag},o));Object.defineProperty(m,'onBeforeCompile',{get:()=>AS_IS,set(){}});return m};
+const chPaint=({U,M})=>M.solid?M:Object.assign(M,{solid:chMat(U,chSolid),
+  sheer:chMat(U,chVeil.replace('int i=int','int i=int'),{side:THREE.DoubleSide,transparent:true,depthWrite:false}),
+  sweep:chMat(U,chVeil,{side:THREE.DoubleSide,transparent:true,depthWrite:false}),
+  sign:chMat(U,chSign,{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),
   ghost:new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{a:{value:0},tint:{value:new THREE.Color(1,.98,.92)}},vertexShader:'varying float r;varying float y;void main(){vec4 v=modelViewMatrix*vec4(position,1.);r=1.-abs(dot(normalize(normalMatrix*normal),normalize(-v.xyz)));y=position.y;gl_Position=projectionMatrix*v;}',fragmentShader:'uniform float a;uniform vec3 tint;varying float r,y;void main(){gl_FragColor=vec4(tint,a*(.30+.65*r*r));}'})});
-
-/* the moon city by night, painted on the inside of a ball that goes where you go: stars, the great moon, spires with their lamps, and the ribs of the seal overhead */
-const chSky=`precision highp float;uniform float pallor,time;varying vec3 d_;${CH_NOISE}
-  float spire(float x,float s,float lo,float hi){float i=floor(x*s),f=fract(x*s)-.5,r=J(vec2(i,s)),h=mix(lo,hi,r*r),w=.20+.26*J(vec2(i,s+1.));float t=J(vec2(i,s+2.));return abs(f)<w?h+(t>.62?sqrt(max(0.,w*w-f*f))*.9/s*6.2832*.5:t>.30?max(0.,1.-abs(f)/w)*.075:0.):lo*.6;}
-  void main(){vec3 d=normalize(d_);float y=d.y,a=atan(d.x,-d.z)/6.2832+.5;
-    vec3 c=mix(vec3(.105,.145,.300),vec3(.018,.024,.075),smoothstep(-.02,.75,y));c+=vec3(.20,.13,.36)*exp(-abs(y-.10)*7.);
-    float au=N(vec2(a*9.+time*.02,y*2.))*N(vec2(a*26.-time*.03,3.));c+=mix(vec3(.10,.75,.62),vec3(.50,.30,.95),smoothstep(.15,.55,y))*au*.42*smoothstep(.06,.25,y)*smoothstep(.75,.35,y);
-    vec2 p=vec2(a*180.,y*70.);vec2 i=floor(p),f=fract(p)-.5;float r=J(i);if(r>.955&&y>.02){vec2 o=vec2(J(i+3.),J(i+7.))*.6-.3;c+=vec3(.85,.92,1.)*smoothstep(.16,.02,length((f-o)*vec2(max(.25,sqrt(max(0.,1.-y*y))),1.)))*(.45+.55*sin(time*(1.+r*3.)+r*80.));}
-    vec3 M=normalize(vec3(-.42,.50,-.76));float q=acos(clamp(dot(d,M),-1.,1.));vec3 T=normalize(cross(M,vec3(0.,1.,0.))),B=cross(T,M);vec2 m=vec2(dot(d,T),dot(d,B))/.235;float l=length(m);
-    c+=vec3(.42,.56,.95)*(exp(-q*5.5)*.42);if(l<1.&&dot(d,M)>0.){float z=sqrt(1.-l*l),cr=N(m*3.+9.)*.6+N(m*8.)*.3+N(m*19.)*.15;vec3 su=normalize(vec3(-.55,.35,.75));float li=clamp(dot(vec3(m,z),su)*1.25+.12,0.,1.);c=mix(c,vec3(.90,.94,1.)*(.60+.55*cr)*li+vec3(.05,.07,.15),smoothstep(1.,.985,l));}
-    float ring=abs(length(m*vec2(1.,3.4)*mat2(.94,-.34,.34,.94))-1.75);if(!(l<1.&&m.y*.94+m.x*.34>0.))c+=vec3(.55,.68,1.)*smoothstep(.16,.0,ring)*.42;
-    float s1=spire(a,34.,.05,.23),s2=spire(a+.013,58.,.02,.125);
-    if(y<s1){float wn=step(.86,J(floor(vec2(a*34.*16.,y*150.))))*step(.004,s1-y);c=mix(vec3(.085,.110,.230),vec3(.060,.072,.160),clamp(y*6.,0.,1.));c+=vec3(1.,.80,.48)*wn*.38+vec3(.35,.55,1.)*smoothstep(.006,.0,s1-y)*.35;}
-    if(y<s2){float wn=step(.84,J(floor(vec2(a*58.*13.,y*190.))+5.))*step(.004,s2-y);c=vec3(.040,.050,.115);c+=mix(vec3(1.,.78,.45),vec3(.45,.95,.90),J(floor(vec2(a*58.*13.,1.))))*wn*.55+vec3(.35,.55,1.)*smoothstep(.004,.0,s2-y)*.30;}
-    c=mix(c,vec3(.12,.17,.33),smoothstep(.05,-.04,y));
-    if(y>.0){float f1=fract(a*12.),f2=fract(asin(y)/.2618),me=min(f1,1.-f1)/12.*6.2832*sqrt(max(0.,1.-y*y)),pa=min(f2,1.-f2)*.2618;c+=vec3(.45,.65,1.)*(smoothstep(.0035,.0008,me)+smoothstep(.0030,.0008,pa))*.10*smoothstep(.05,.35,y);}
-    gl_FragColor=vec4(c,1.);${CH_GRADE}}`;
-const chFlora=`precision highp float;uniform float pallor,time;varying vec3 c_;varying vec3 w;varying float g_;void main(){float far=length(w-cameraPosition);vec3 c=c_*(1.+.18*g_*sin(time*1.4+w.x*2.+w.z*3.));c=mix(c,vec3(.16,.20,.36),1.-exp(-max(far-8.,0.)*.010));gl_FragColor=vec4(c,1.);${CH_GRADE.replace(/g_/g,'g_')}}`;
-/* mushrooms, reeds and lamp-flowers along the foot of the walls. Only to look at */
-function chGarden(C){
-  const pos=[],col=[],gl=[],ix=[];let seed=C.boxes.length*131+17;const rn=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  const turn=(x,y,z,rings,sides=6)=>{const o=pos.length/3;rings.forEach(([h,r,c,g])=>{for(let k=0;k<sides;k++){const a=k/sides*6.2832;pos.push(x+Math.cos(a)*r,y+h,z+Math.sin(a)*r);col.push(...c);gl.push(g)}});for(let i=0;i<rings.length-1;i++)for(let k=0;k<sides;k++){const a=o+i*sides+k,b=o+i*sides+(k+1)%sides;ix.push(a,a+sides,b,b,a+sides,b+sides)}};
-  const TINT=[[.22,.95,.82],[.60,.42,1],[.40,.70,1],[1,.62,.86]], dim=(c,k)=>c.map(v=>v*k), [X0,X1]=C.bounds, free=(x,y,z)=>!C.boxes.some(b=>!b.shell&&(b.pale||b.k===6||b.ward||b.sheer||b.move)&&x>b.min.x-.7&&x<b.max.x+.7&&z>b.min.z-.7&&z<b.max.z+.7&&b.max.y>y-.1&&b.min.y<y+1)&&Math.abs(x-C.exit.x)+Math.abs(z-C.exit.z)>2;
-  for(const f of C.boxes)if(f.top===3&&!f.shell&&!f.air&&!f.move&&!f.pale&&f.min.y<=0&&f.max.x-f.min.x>1&&f.max.z-f.min.z>1)for(const [x,s] of [[X0,1],[X1,-1]]){
-    if(s>0?f.min.x>X0+.05:f.max.x<X1-.05)continue;
-    for(let z=f.min.z+.35;z<f.max.z-.3;z+=.38+rn()*.9){const X=x+s*(.14+rn()*.22),y=f.max.y,c=TINT[Math.floor(rn()*rn()*4)],k=rn();if(!free(X,y,z))continue;
-      if(k<.45){const h=.14+rn()*.34,r=.07+rn()*.12;turn(X,y,z,[[0,.022,[.16,.20,.34],0],[h,.016,dim(c,.45),.4]],5);turn(X,y,z,[[h-.02,r,dim(c,.95),1],[h+r*.35,r*.72,dim(c,.62),.6],[h+r*.62,.004,dim(c,.42),.4]],7)}
-      else if(k<.8){for(let j=0;j<4;j++){const h=.22+rn()*.42,a=rn()*6.28;const o=pos.length/3,bx=X+Math.cos(a)*.05,bz=z+Math.sin(a)*.05,tx=X+Math.cos(a)*.16,tz=z+Math.sin(a)*.16;pos.push(bx-.014,y,bz,bx+.014,y,bz,tx,y+h,tz);col.push(.05,.16,.20,.05,.16,.20,...dim(c,.75));gl.push(0,0,1);ix.push(o,o+1,o+2,o,o+2,o+1)}}
-      else{const h=.45+rn()*.4;turn(X,y,z,[[0,.014,[.10,.20,.26],0],[h,.010,[.16,.34,.42],.2]],4);turn(X+s*.03,y,z,[[h-.10,.004,dim(c,.7),1],[h-.03,.055,c,1],[h+.05,.045,c.map(v=>v*.75+.3),1],[h+.09,.004,dim(c,.6),1]],6)}}}
-  if(!ix.length)return null;const g=new THREE.BufferGeometry(),F=(a,n)=>new THREE.Float32BufferAttribute(a,n);g.setAttribute('position',F(pos,3));g.setAttribute('tint',F(col,3));g.setAttribute('gl',F(gl,1));g.setIndex(ix);return g;
-}
 
 /* ---------- putting one together ---------- */
 const FACES=[['x+',0,1],['x-',0,-1],['y+',1,1],['y-',1,-1],['z+',2,1],['z-',2,-1]];
@@ -1507,16 +1471,16 @@ function chamberKit(){
   /* the shell: four walls, a ceiling with lamps let into it, and in the far wall the way out */
   C.hall=(x0,x1,z0,z1,top,ex,ey=FL,o={})=>{
     const t=.5,W=(...a)=>C.box(...a,{shell:1});C.bounds=[x0,x1,z0,z1];
-    W(x0-t,x0,0,top,z0-t,z1+t);W(x1,x1+t,0,top,z0-t,z1+t);W(x0,x1,0,top,z1,z1+t);
-    W(x0,ex-1.05,0,top,z0-t,z0);W(ex+1.05,x1,0,top,z0-t,z0);W(ex-1.05,ex+1.05,ey+3,top,z0-t,z0);C.box(ex-1.05,ex+1.05,0,ey,z0-t-2.4,z0,{shell:1,k:2,top:3});
+    W(x0-t,x0,0,top,z0-t,z1+t);W(x1,x1+t,0,top,z0-t,z1+t);C.back=W(x0,x1,0,top,z1,z1+t);C.span=[x0,x1,z1,top];
+    W(x0,ex-1.05,0,top,z0-t,z0);W(ex+1.05,x1,0,top,z0-t,z0);W(ex-1.05,ex+1.05,ey+3,top,z0-t,z0);C.sill=C.box(ex-1.05,ex+1.05,0,ey,z0-t-2.4,z0,{shell:1,k:2,top:3});
     C.box(x0-t,x1+t,top,top+t,z0-t,z1+t,{shell:1});C.box(x0,x1,-.5,.01,z0,z1,{k:6,top:6,shell:1});
     /* the passage behind it is made of light */
-    const g={k:7,top:7,lit:1};C.box(ex-1.3,ex-1.05,ey,ey+3,z0-2.9,z0-t,g);C.box(ex+1.05,ex+1.3,ey,ey+3,z0-2.9,z0-t,g);C.box(ex-1.3,ex+1.3,ey+3,ey+3.2,z0-2.9,z0-t,g);C.box(ex-1.3,ex+1.3,ey,ey+3.2,z0-3.1,z0-2.9,g);
+    const g={k:7,top:7,lit:1};C.box(ex-1.3,ex-1.05,ey,ey+3,z0-2.9,z0-t,g);C.box(ex+1.05,ex+1.3,ey,ey+3,z0-2.9,z0-t,g);C.box(ex-1.3,ex+1.3,ey+3,ey+3.2,z0-2.9,z0-t,g);C.box(ex-1.3,ex+1.3,ey,ey+3.2,z0-3.1,z0-2.9,g);C.pass=C.boxes.slice(-4);
     const f={k:5,top:5,air:1};C.box(ex-1.23,ex-1.05,ey,ey+3.18,z0,z0+.10,f);C.box(ex+1.05,ex+1.23,ey,ey+3.18,z0,z0+.10,f);C.box(ex-1.05,ex+1.05,ey+3,ey+3.18,z0,z0+.10,f);
-    C.lamps.push({c:V(ex,ey+2.2,z0+.12),a:V(.9,0,0),b:V(0,.9,0),n:V(0,0,1),p:o.shut?.5:1.3,col:[.66,.78,1.1]});
+    C.lamps.push({c:V(ex,ey+2.2,z0+.12),a:V(.9,0,0),b:V(0,.9,0),n:V(0,0,1),p:o.shut?.5:1.3,col:[1,.80,.52]});
     C.exit={x:ex,y:ey,z:z0};C.leaf=C.mover(ex-1.05,ex+1.05,ey,ey+3,z0-.34,z0-.16,{k:2,ring:1});C.shut=!!o.shut;
     if(o.count)for(let i=0;i<o.count;i++){const X=ex+(i-(o.count-1)/2)*.62;C.box(X-.2,X+.2,ey+3.42,ey+3.82,z0,z0+.07,{k:9,top:9,id:i,air:1})}
-    C.top=top;C.rowN=Math.max(2,Math.round((z1-z0)/6));const n=C.rowN,wide=Math.min(3.6,(x1-x0)*.42);C.row=[(x0+x1)/2,wide/2,z0,(z1-z0)/n];for(let i=0;i<n;i++){const z=z0+(i+.5)*(z1-z0)/n,l=1.05,x=(x0+x1)/2;C.box(x-wide/2,x+wide/2,top-.06,top,z-l,z+l,{k:4,top:4,air:1});C.lamps.push({c:V(x,top-.08,z),a:V(wide/2,0,0),b:V(0,0,l),n:V(0,-1,0),p:(o.glow||1)*(1.45+.17*(top-FL-5)),col:[.86,.94,1.06]})}
+    C.top=top;C.rowN=Math.max(2,Math.round((z1-z0)/6));const n=C.rowN,wide=Math.min(3.6,(x1-x0)*.42);C.row=[(x0+x1)/2,wide/2,z0,(z1-z0)/n];for(let i=0;i<n;i++){const z=z0+(i+.5)*(z1-z0)/n,l=1.05,x=(x0+x1)/2;C.box(x-wide/2,x+wide/2,top-.06,top,z-l,z+l,{k:4,top:4,air:1});C.lamps.push({c:V(x,top-.08,z),a:V(wide/2,0,0),b:V(0,0,l),n:V(0,-1,0),p:(o.glow||1)*(1.45+.17*(top-FL-5)),col:[1,.965,.90]})}
   };
   C.mover=(x0,x1,y0,y1,z0,z1,o={})=>{const b=C.box(x0,x1,y0,y1,z0,z1,Object.assign({move:V()},o));C.movers.push(b);return b};
   C.glass=(x0,x1,y0,y1,z0,z1,kind=1)=>{const b=C.box(x0,x1,y0,y1,z0,z1,{glass:kind,sheer:kind,id:SW-1});C.sheer.push(b);return b};
@@ -1532,9 +1496,20 @@ function chamberKit(){
     if(y>FL)for(const s of [-1,1])C.box(x+s*w*.36-.05,x+s*w*.36+.05,Math.min(FL,y),y-.2,z-.05,z+.05,{k:5,top:5});C.sign(x,y+h/2,z+.10,w,draw)};
   return C;
 }
+/* one long walk: the far wall opens on a short passage, and that belongs to the room it leads into. blank = there for the feet only */
+function chJoin(C,prev,next){
+  const B={blank:1},e=C.exit;
+  if(next){C.pass.forEach(b=>b.blank=1);C.pass[3].blank=0;C.boxes.splice(C.boxes.indexOf(C.pass[3]),1);C.sill.min.z=e.z-.5;C.box(e.x-1.05,e.x+1.05,0,e.y,e.z-3.5,e.z-.5,B)}
+  if(!prev)return;
+  const [x0,x1,z1,top]=C.span,[sx,sy]=C.spawn,W=(...a)=>C.box(...a,{shell:1}),g={k:7,top:7,lit:1},f={k:5,top:5,air:1},a=z1+.5,b=z1+2.9;C.boxes.splice(C.boxes.indexOf(C.back),1);
+  W(x0,sx-1.05,0,top,z1,a);W(sx+1.05,x1,0,top,z1,a);W(sx-1.05,sx+1.05,sy+3,top,z1,a);C.box(sx-1.05,sx+1.05,0,sy,z1,b,{shell:1,k:2,top:3});
+  C.box(sx-1.3,sx-1.05,sy,sy+3,a,b,g);C.box(sx+1.05,sx+1.3,sy,sy+3,a,b,g);C.box(sx-1.3,sx+1.3,sy+3,sy+3.2,a,b,g);
+  C.box(sx-1.23,sx-1.05,sy,sy+3.18,z1-.10,z1,f);C.box(sx+1.05,sx+1.23,sy,sy+3.18,z1-.10,z1,f);C.box(sx-1.05,sx+1.05,sy+3,sy+3.18,z1-.10,z1,f);
+  C.box(sx-1.3,sx+1.3,0,sy,b,b+.6,B);C.box(sx-1.3,sx+1.3,sy,sy+3.2,b-.12,b+.6,B);C.gate=C.mover(sx-1.05,sx+1.05,sy,sy+3,z1+.16,z1+.34,{k:2,ring:-1});
+}
 /* light is worked out once, corner by corner: the lamps with soft shadows, and how much of the open room each spot can see */
 function chLight(C){
-  const solid=C.boxes.filter(b=>!b.sheer&&!b.air&&!b.move),n=solid.length,B=new Float32Array(n*6);solid.forEach((b,i)=>B.set([b.min.x,b.min.y,b.min.z,b.max.x,b.max.y,b.max.z],i*6));
+  const solid=C.boxes.filter(b=>!b.sheer&&!b.air&&!b.move&&!b.blank),n=solid.length,B=new Float32Array(n*6);solid.forEach((b,i)=>B.set([b.min.x,b.min.y,b.min.z,b.max.x,b.max.y,b.max.z],i*6));
   const hit=(ox,oy,oz,dx,dy,dz,T)=>{const ix=1/(dx||1e-9),iy=1/(dy||1e-9),iz=1/(dz||1e-9);for(let i=0;i<n*6;i+=6){let a=(B[i]-ox)*ix,b=(B[i+3]-ox)*ix,t0=a<b?a:b,t1=a<b?b:a;a=(B[i+1]-oy)*iy;b=(B[i+4]-oy)*iy;t0=Math.max(t0,a<b?a:b);t1=Math.min(t1,a<b?b:a);a=(B[i+2]-oz)*iz;b=(B[i+5]-oz)*iz;t0=Math.max(t0,a<b?a:b);t1=Math.min(t1,a<b?b:a);if(t0<t1&&t1>.002&&t0<T)return Math.max(t0,.0011)}return 0};
   let seed=7;const rn=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const S=C.lamps.map(l=>Object.assign({at:Array.from({length:6},(_,i)=>{const u=((i%3+rn())/3*2-1),v=((i%2+rn())/2*2-1);return l.c.clone().addScaledVector(l.a,u).addScaledVector(l.b,v)}),A:4*l.a.length()*l.b.length()},l));
@@ -1546,46 +1521,49 @@ function chLight(C){
       s*=l.A/6*l.p*1.5;r+=s*l.col[0];g+=s*l.col[1];b+=s*l.col[2]}
     const tx=Math.abs(ny)>.5?1:0,ax=tx,az=tx?0:0;let ux=tx?1:(Math.abs(nx)>.5?0:1),uy=0,uz=tx?0:(Math.abs(nx)>.5?1:0);const vx=ny*uz-nz*uy,vy=nz*ux-nx*uz,vz=nx*uy-ny*ux;let o=0;
     for(const [a,c,e] of dirs){const t=hit(ox,oy,oz,a*ux+c*vx+e*nx,a*uy+c*vy+e*ny,a*uz+c*vz+e*nz,5);o+=t?Math.min(1,t/5)*.85:1}
-    o/=dirs.length;const m=.34+.86*o,up=.5+.5*ny;out.push(r*.92+m*(.74+.04*up),g*.98+m*(.86+.03*up),b*1.06+m*(1.04+.02*up))};
+    o/=dirs.length;const m=.34+.86*o,up=.5+.5*ny;out.push(r+m*(.94+.03*up),g+m*(.95+.03*up),b+m*(.95+.03*up))};
 }
-function chGeo(C,list,light,cell=.8){
-  const pos=[],nor=[],fc=[],kd=[],lt=[],ix=[],solid=C.boxes.filter(b=>!b.sheer&&!b.air&&!b.move),K=['x','y','z'];
+const chRun=g=>{let r;do r=g.next();while(!r.done);return r.value};
+const chGeo=(...a)=>chRun(chGeoBit(...a));
+function* chGeoBit(C,list,light,cell=.8){let lit_=0;
+  const pos=[],nor=[],fc=[],kd=[],lt=[],ix=[],solid=C.boxes.filter(b=>!b.sheer&&!b.air&&!b.move&&!b.blank),K=['x','y','z'];
   const inside=(p,own)=>solid.some(b=>b!==own&&p[0]>b.min.x+.001&&p[0]<b.max.x-.001&&p[1]>b.min.y+.001&&p[1]<b.max.y-.001&&p[2]>b.min.z+.001&&p[2]<b.max.z-.001);
   for(const b of list)for(const [name,ax,s] of FACES){
     const n=[0,0,0];n[ax]=s;const u=ax===0?2:0,v=ax===1?2:1,c=K.map(k=>(b.min[k]+b.max[k])/2),e=K.map(k=>(b.max[k]-b.min[k])/2);if(b.shell&&ax===1&&s<0&&b.min.y<.5)continue;
     const pale=b.pale===name,k=b.sheer||(pale?1:ax===1&&s>0?b.top:b.k),plain=!light||[4,7,9].includes(k),nu=plain?1:Math.max(1,Math.ceil(e[u]*2/cell)),nv=plain?1:Math.max(1,Math.ceil(e[v]*2/cell)),at=pos.length/3,keep=[];
-    for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const p=c.slice();p[ax]+=s*e[ax];const U=(i/nu*2-1)*e[u],W=(j/nv*2-1)*e[v];p[u]+=U;p[v]+=W;pos.push(...p);nor.push(...n);fc.push(U,W,e[u],e[v]);kd.push(k,k===2&&(b.shell||b.ring||b.max.y>=C.top-.05)?9:b.id||0);
+    for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const p=c.slice();p[ax]+=s*e[ax];const U=(i/nu*2-1)*e[u],W=(j/nv*2-1)*e[v];p[u]+=U;p[v]+=W;pos.push(...p);nor.push(...n);fc.push(U,W,e[u],e[v]);kd.push(k,b.id||0);
       if(plain)lt.push(1,1,1);else{const q=p.slice();q[u]=c[u]+clamp(U,-e[u]+.09,Math.max(-e[u]+.09,e[u]-.09));q[v]=c[v]+clamp(W,-e[v]+.09,Math.max(-e[v]+.09,e[v]-.09));lt.push(q[0],q[1],q[2])}}
     const need=new Uint8Array((nu+1)*(nv+1));
     for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const p=c.slice();p[ax]+=s*(e[ax]+.02);const probe=(a,d)=>{p[u]=c[u]+((i+a)/nu*2-1)*e[u];p[v]=c[v]+((j+d)/nv*2-1)*e[v];return inside(p,b)};
       if(!b.air&&!b.move&&!b.sheer&&probe(.5,.5)&&probe(.04,.04)&&probe(.96,.96)&&probe(.04,.96)&&probe(.96,.04))continue;
       const o=at+j*(nu+1)+i,flip=(ax===0?s<0:ax===1?s>0:s>0),q=[o,o+1,o+nu+2,o+nu+1];[0,1,nu+2,nu+1].forEach(d=>need[o-at+d]=1);
       if(ax===2?s>0:s<0)ix.push(q[0],q[1],q[2],q[0],q[2],q[3]);else ix.push(q[0],q[2],q[1],q[0],q[3],q[2])}
-    if(!plain)for(let i=0;i<need.length;i++){const o=(at+i)*3,p=[lt[o],lt[o+1],lt[o+2]],r=[];if(need[i])light(p,n[0],n[1],n[2],r);else r.push(0,0,0);lt[o]=r[0];lt[o+1]=r[1];lt[o+2]=r[2]}
+    if(!plain)for(let i=0;i<need.length;i++){const o=(at+i)*3,p=[lt[o],lt[o+1],lt[o+2]],r=[];if(need[i]&&++lit_%24===0)yield;if(need[i])light(p,n[0],n[1],n[2],r);else r.push(0,0,0);lt[o]=r[0];lt[o+1]=r[1];lt[o+2]=r[2]}
   }
   const g=new THREE.BufferGeometry(),F=(a,n)=>new THREE.Float32BufferAttribute(a,n);g.setAttribute('position',F(pos,3));g.setAttribute('normal',F(nor,3));g.setAttribute('fc',F(fc,4));g.setAttribute('kd',F(kd,2));g.setAttribute('lt',F(lt,3));g.setIndex(ix);return g;
 }
 let ch=null;                                             /* the chamber we are in */
-function chSigns(C){                                     /* the paintings: one sheet, three moments of each side by side */
+let chAt=0;
+function chSigns(C){chAt=C.no;                                     /* the paintings: one sheet, three moments of each side by side */
   const list=C.signs,W=512,H_=372,c=C.sheet||(C.sheet=document.createElement('canvas')),still=list.filter(s=>s.still).length;c.width=W*3;c.height=H_*Math.max(1,list.length);const g=c.getContext('2d');
   list.forEach((s,i)=>{for(let k=0;k<(s.still?1:3);k++){g.save();g.beginPath();g.rect(k*W,i*H_,W,H_);g.clip();g.translate(k*W,i*H_);s.draw(g,k);g.restore()}});
   C.painted=chWords();if(C.art)C.art.needsUpdate=true;
 }
 const chWords=()=>[lang,touchy(),spareC,sameWay,JSON.stringify(binds)].join();
-function chBuild(def){
-  const C=chamberKit();C.def=def;def.make(C);const M=chPaint(),light=chLight(C);C.root=new THREE.Group();
+const chBuild=(...a)=>chRun(chBuildBit(...a));
+function* chBuildBit(def,no,seat,prev,next){
+  const C=chamberKit();C.def=def;C.no=no;C.seat=seat;C.U=seat.U;def.make(C);chJoin(C,prev,next);const M=chPaint(seat),light=chLight(C);C.root=new THREE.Group();yield;
   const add=(geo,m,order=0,after=0)=>{const o=new THREE.Mesh(geo,m);o.frustumCulled=false;o.renderOrder=order;C.root.add(o);return o};
-  C.solidMesh=add(chGeo(C,C.boxes.filter(b=>!b.sheer&&!b.move),light),M.solid);
-  add(C.ball||(C.ball=new THREE.IcosahedronGeometry(1,2)),M.sky,10);{const g=chGarden(C);if(g)add(g,M.flora)}
-  for(const b of C.movers){b.mesh=add(chGeo(C,[b],b.pale?light:light,.8),M.solid);if(b.ring){const r=new THREE.Mesh(new THREE.RingGeometry(.34,.42,40),new THREE.MeshBasicMaterial({color:0xa9c4ff}));r.position.set((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,b.max.z+.012);b.mesh.add(r)}b.at=[b.min.clone(),b.max.clone()]}
-  if(C.sheer.length){const still=C.sheer.filter(b=>!b.runs),run=C.sheer.filter(b=>b.runs);if(still.length)add(chGeo(C,still,null),M.sheer,3);if(run.length)C.runMesh=add(chGeo(C,run,null),M.sweep,3)}
+  C.solidMesh=add(yield* chGeoBit(C,C.boxes.filter(b=>!b.sheer&&!b.move&&!b.blank),light),M.solid);yield;
+  for(const b of C.movers){b.mesh=add(chGeo(C,[b],b.pale?light:light,.8),M.solid);if(b.ring){const r=new THREE.Mesh(new THREE.RingGeometry(.34,.42,40),new THREE.MeshBasicMaterial({color:0xc79a55}));r.position.set((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,b.ring<0?b.min.z-.012:b.max.z+.012);if(b.ring<0)r.rotation.y=Math.PI;b.mesh.add(r)}b.at=[b.min.clone(),b.max.clone()]}
+  yield;if(C.sheer.length){const still=C.sheer.filter(b=>!b.runs),run=C.sheer.filter(b=>b.runs);if(still.length)add(chGeo(C,still,null),M.sheer,3);if(run.length)C.runMesh=add(chGeo(C,run,null),M.sweep,3)}
   if(C.signs.length){
-    C.art=new THREE.CanvasTexture(C.sheet||(C.sheet=document.createElement('canvas')));C.art.anisotropy=4;chSigns(C);
+    C.art=new THREE.CanvasTexture(C.sheet||(C.sheet=document.createElement('canvas')));C.art.anisotropy=4;yield;chSigns(C);yield;
     const pos=[],nor=[],fc=[],kd=[],lt=[],ix=[],n=C.signs.length;
     C.signs.forEach((s,i)=>{const o=pos.length/3,N=s.face==='z+'?[0,0,1]:s.face==='x+'?[1,0,0]:[-1,0,0],T=s.face==='z+'?[1,0,0]:s.face==='x+'?[0,0,-1]:[0,0,1],l=[];light([s.x,s.y,s.z],...N,l);
       for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){pos.push(s.x+T[0]*a*s.w/2+N[0]*.012,s.y+b*s.h/2,s.z+T[2]*a*s.w/2+N[2]*.012);nor.push(...N);fc.push((a+1)/6*.998+.0003,1-(i+(1-b)/2*.996+.002)/n,1,1);kd.push(s.still?1:0,0);lt.push(...l)}ix.push(o,o+1,o+2,o,o+2,o+3)});
     const g=new THREE.BufferGeometry(),F=(a,n)=>new THREE.Float32BufferAttribute(a,n);g.setAttribute('position',F(pos,3));g.setAttribute('normal',F(nor,3));g.setAttribute('fc',F(fc,4));g.setAttribute('kd',F(kd,2));g.setAttribute('lt',F(lt,3));g.setIndex(ix);C.signMesh=add(g,M.sign,1)}
-  /* who shows the way when somebody is stuck */
+  yield;/* who shows the way when somebody is stuck */
   C.spook=new THREE.Mesh(chSpook(),M.ghost);C.spook.visible=false;C.spook.renderOrder=4;C.spook.frustumCulled=false;C.root.add(C.spook);
   C.spookDoors=[0,1,2,3].map(i=>{const r=new THREE.Shape();r.moveTo(-.95,-1.4);r.lineTo(.95,-1.4);r.lineTo(.95,1.4);r.lineTo(-.95,1.4);const h=new THREE.Path();h.moveTo(-.87,-1.32);h.lineTo(.87,-1.32);h.lineTo(.87,1.32);h.lineTo(-.87,1.32);r.holes.push(h);const m=new THREE.Mesh(new THREE.ShapeGeometry(r),new THREE.MeshBasicMaterial({color:LIGHTS[i],transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));m.visible=false;m.renderOrder=4;C.root.add(m);return m});
   C.props=C.boxes.filter(b=>!b.air).map(b=>{const m=new THREE.Mesh(CUBE_,unseen);m.visible=false;m.userData.prop=true;m.userData.solid=new THREE.Box3(b.min,b.max);m.userData.solid.obj=m;m.userData.b=b;b.m=m;return m});
@@ -1595,16 +1573,49 @@ const CUBE_=new THREE.BoxGeometry(1,1,1);
 function chSpook(){const p=[[.0,1.02],[.0,1.02],[.10,1.00],[.13,1.12],[.10,1.24]].map(([x,y])=>new THREE.Vector2(x,y));
   return new THREE.LatheGeometry([[.42,.04],[.36,.30],[.25,.70],[.17,1.02],[.10,1.14],[.15,1.22],[.17,1.34],[.14,1.44],[.40,1.46],[.40,1.49],[.17,1.54],[.09,1.76],[.01,2.02]].map(([x,y])=>new THREE.Vector2(x,y)),22)}
 function chDrop(C){if(!C)return;C.root.traverse(o=>{if(o.isMesh){o.geometry.dispose()}});if(C.art)C.art.dispose();C.spookDoors.forEach(m=>m.material.dispose())}
+/* the room ahead, and the one just left */
+let nextC=null, lastC=null;
+const chNext=i=>{do i++;while(i<course.length&&LESSONS[course[i]].skip&&LESSONS[course[i]].skip());return i<course.length?i:-1};
+const chLong=()=>course===BASIC, chLink=()=>chLong()&&chNext(lesson)>=0;
+function chPlaceAt(C,p){C.root.position.copy(p);C.U.off.value.copy(p)}
+function chTune(C){C.U.art.value=C.art||null;C.U.row.value.set(...C.row);C.U.rows.value.set(C.line||FL+3.5,C.top,C.rowN,0);C.U.on.value.fill(1);C.U.lamp.value.fill(0);C.U.sweep.value=0}
+function chLetGo(C){if(!C)return;if(C.root.parent)C.root.parent.remove(C.root);chDrop(C)}
+function chForget(){if(nextC)chLetGo(nextC.C);chLetGo(lastC);nextC=lastC=null}
+/* a few thousandths of a second each picture. all = now, whatever it takes */
+function chAhead(all){
+  if(!chLink()||lastC)return;
+  if(!nextC){const i=chNext(lesson);nextC={i,g:chBuildBit(LESSONS[course[i]],i,chPool.find(x=>x!==ch.seat),true,chNext(i)>=0),step:0}}
+  const a=nextC,t=performance.now();
+  while(a.g){const r=a.g.next();if(r.done){a.C=r.value;a.g=null;const c=a.C;a.d=V(c.spawn[0]-ch.exit.x,c.spawn[1]-ch.exit.y,c.span[2]-ch.exit.z+3.4);chTune(c);chPlaceAt(c,a.d.clone().negate());c.gate.mesh.position.y=3.02;c.root.visible=false;tubes.add(c.root);if(!all)return}else if(!all&&performance.now()-t>2)return}
+  /* handed to the graphics card behind the closed door: first the pictures, then the shapes */
+  if(a.step===0){a.step=1;if(a.C.art)renderer.initTexture(a.C.art)}else if(a.step===1){a.step=2;a.C.root.visible=true}else a.step=3;
+}
+const chReady=()=>!chLink()||!!(nextC&&nextC.step>2);
+/* over the threshold: the room ahead becomes the room you are in. Everything slides by the same amount, so nothing is seen to move */
+function chWalk(){
+  chAhead(true);const old=ch,a=nextC,d=a.d,keep_=[pl.pos.clone().add(d),pl.v.clone(),pl.yaw,pl.pitch];nextC=null;lesson=a.i;mem={clock:0,started:true};
+  props.forEach(m=>scene.remove(m));ch=a.C;chU=ch.U;props=ch.props;scene.add(...props);chPlaceAt(ch,V());ch.root.visible=true;chPlaceAt(old,d);
+  ch.falls=ch.idle=ch.film=0;ch.show=undefined;old.show=undefined;old.spook.visible=false;old.spookDoors.forEach(x=>x.visible=false);
+  chReset(true);[pl.pos,pl.v,pl.yaw,pl.pitch]=[pl.pos.copy(keep_[0]),pl.v.copy(keep_[1]),keep_[2],keep_[3]];lastC=old;ch.entering=true;shift_(ch.gate,0,3.02,0);solidNow=null;
+}
+/* every surface of the course is prepared as you come in, not at the moment it is first seen */
+let warm_=false;
+function chWarm(){if(warm_)return;warm_=true;const G_=new THREE.Group(),geo=new THREE.PlaneGeometry(.01,.01);for(const st of chPool)for(const m of Object.values(chPaint(st)))if(m&&m.isMaterial)G_.add(new THREE.Mesh(geo,m));scene.add(G_);renderer.compile(scene,camera);scene.remove(G_);geo.dispose()}
 /* swap the room for another */
 function raiseCham(def){
   props.forEach(m=>scene.remove(m));if(tubes)scene.remove(tubes);const old=ch;
-  if(def||!ch){const next=chBuild(def||LESSONS[0]);chDrop(old);ch=next}
-  mapNow=CHAM;roomKey='';props=ch.props;tubes=new THREE.Group();tubes.add(ch.root);scene.add(tubes,...props);buildRoom();G=14;blindsOf=-1;chU.art.value=ch.art||null;chU.row.value.set(...ch.row);chU.rows.value.set(Math.max(ch.line||0,FL+3.5,ch.exit.y+3.5),ch.top,ch.rowN,0);
-  sky.color.setHex(0xcfdcff);sky.intensity=.95;sun.intensity=.35;neon.dim=false;scene.fog.color.setHex(0x1b2342);scene.fog.near=30;scene.fog.far=160;
+  if(def||!ch){const no=chLong()?lesson:0,next=chLong()&&chNext(no)>=0;let C=null;
+    if(nextC&&nextC.C&&!nextC.g&&def&&nextC.C.def===def&&nextC.i===no&&chLong()){C=nextC.C;nextC=null}
+    chForget();if(!C)C=chBuild(def||LESSONS[0],lesson,chPool.find(x=>!old||x!==old.seat),chLong()&&no>0,next);chDrop(old);ch=C}
+  else chForget();
+  chU=ch.U;chTune(ch);chPlaceAt(ch,V());ch.root.visible=true;if(ch.gate)ch.gate.mesh.position.y=0;
+  mapNow=CHAM;roomKey='';props=ch.props;tubes=new THREE.Group();tubes.add(ch.root);scene.add(tubes,...props);buildRoom();G=14;blindsOf=-1;
+  chWarm();
+  sky.color.setHex(0xf6faff);sky.intensity=.95;sun.intensity=.35;neon.dim=false;scene.fog.color.setHex(0xb9c0c4);scene.fog.near=30;scene.fog.far=160;
 }
 
 /* ---------- doors in here: only plaster takes them, and a membrane takes one that is stood up with Q or E ---------- */
-const chHit=(o,d)=>{let best=null;for(const b of ch.boxes){if(b.air||b.glass===1||b.ward||b.gone)continue;let t0=0,t1=1e9,ax=-1;
+const chHit=(o,d)=>{let best=null;for(const b of ch.boxes){if(b.air||b.blank||b.glass===1||b.ward||b.gone)continue;let t0=0,t1=1e9,ax=-1;
     for(let i=0;i<3;i++){const k='xyz'[i],a=d[k];if(Math.abs(a)<1e-9){if(o[k]<b.min[k]||o[k]>b.max[k]){t1=-1;break}continue}let u=(b.min[k]-o[k])/a,w=(b.max[k]-o[k])/a;if(u>w)[u,w]=[w,u];if(u>t0){t0=u;ax=i}t1=Math.min(t1,w)}
     if(t0>=t1||ax<0||best&&best.s<=t0)continue;best={s:t0,b,ax}}
   if(!best)return null;const k='xyz'[best.ax],n=V();n[k]=-Math.sign(d[k]);return {s:best.s,h:o.clone().addScaledVector(d,best.s),n,b:best.b,face:k+(n[k]>0?'+':'-')}};
@@ -1655,36 +1666,41 @@ function chQuick(stood){
 }
 
 /* ---------- running one ---------- */
-let chFade=0, chTint='#070a18', chCut=0;
+let chFade=0, chTint='#070808', chCut=0;
 const setSwitch=(i,on)=>{ch.want[i]=on?1:0};
 const shift_=(b,x,y,z)=>{b.move.set(x,y,z);for(const k of ['x','y','z']){b.min[k]=b.at[0][k]+b.move[k];b.max[k]=b.at[1][k]+b.move[k]}b.mesh.position.copy(b.move)};
 /* back to the door you came in by, with everything as it was */
 function chReset(first=false){
+  if(lastC){chLetGo(lastC);lastC=null}
   const [x,y,z,yaw=0]=ch.spawn;hunters=[];it=null;resetScent();for(const b of bots){b.out=true;b.scr=null;b.dummy=false;b.rip=null;b.t.group.visible=b.t.ghost.visible=false}
   pl.pos.set(x,y,z);pl.v.set(0,0,0);pl.yaw=yaw;pl.pitch=0;pl.tilt.identity();pl.leave=null;pl.settle=0;pl.reel=pl.turnT=pl.numb=pl.parryCd=pl.parryT=pl.whip=pl.swing=pl.freeT=0;pl.dazeT=0;pl.out=false;paint(pl,false);held=null;flash=0;
   initDoors();ch.boxes.forEach(b=>b.gone=false);ch.movers.forEach(b=>shift_(b,0,0,0));ch.want=Array(SW).fill(1);chU.on.value.fill(1);chU.lamp.value.fill(0);chU.sweep.value=0;
-  ch.open=ch.leaf.move.y=0;ch.s={};ch.t=0;ch.solved=!ch.shut;ch.touched=null;if(ch.def.start)ch.def.start(ch);syncDoors();solidNow=null;
-  if(!first){chFade=1;chTint='#070a18';tone(190,64,.28,.16,'triangle');hiss(.16,420,.12)}
+  ch.open=ch.leaf.move.y=0;ch.s={};ch.t=0;ch.entering=ch.shutting=false;ch.solved=!ch.shut;ch.touched=null;if(ch.def.start)ch.def.start(ch);syncDoors();solidNow=null;
+  if(!first){chFade=1;chTint='#070808';tone(190,64,.28,.16,'triangle');hiss(.16,420,.12)}
 }
 const chDie=()=>{if(chCut<=0&&!mem.done){ch.falls=(ch.falls||0)+1;chReset()}};
 function chSolve(){if(ch.solved)return;ch.solved=true;sound('charged');tone(392,392,.5,.10,'sine',.05);tone(587,587,.7,.10,'sine',.16)}
 const within=(p,x0,x1,z0,z1,y0=-9,y1=99)=>p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1&&p.y>y0&&p.y<y1;
 /* squeezed out through a wall by a door that shut on somebody: put them back */
-const astray=p=>{const [a,b,c,d]=ch.bounds;return p.x<a-.05||p.x>b+.05||p.z>d+.05||p.z<c-.05&&Math.abs(p.x-ch.exit.x)>1.1};
+const astray=p=>{const [a,b,c,d]=ch.bounds;return p.x<a-.05||p.x>b+.05||p.z>d+.05&&!(ch.entering&&Math.abs(p.x-ch.spawn[0])<1.1)||p.z<c-.05&&Math.abs(p.x-ch.exit.x)>1.1};
 function chTick(dt){
   const e=ch.exit,p=pl.pos;ch.t+=dt;{const r=ch.leaf.mesh.children[0];if(r)r.visible=ch.leaf.move.y<1.4}
   if(mem.done){mem.done-=dt;p.z-=dt*2.6;p.x+=(e.x-p.x)*Math.min(1,dt*7);pl.v.set(0,0,0);pl.pitch+=(0-pl.pitch)*Math.min(1,dt*6);pl.yaw+=Math.atan2(Math.sin(-pl.yaw),Math.cos(-pl.yaw))*Math.min(1,dt*7);chTint='#f3e7cd';chFade=Math.max(chFade,1-Math.max(0,mem.done-.12)/.6);if(mem.done<=0)learn(lesson+1);return}
   if(!mem.started&&(pl.moving||portals.some(q=>q.i<4&&!q.off)||ch.t>6))mem.started=true;if(mem.started)mem.clock+=dt;
   if(ch.def.tick)ch.def.tick(ch,dt);
   /* the way out slides up when there is nothing left to do */
-  const near=p.distanceTo(V(e.x,e.y,e.z))<30&&ch.t>.5;ch.open+=((ch.solved&&near?1:0)-ch.open)*Math.min(1,dt*3.2);if(ch.solved&&ch.open>.02&&ch.leaf.move.y<.01)tone(70,104,.7,.12,'triangle');shift_(ch.leaf,0,ch.open*3.02,0);
+  const link=chLink();if(!mem.done)chAhead();const near=p.distanceTo(V(e.x,e.y,e.z))<(link?9:30)&&ch.t>.5&&chReady();ch.open+=((ch.solved&&near?1:0)-ch.open)*Math.min(1,dt*3.2);if(ch.solved&&ch.open>.02&&ch.leaf.move.y<.01)tone(70,104,.7,.12,'triangle');shift_(ch.leaf,0,ch.open*3.02,0);
+  if(link&&nextC&&nextC.step>2)nextC.C.root.visible=ch.open>.01;
+  if(ch.entering){const g=ch.gate;if(lastC){const l=lastC.leaf;shift_(l,0,Math.max(0,l.move.y-dt*7),0)}
+    if(p.z<ch.span[2]-.75||ch.shutting){if(!ch.shutting){ch.shutting=true;tone(90,60,.3,.12,'triangle')}shift_(g,0,Math.max(0,g.move.y-dt*9),0);if(g.move.y<=0){ch.entering=ch.shutting=false;chLetGo(lastC);lastC=null}}}
+  if(link&&ch.solved&&Math.abs(p.x-e.x)<1.05&&p.z<e.z-1&&p.y>e.y-.3){[523,659,784].forEach((f,i)=>tone(f,f*1.002,.45,.10,'triangle',i*.06));alone();return chWalk()}
   for(let i=0;i<SW;i++)chU.on.value[i]+=(ch.want[i]-chU.on.value[i])*Math.min(1,dt*7);
   /* falling, red thread, and a blow all end the same way: at the beginning, at once */
   if(p.y<ch.kill||astray(p))return chDie();
   for(const b of ch.boxes)if(b.ward&&!b.gone&&(b.runs?p.z>b.min.z+chU.sweep.value-.25:p.x>b.min.x-.28&&p.x<b.max.x+.28&&p.z>b.min.z-.28&&p.z<b.max.z+.28&&p.y+1.7>b.min.y&&p.y<b.max.y))return chDie();
   for(const k of ch.kills)if(within(p,...k))return chDie();
   if(hunts(pl)&&!ch.def.hunter){ch.hurt=(ch.hurt||0)+dt;if(ch.hurt>.55){ch.hurt=0;return chDie()}}else ch.hurt=0;
-  if(ch.solved&&Math.abs(p.x-e.x)<1.05&&p.z<e.z-.45&&p.y>e.y-.3){mem.done=.72;[523,659,784,1047].forEach((f,i)=>{tone(f,f*1.002,.55,.13,'triangle',i*.07);tone(f*2,f*2,.35,.045,'sine',i*.07)});hiss(.6,5200,.05);alone()}
+  if(!link&&ch.solved&&Math.abs(p.x-e.x)<1.05&&p.z<e.z-.45&&p.y>e.y-.3){mem.done=.72;[523,659,784,1047].forEach((f,i)=>{tone(f,f*1.002,.55,.13,'triangle',i*.07);tone(f*2,f*2,.35,.045,'sine',i*.07)});hiss(.6,5200,.05);alone()}
   /* stuck for a while: the painting beats, and somebody shows the move once */
   ch.idle=(ch.idle||0)+dt;if(ch.idle>(course===FINER?28:20)&&ch.ghost){ch.idle=0;ch.show=0}
 }
@@ -1696,7 +1712,7 @@ function playDemo(dt){
   if(on&&fizzT>0){const d=$('dot');if(d.className!=='no')d.className='no'}else if($('dot').className==='no')$('dot').className='';
   if(chFade>0||cur.shown){const v=on||chFade>0?clamp(chFade*1.25,0,1):0;cur.style.opacity=v.toFixed(3);cur.style.background=chTint;cur.shown=v>0;if(!mem.done)chFade=Math.max(0,chFade-dt*3)}
   if(!on){if(chSeen){chSeen='';box_.innerHTML='';box_.style.display='none'}return}
-  chU.time.value=performance.now()/1000%3600;ch.film=(ch.film||0)+dt;chU.shot.value=Math.floor(ch.film/1.15)%3;
+  chTime.value=performance.now()/1000%3600;ch.film=(ch.film||0)+dt;chU.shot.value=Math.floor(ch.film/1.15)%3;
   if(ch.painted!==chWords())chSigns(ch);
   /* top right: what the clock says and two small keys, all signs */
   const fine=course===FINER,l=LESSONS[course[lesson]],tch=touchy(),key='chud'+fine+tch+lesson+lang;
@@ -1769,10 +1785,8 @@ const P_={
   sheet(g,x,y,h){g.save();g.strokeStyle='#bfeee6';g.lineWidth=4;g.setLineDash([9,8]);for(const k of [-9,0,9]){g.beginPath();g.moveTo(x+k,y);g.lineTo(x+k,y-h);g.stroke()}g.restore()}
 };
 /* the number of the room, as big as a person, and as many marks as there are rooms */
-const chNumber=(g)=>{const n=lesson+1,all=course.filter(k=>!(LESSONS[k].skip&&LESSONS[k].skip())).length,at=course.slice(0,lesson).filter(k=>!(LESSONS[k].skip&&LESSONS[k].skip())).length+1;
-  /* no numbers: the moon. New at the first room, full at the last; the row under it is the way there */
-  const moon=(x,y,r,p,big)=>{g.save();g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='rgba(150,180,255,.13)';g.fill();g.lineWidth=big?4:2.5;g.strokeStyle='rgba(205,220,255,.75)';g.stroke();if(p>0){g.beginPath();g.arc(x,y,r,-Math.PI/2,Math.PI/2);const k=1-2*p;g.ellipse(x,y,Math.abs(k)*r,r,0,Math.PI/2,-Math.PI/2,k>0);g.fillStyle='#f4f1e2';if(big){g.shadowColor='#9fc0ff';g.shadowBlur=34}g.fill()}g.restore()};
-  moon(256,150,112,at/all,true);for(let i=0;i<all;i++)moon(256+(i-(all-1)/2)*44,326,i===at-1?16:11,(i+1)/all*(i<at?1:0),false)};
+const chNumber=(g)=>{const lesson=chAt,all=course.filter(k=>!(LESSONS[k].skip&&LESSONS[k].skip())).length,at=course.slice(0,lesson).filter(k=>!(LESSONS[k].skip&&LESSONS[k].skip())).length+1;
+  g.fillStyle='#2c343a';g.font='400 300px Trirong,serif';g.textAlign='center';g.textBaseline='alphabetic';g.fillText(String(at),256,282);for(let i=0;i<all;i++){const x=256+(i-(all-1)/2)*40;g.beginPath();g.arc(x,336,i<at?11:9,0,7);if(i<at)g.fill();else{g.lineWidth=4;g.strokeStyle='#2c343a';g.stroke()}}};
 
 buildMap(0,false);
 
