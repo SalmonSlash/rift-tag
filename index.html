@@ -308,7 +308,7 @@ const paired=q=>!q.off&&!q.other.off, linked=q=>paired(q)&&!(q.sig>0)&&!(q.other
 /* a door just put up: its outline flashes for a moment before the way opens */
 const CAST=.42, TRAP=.6; /* a hole opened right under somebody else warns them this long first */
 let DRY=null;      /* set while a door is only being tried out */
-function raise(q,by=pl){if(DRY)return;if(!raise.keep)q.hatch=null;q.off=false;q.flip=false;q.sig=SIGNAL;q.open=0;q.was=q.plate=q.trap=q.warned=false;q.by=by;q.hot=0;q.kind='';q.born=clock+Math.random()*1e-4;by[q.i&1?'castR':'castL']=CAST;by[q.i&1?'runeR':'runeL']=(hunts(by)?WOUNDS:LIGHTS)[q.i&3]}
+function raise(q,by=pl){if(DRY)return;if(!raise.keep)q.hatch=null;q.off=false;q.flip=false;q.sig=SIGNAL;q.open=0;q.was=q.plate=q.trap=q.warned=false;q.by=by;q.red_=hunts(by);q.hot=0;q.kind='';q.born=clock+Math.random()*1e-4;by[q.i&1?'castR':'castL']=CAST;by[q.i&1?'runeR':'runeL']=(hunts(by)?WOUNDS:LIGHTS)[q.i&3]}
 /* pair rules: finish one pair, it stays open for HOLD seconds then closes; meanwhile you use the other */
 const HOLD=5, RECHARGE=3.5, THIRD=12, lockT=Array(13).fill(0), coolT=Array(13).fill(0); /* in a real game a pair that has closed rests before it can be used again: the same for everybody */
 let active=0;
@@ -2428,11 +2428,13 @@ function lockTurn(){touchUp=(touchUp+1)%3;say([tx('วางตามผิว',
 const SCAR=2, GRIP=9, scars=[], grabs={live:0,scar:0};
 let gripWait=null;
 const waitGrip=dt=>{const w=gripWait;if(!w)return;if((w.t-=dt)<=0||!hunts(pl)||pl.dead){gripWait=null;return}if(!busy(w.T.k)){gripWait=null;const q=portals[2*w.T.k+w.T.side];if(q&&paired(q)&&q.born===w.T.born)seize(pl,pairOf(q))}};
+/* in the sandbox the doors you opened as prey count too, so it can be tried alone */
+const theirs=q=>!!q.by&&(mode==='free'?!q.red_:!hunts(q.by));
 const endOf=q=>({p:q.p.clone(),u:q.u.clone(),n:q.n.clone(),free:!!q.free,host:q.host,back:q.back,hatch:q.hatch});
 const pairOf=(q)=>({ends:[endOf(q),endOf(q.other)],i:0,side:q.i&1,k:q.pair,born:q.born,by:q.by,live:true});
 /* everything of theirs that can be taken now: open doors, and the places of doors just closed */
 function takeable(){
-  const l=[];for(const q of portals)if(paired(q)&&q.by&&!hunts(q.by)&&!(q.host&&q.host.item)&&!(q.other.host&&q.other.host.item))l.push(pairOf(q));
+  const l=[];for(const q of portals)if(paired(q)&&theirs(q)&&!(q.host&&q.host.item)&&!(q.other.host&&q.other.host.item))l.push(pairOf(q));
   for(const c of scars)if(clock-c.t<SCAR)for(const i of [0,1])l.push({ends:i?[c.ends[1],c.ends[0]]:c.ends,i,k:c.k,born:c.t,by:c.by,live:false,scar:c});
   return l;
 }
@@ -2766,7 +2768,7 @@ function tickDoors(dt){
     if(busy(k)){lockT[k]=.001;if((late[k]=(late[k]||0)+dt)>.7)shove(k);continue}
     late[k]=0;
     lockT[k]=0;if((mode==='play'||(mode==='learn'&&mem.real))&&(k<RIFT||k===THIRD)&&paired(portals[2*k]))coolT[k]=restOf(k);
-    {const q=portals[2*k];if(playing()&&paired(q)&&q.by&&!hunts(q.by)&&!(q.host&&q.host.item)&&!(q.other.host&&q.other.host.item)){scars.push({t:clock,k,by:q.by,ends:[endOf(q),endOf(q.other)]});while(scars.length>8)scars.shift()}}
+    {const q=portals[2*k];if(playing()&&paired(q)&&theirs(q)&&!(q.host&&q.host.item)&&!(q.other.host&&q.other.host.item)){scars.push({t:clock,k,by:q.by,ends:[endOf(q),endOf(q.other)]});while(scars.length>8)scars.shift()}}
     for(const q of portals)if(q.pair===k){q.off=true;q.host=null;q.free=false}
     hfT=0;syncDoors();
   }
@@ -2784,8 +2786,9 @@ function step(dt){
   if(playing())attend(pl);
   /* a door in the floor or ceiling may lean your head over, never turn it over */
   pl.tilt.slerp(Q(),Math.min(1,dt*7));
-  if(pl.dead&&(mode==='play'||mode==='ready'))spectate(dt);else if(ripping(pl,dt));else if(liveStep&&liveStep(dt));else if(autopilot&&playing())stepBot(pl,dt);else stepPlayer(dt);
+  const seen_=pl.dead&&(mode==='play'||mode==='ready');if(seen_);else if(ripping(pl,dt));else if(liveStep&&liveStep(dt));else if(autopilot&&playing())stepBot(pl,dt);else stepPlayer(dt);
   for(const b of bots)if(!b.out){if(playing()){attend(b);if(b.prey&&hunts(b.prey))b.prey=null}if(b.net||NET.client)puppet(b,dt);else if(!ripping(b,dt))b.scr?b.scr(b,dt):stepBot(b,dt)}
+  if(seen_)spectate(dt);
   if(playing())attend(pl);
   solidNow=null;
   for(const it of items)if(!it.pocketed)stepItem(it,dt);
@@ -2900,7 +2903,7 @@ const crop=(t,r,cam)=>{
 };
 function render(){
   camera.position.copy(eye());camera.quaternion.copy(liveCam?liveCam():view());
-  if(fear.k>.01||jolt>.01){ /* trembling, worst at arm's length */
+  if(!pl.dead&&(fear.k>.01||jolt>.01)){ /* trembling, worst at arm's length */
     const a=fear.k*fear.k*(calm()?.005:.028)+jolt*jolt*(calm()?.008:.075), t=performance.now()/1000;
     camera.quaternion.multiply(Q().setFromEuler(new THREE.Euler(a*Math.sin(t*47)*Math.cos(t*13),a*Math.sin(t*41+1)*Math.cos(t*17),a*.8*Math.sin(t*37+2))));
   }
@@ -3502,13 +3505,19 @@ function tickDying(dt){
 }
 const hole=new THREE.Mesh(new THREE.CircleGeometry(1,7),vivid(new THREE.MeshBasicMaterial({color:0x0a0512,fog:false,side:THREE.DoubleSide})));hole.rotation.x=-Math.PI/2;hole.visible=false;scene.add(hole);{const r=new THREE.Mesh(new THREE.RingGeometry(1,1.14,7),vivid(new THREE.MeshBasicMaterial({color:0xff4a2a,fog:false,side:THREE.DoubleSide})));r.position.z=.004;hole.add(r)}
 /* once you are out you float along behind whoever is still in it */
+let spec=null;
 function spectate(dt){
   if(ghostT>0){ghostT-=dt;pl.v.set(0,0,0);return}
   const L=alive();if(!watch||watch.dead)watch=L.find(a=>!hunts(a))||L[0];if(!watch)return;
-  const b=watch.pos.clone().add(V(Math.sin(watch.yaw)*3.4,1.1,Math.cos(watch.yaw)*3.4));b.x=clamp(b.x,-R+.5,R-.5);b.z=clamp(b.z,-R+.5,R-.5);b.y=clamp(b.y,.2,H-2);
-  {const h=watch.pos.clone().setY(watch.pos.y+EYE+.2),w=b.clone().setY(b.y+EYE).sub(h),n=w.length(),ray=new THREE.Ray(h,w.divideScalar(n)),q=V();let s=n;for(const x of obstacles())if(ray.intersectBox(x,q))s=Math.min(s,Math.max(.3,q.distanceTo(h)-.35));b.copy(h).addScaledVector(w,s);b.y-=EYE}
-  if(pl.pos.distanceTo(b)>9)pl.pos.copy(b);else pl.pos.lerp(b,1-Math.exp(-dt*6));
-  const d=watch.pos.clone().setY(watch.pos.y+1.2).sub(eye()),y=Math.atan2(-d.x,-d.z);pl.yaw+=Math.atan2(Math.sin(y-pl.yaw),Math.cos(y-pl.yaw))*(1-Math.exp(-dt*6));pl.pitch+=(Math.atan2(d.y,Math.hypot(d.x,d.z))-pl.pitch)*(1-Math.exp(-dt*6));pl.v.set(0,0,0);
+  const T=watch.pos.clone().setY(watch.pos.y+1.35),sp=Math.hypot(watch.v.x,watch.v.z),way=sp>2?Math.atan2(-watch.v.x,-watch.v.z):null;let c=spec;
+  if(!c||c.b!==watch||c.w!==(watch.warped||0)||c.at.distanceTo(T)>2.5)c=spec={b:watch,w:watch.warped||0,at:T.clone(),yaw:way??watch.yaw,n:3.6}; /* a cut, never a swing across the map */
+  else{const y=c.at.y,k=1-Math.exp(-dt*12);c.at.x+=watch.v.x*dt;c.at.z+=watch.v.z*dt;c.at.lerp(T,k);{const v=watch.ground?0:watch.v.y*dt;c.at.y=y+v+(T.y-y-v)*(1-Math.exp(-dt*9))}
+    if(way!==null){const e=Math.atan2(Math.sin(way-c.yaw),Math.cos(way-c.yaw));c.want=clamp(e*1.8,-1.5,1.5)}else c.want=0;c.turn=(c.turn||0)+((c.want||0)-(c.turn||0))*(1-Math.exp(-dt*4));c.yaw+=c.turn*dt}
+  const back=V(Math.sin(c.yaw),.3,Math.cos(c.yaw)).normalize(),ray=new THREE.Ray(c.at,back),q=V();let far=3.6;
+  for(const x of obstacles())if(!x.containsPoint(c.at)&&ray.intersectBox(x,q))far=Math.min(far,q.distanceTo(c.at)-.3);
+  for(const k of ['x','z'])if(Math.abs(back[k])>.01)far=Math.min(far,(R-.4-Math.sign(back[k])*c.at[k])/Math.abs(back[k]));
+  far=Math.max(.3,Math.min(far,(H-.6-c.at.y)/back.y));c.n=far<c.n?far:c.n+(far-c.n)*(1-Math.exp(-dt*2.2));
+  pl.pos.copy(c.at).addScaledVector(back,c.n);pl.pos.y-=EYE;pl.v.set(0,0,0);pl.tilt.identity();pl.yaw=c.yaw;pl.pitch=-Math.asin(back.y);
 }
 function nextWatch(){const L=alive(),i=L.indexOf(watch);watch=L[(i+1)%L.length]}
 function endLast(){
@@ -3609,10 +3618,13 @@ function tickScent(dt){
   attend(pl);
 }
 /* you: always the nearest one. A new face takes over only when clearly nearer, so the line does not flicker between two */
+const STAY=5;
 function nose(h,dt){
   const all=cast().filter(b=>!hunts(b)&&!b.dead), can=all.filter(b=>!spared(h,b)), L=(can.length?can:all).map(b=>({b,d:reachOf(b)})).sort((x,y)=>x.d-y.d), best=L[0], now=L.find(x=>x.b===scent.target);
   scent.lock-=dt;scent.held=(scent.held||0)+dt;
-  if(best&&(!now||best.b!==now.b&&(best.d<now.d-2.5||best.d<RANGE+.6&&now.d>RANGE+.6)&&scent.held>.25)){scent.target=best.b;scent.held=0;scent.lock=0}
+  const by=scent.target;if(by&&now){if(scent.wOf!==by){scent.wOf=by;scent.w=by.warped||0}else if((by.warped||0)!==scent.w){scent.w=by.warped||0;scent.stay=clock+STAY}}
+  const near_=best&&now&&best.d<RANGE+.6&&now.d>RANGE+.6, stay=scent.wOf===by&&clock<(scent.stay||0); /* somebody right in front of you still counts */
+  if(best&&(!now||best.b!==now.b&&(near_&&scent.held>.25||!stay&&best.d<now.d-2.5&&scent.held>1))){scent.target=best.b;scent.held=0;scent.lock=0}
   else if(!best)scent.target=null;
   const d=best?(scent.target===best.b?best.d:now.d):99;
   if(scent.target&&d<=SNIFF){if(scent.lock<=0)sniffed(scent.target);scent.lock=LOCK}else if(scent.lock<0)scent.lock=0;
@@ -4554,7 +4566,7 @@ function feel(dt){
   flash=Math.max(0,flash-dt*1.4);punch=Math.max(0,punch-dt*2.6);hum(dt);breathe(dt);grasp(dt);
   if(warps!==wasWarps){wasWarps=warps;stats.warps++;sound('warp');if(!calm())rush=1}
   rush=Math.max(0,rush-dt*2.6);
-  const sp=Math.hypot(pl.v.x,pl.v.z), wide=calm()?lens():Math.min(112,lens()+clamp((sp-4)/3,0,1)*7+(hunts(pl)&&playing()?3:0)+punch*6+9*Math.sin(Math.PI*rush));
+  const sp=Math.hypot(pl.v.x,pl.v.z), wide=calm()||pl.dead?lens():Math.min(112,lens()+clamp((sp-4)/3,0,1)*7+(hunts(pl)&&playing()?3:0)+punch*6+9*Math.sin(Math.PI*rush));
   fov+=(wide-fov)*Math.min(1,dt*7);if(Math.abs(camera.fov-fov)>.02){camera.fov=fov;camera.updateProjectionMatrix()}
   /* the hunter glows; in the dark that is how you see them coming */
   embers.forEach((l,i)=>{const h=hunters[i], lit=playing()&&h&&h!==pl;l.intensity+=((lit?(scene.fog.far<100?2.2:.7):0)-l.intensity)*Math.min(1,dt*5);if(h)l.position.set(h.pos.x,h.pos.y+1.5,h.pos.z)});
@@ -5528,7 +5540,7 @@ function woodTick(dt){
 }
 const gripBox=[];let gripNow=null,gripT=0,gripTold='';
 function gripTick(dt){
-  const on=mode==='play'&&hunts(pl)&&!pl.dead&&!autopilot;if((gripT-=dt)<=0||!on){gripT=.05;gripNow=on&&freeNow()?gripOf():null}
+  const on=(mode==='play'||mode==='free')&&hunts(pl)&&!pl.dead&&!autopilot;if((gripT-=dt)<=0||!on){gripT=.05;gripNow=on&&freeNow()?gripOf():null}
   const show=on?takeable().filter(T=>!T.live||gripNow&&T.k===gripNow.k&&T.ends[0].p.distanceTo(gripNow.ends[0].p)<.05):[];
   while(gripBox.length<8){const g=new THREE.Group(),m=vivid(new THREE.MeshBasicMaterial({color:0xff2a1c,transparent:true,depthWrite:false,fog:false})),w=.07;for(const [x,y,a,b] of [[0,PH/2,PW+w,w],[0,-PH/2,PW+w,w],[-PW/2,0,w,PH],[PW/2,0,w,PH]]){const q=new THREE.Mesh(new THREE.BoxGeometry(a,b,w),m);q.position.set(x,y,0);g.add(q)}g.mat=m;g.visible=false;scene.add(g);gripBox.push(g)}
   gripBox.forEach((g,i)=>{const T=show[i];g.visible=!!T;if(!T)return;const e=T.ends[0],hot=gripNow&&T.k===gripNow.k&&e.p.distanceTo(gripNow.ends[0].p)<.05;
