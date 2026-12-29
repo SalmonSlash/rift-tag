@@ -2425,8 +2425,51 @@ function launch(dir,q,a=pl){
 }
 function lockTurn(){touchUp=(touchUp+1)%3;say([tx('วางตามผิว','On surface'),tx('บานตั้ง','Upright'),tx('บานพลิก','Flip')][touchUp])}
 /* quick door: one on your left, turned 90 degrees, opening onto the spot you aim at */
+const SCAR=2, GRIP=9, scars=[], grabs={live:0,scar:0};
+let gripWait=null;
+const waitGrip=dt=>{const w=gripWait;if(!w)return;if((w.t-=dt)<=0||!hunts(pl)||pl.dead){gripWait=null;return}if(!busy(w.T.k)){gripWait=null;const q=portals[2*w.T.k+w.T.side];if(q&&paired(q)&&q.born===w.T.born)seize(pl,pairOf(q))}};
+const endOf=q=>({p:q.p.clone(),u:q.u.clone(),n:q.n.clone(),free:!!q.free,host:q.host,back:q.back,hatch:q.hatch});
+const pairOf=(q)=>({ends:[endOf(q),endOf(q.other)],i:0,side:q.i&1,k:q.pair,born:q.born,by:q.by,live:true});
+/* everything of theirs that can be taken now: open doors, and the places of doors just closed */
+function takeable(){
+  const l=[];for(const q of portals)if(paired(q)&&q.by&&!hunts(q.by)&&!(q.host&&q.host.item)&&!(q.other.host&&q.other.host.item))l.push(pairOf(q));
+  for(const c of scars)if(clock-c.t<SCAR)for(const i of [0,1])l.push({ends:i?[c.ends[1],c.ends[0]]:c.ends,i,k:c.k,born:c.t,by:c.by,live:false,scar:c});
+  return l;
+}
+const blockedSight=(o,p)=>{const d=p.clone().sub(o),L=d.length(),ray=new THREE.Ray(o,d.divideScalar(L)),h=V();return obstacles().some(b=>ray.intersectBox(b,h)&&h.distanceTo(o)<L-.9)};
+/* the one you are looking at, from whichever side */
+function gripOf(){
+  if(!hunts(pl)||pl.dead||inCham()||inCity()||pl.reel>0)return null;
+  const o=eye(),f=forward();let best=null;
+  for(const T of takeable()){
+    const c=T.ends[0].p,d=c.clone().sub(o),L=d.length();if(L>GRIP||d.dot(f)<=0)continue;
+    const up=Math.abs(T.ends[0].n.y)<.5,at=o.clone().addScaledVector(f,d.dot(f)).sub(c),side=Math.hypot(at.x,at.z);
+    if(up?side>PW/2+.3||Math.abs(at.y)>PH/2+.3:at.length()>1.35)continue;
+    const k=(up?side:at.length())+L*.12+(T.live?0:.5);if((!best||k<best.k_)&&!blockedSight(o,c)){T.k_=k;best=T}}
+  return best;
+}
+function shutPair(k){
+  lockT[k]=0;late[k]=0;if(mode==='play'&&(k<RIFT||k===THIRD))coolT[k]=restOf(k);
+  for(const q of portals)if(q.pair===k){q.off=true;q.host=null;q.free=false}
+  hfT=0;
+}
+function seize(a,T){
+  const k=a===pl?(ready()?active:undefined):freePair(a);if(k===undefined)return false;
+  if(T.live&&busy(T.k)){if(a===pl&&!autopilot)gripWait={T,t:.4};return false} /* somebody is halfway through: it is taken the moment they are out */
+  const near=portals[2*k],far=near.other,[E,O]=T.ends;
+  if(T.live){const by=T.by;shutPair(T.k);if(NET.on&&by.net){const m=['grab',doorOut(2*T.k)];if(NET.host)tell(m);else toHost(m)}else if(NET.on&&NET.client&&by!==pl)toHost(['grab',doorOut(2*T.k)])}
+  if(T.scar)T.scar.t=-9;else for(const c of scars)if(c.k===T.k)c.t=-9;
+  const up=(q,e,n,p)=>{raise(q,a);q.host=e.host||null;q.hatch=e.hatch||null;q.back=e.back;q.free=e.free;setDoor(q,p||e.p.clone(),e.u.clone(),n);q.prevP.copy(q.p)};
+  let n=E.n.clone(),p=null;
+  if(E.free&&Math.abs(n.y)<.5){ /* a door standing in the open turns to whoever takes it, and stays that way */
+    const to=a.pos.clone().sub(E.p).setY(0);if(to.lengthSq()>.05){to.normalize();const at=fit(E.p,Y,to,true,()=>true,.45);if(at){n=to;p=at.setY(E.p.y)}else if(to.dot(n)<0)n.negate()}}
+  up(near,E,n,p);up(far,O,O.n.clone());syncDoors();
+  lockT[k]=holdOf(a);if(a===pl){active=nextPair();mark('seize')}
+  grabs[T.live?'live':'scar']++;hfT=0;sound('door',near.p);return near;
+}
 function quick(stood){
   if(pl.dead)return;
+  {const T=hunts(pl)&&!early(()=>quick(stood))&&freeNow()&&gripOf();if(want)return;if(T){seize(pl,T);return}}
   if(early(()=>quick(stood)))return;
   if(!ready())return inCham()?chFizz():undefined;
   if(inCham())return chQuick(stood);
@@ -2613,7 +2656,7 @@ function stepBody(a,w,hop,dt,input=w.lengthSq()>.01){
   if(c){
     const q=c.q, b=q.other;
     a.pos.copy(next).add(V(0,EYE,0)).applyMatrix4(q.M).sub(V(0,EYE,0));
-    a.v.applyQuaternion(q.rot);a.warped=(a.warped||0)+1;
+    a.v.applyQuaternion(q.rot);a.warped=(a.warped||0)+1;if(playing()&&!hunts(a)&&q.by&&!hunts(q.by))a.wentIn={t:clock,k:q.pair,i:q.i&1,p:q.p.clone(),born:q.born};
     if(a===pl){turnView(q.rot);warps++;hops.push([clock,q.pair,q.by===pl]);if(hops.length>9)hops.shift()}
     else{const f=V(-Math.sin(a.yaw),0,-Math.cos(a.yaw)).applyQuaternion(q.rot);if(Math.hypot(f.x,f.z)>.1)a.yaw=Math.atan2(-f.x,-f.z)}
     if(a.walk){a.walk.applyQuaternion(q.rot).setY(0);if(a.walk.lengthSq()<.04)a.walk=V(-Math.sin(a.yaw),0,-Math.cos(a.yaw));a.walk.normalize()}
@@ -2723,13 +2766,14 @@ function tickDoors(dt){
     if(busy(k)){lockT[k]=.001;if((late[k]=(late[k]||0)+dt)>.7)shove(k);continue}
     late[k]=0;
     lockT[k]=0;if((mode==='play'||(mode==='learn'&&mem.real))&&(k<RIFT||k===THIRD)&&paired(portals[2*k]))coolT[k]=restOf(k);
+    {const q=portals[2*k];if(playing()&&paired(q)&&q.by&&!hunts(q.by)&&!(q.host&&q.host.item)&&!(q.other.host&&q.other.host.item)){scars.push({t:clock,k,by:q.by,ends:[endOf(q),endOf(q.other)]});while(scars.length>8)scars.shift()}}
     for(const q of portals)if(q.pair===k){q.off=true;q.host=null;q.free=false}
     hfT=0;syncDoors();
   }
 }
 function step(dt){
   clock+=dt;
-  tickDoors(dt);tickWant(dt);
+  tickDoors(dt);tickWant(dt);waitGrip(dt);
   portals.forEach(q=>q.prevP.copy(q.p));
   cart.g.position.x=(inCity()?CARTBAY[0]:0)+3.5*Math.sin(clock*.5);
   let moved=false;
@@ -3949,6 +3993,13 @@ function mischief(a,dt){
   const high=hunts(a)&&scent.target&&scent.target.pos.y>1.2&&a.pos.y<scent.target.pos.y-1;
   if(high){a.prey=scent.target;a.upT=(a.upT||0)+dt;if(a.upT>gr([4,1.6,.8,.3],a))a.trickT=Math.min(a.trickT,.05);if(a.goDoor&&!a.leapAt&&a.last!=='storm')a.goDoor=null}else a.upT=Math.max(0,(a.upT||0)-dt*2);
   if(a.fly)return;
+  if(hunts(a)&&a.prey&&a.prey.wentIn&&lvl_(a)>.7&&!a.goDoor&&a.reel<=0&&!(a.swing>0)&&a.takeN!==a.prey.wentIn.t){
+    const w=a.prey.wentIn,d=Math.hypot(w.p.x-a.pos.x,w.p.z-a.pos.z);
+    if(clock-w.t>4.5)a.takeN=w.t;
+    else if(clock-w.t>gr([.6,.45,.3,.2],a)&&d<GRIP-1&&freePair(a)!==undefined){
+      const T=takeable().find(T=>T.k===w.k&&T.ends[0].p.distanceTo(w.p)<.6),back=T&&T.live&&T.ends[0].free&&Math.abs(T.ends[0].n.y)<.5&&a.pos.clone().sub(T.ends[0].p).dot(T.ends[0].n)<.2;
+      if(T&&(!T.live||back)&&!blockedSight(eyeOf(a),T.ends[0].p)&&a.prey.pos.distanceTo(a.pos)>4){a.takeN=w.t;if(Math.random()<gr([.3,.5,.75,.9],a)){const q=seize(a,T);if(q){a.commit=a.path=null;a.goDoor=q;a.goT=2.2;a.last='seize';trickLog.seize=(trickLog.seize||0)+1;return}}}
+      else if(T&&T.live&&!back)a.takeN=undefined}}
   if(a.pos.y>2.6&&a.ground&&lvl_(a)>.7&&a.trickT<=.4&&a.reel<=0&&!a.goDoor&&hf&&freePair(a)!==undefined&&Math.random()<gr([0,.02,.05,.08],a)){seer=a;const ok=TRICKS.fling(a);seer=null;if(ok){a.last='fling';trickLog.fling=(trickLog.fling||0)+1;a.trickT=lv(a).rest*.5+.5;return}}
   if(a.perch&&a.pos.y>.6)return; /* busy showing off */
   if(a.trickT>0||a.goDoor||a.commit||a.reel>0||!a.ground||!hf||freePair(a)===undefined||(a.warmup=a.warmup||0)>0)return;
@@ -4657,6 +4708,10 @@ function sendDoors(){
     const m=doorRow(q);if(NET.host)tell(m);else toHost(m);
   }
 }
+function grabbed(m,from=0){
+  if(from&&!hunts(atSeat(from)))return;const q=portals[doorIn(num(m[1],0,25,0)|0)];if(!paired(q)||!q.by||hunts(q.by))return;
+  if(q.by===pl||NET.host&&!q.by.net){shutPair(q.pair);syncDoors()}
+}
 function takeDoor(m,from=0){
   const i=num(m[1],0,25,0)|0,q=portals[doorIn(i)],k=q.i>>1,by=atSeat(num(m[6],0,4)|0);if(by===pl)return;if(from&&(seatOf(by)!==from||(i<20&&(i>>2)!==from)))return;
   if(m[2]){if(q.by===pl&&q.i>=20)return;if(!q.off){q.off=true;lockT[k]=0;syncDoors()}NET.sent[q.i]='x';return}
@@ -4680,6 +4735,7 @@ function fromClient(g,m){
   if(m[0]==='b')return a.dead?0:takeBody(a,m[1]);
   if(mode!=='play'&&m[0]!=='door')return;
   if(m[0]==='door'){takeDoor(m,g);return tell(m,g)}
+  if(m[0]==='grab'){tell(m,g);return grabbed(m,g)}
   if(m[0]==='lash'){if(hunts(a)&&!a.dead&&!(a.whipN>clock)){a.whipN=clock+.25;showLash(a);tell(['lash',g],g)}return}
   if(m[0]==='back'){if(PAY[m[1]]&&(m[1]==='parry'?!hunts(a)&&!(a.duelN>clock):hunts(a)&&!(m[1]==='bait'&&a.duelN>clock))){if(m[1]==='parry'||m[1]==='bait')a.duelN=clock+.6;reward(a,m[1])}return}
   if(m[0]==='hit'){
@@ -4713,6 +4769,7 @@ function fromHost(m){
   }
   if(k==='gone'){const a=atSeat(num(m[1],0,4)|0);if(a!==pl)vanish(a);return}
   if(k==='door')return takeDoor(m);
+  if(k==='grab')return grabbed(m);
   if(k==='lash'){const a=atSeat(num(m[1],0,4)|0);if(a!==pl)showLash(a);return}
   if(k==='blow'){const a=atSeat(num(m[1],0,4)|0),b=atSeat(num(m[2],0,4)|0);if(a.dead||b.dead)return;NET.calmT=clock+.25;if(m[4])b.parryT=Math.max(b.parryT||0,.02);else b.parryT=0;b.marks=num(m[5],0,9)|0;NET.style=num(m[6],0,2)|0;NET.force=true;try{blow(a,{b,rift:!!m[3],r:{d:1,dir:b.pos.clone().sub(a.pos).setY(0).normalize(),door:!!m[7]}})}finally{NET.force=false;NET.style=undefined}return}
   if(k==='burn'){const a=atSeat(num(m[1],0,4)|0);if(a.dead)return;NET.force=true;NET.style=num(m[3],0,2)|0;try{if(m[2])execute(a,a);else{a.marks=Math.min(a.marks,LIVES-1);burn(a)}}finally{NET.force=false;NET.style=undefined}return}
@@ -4800,6 +4857,7 @@ function headcount(){
   for(const a of bots){const no=!!(NET.host&&!seatOpen(seatOf(a)));if(a.gone&&!no&&round>0)a.score=worst;a.gone=no;if(no)vanish(a);else if(!a.dead)a.out=false}
 }
 function startRound(){
+  scars.length=0;gripWait=null;for(const b of agents)b.wentIn=null;
   if(NET.hold)return;if(NET.client)return;
   headcount();order=order.filter(a=>!a.gone&&!a.dead).concat(inPlay().filter(a=>!a.dead&&!order.includes(a)));if(round===0)mindSet();
   const slot_=NET.host?(NET.maps||[-1])[round%3]:-1;if(NET.host)woodGame=false;const [map,dark]=slot_>=0?[slot_,false]:woodGame?[WOOD,false]:(l=>l[lastOne?Math.floor(Math.random()*l.length):round%l.length])(level===0||plus?GENTLE:lastOne?ANY:PLAN);woodGame=map===WOOD;buildMap(map,dark);reset(true);buildGrid();mode='ready';wait=3.99;left=lastOne?LAST_TIME:ROUND;scareCd=0;jolt=0;slow=0;
@@ -5468,7 +5526,19 @@ function woodTick(dt){
   const open=portals.filter(q=>!q.off&&linked(q)).sort((a,b)=>a.p.distanceToSquared(pl.pos)-b.p.distanceToSquared(pl.pos));
   for(let i=agents.length;i<WL;i++){const q=open[i-agents.length];if(!q){woodU.Lp.value[i].w=0;continue}woodU.Lp.value[i].set(q.p.x+q.n.x*.4,q.p.y+q.n.y*.4,q.p.z+q.n.z*.4,.7);const t=q.tone;woodU.Lc.value[i].set(t.r,t.g,t.b)}
 }
+const gripBox=[];let gripNow=null,gripT=0,gripTold='';
+function gripTick(dt){
+  const on=mode==='play'&&hunts(pl)&&!pl.dead&&!autopilot;if((gripT-=dt)<=0||!on){gripT=.05;gripNow=on&&freeNow()?gripOf():null}
+  const show=on?takeable().filter(T=>!T.live||gripNow&&T.k===gripNow.k&&T.ends[0].p.distanceTo(gripNow.ends[0].p)<.05):[];
+  while(gripBox.length<8){const g=new THREE.Group(),m=vivid(new THREE.MeshBasicMaterial({color:0xff2a1c,transparent:true,depthWrite:false,fog:false})),w=.07;for(const [x,y,a,b] of [[0,PH/2,PW+w,w],[0,-PH/2,PW+w,w],[-PW/2,0,w,PH],[PW/2,0,w,PH]]){const q=new THREE.Mesh(new THREE.BoxGeometry(a,b,w),m);q.position.set(x,y,0);g.add(q)}g.mat=m;g.visible=false;scene.add(g);gripBox.push(g)}
+  gripBox.forEach((g,i)=>{const T=show[i];g.visible=!!T;if(!T)return;const e=T.ends[0],hot=gripNow&&T.k===gripNow.k&&e.p.distanceTo(gripNow.ends[0].p)<.05;
+    g.position.copy(e.p).addScaledVector(e.n,.03);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(e.u,e.n),e.u,e.n));
+    g.mat.opacity=hot?.75+.25*Math.sin(clock*12):.55*Math.max(0,1-(clock-T.born)/SCAR);g.scale.setScalar(hot?1.04:1)});
+  const h=gripNow?tx('ยึดประตู','Take door'):'';if(h!==gripTold){gripTold=h;let e=$('grip');if(!e){e=document.createElement('div');e.id='grip';e.style.cssText='position:fixed;left:50%;top:calc(50% + 40px);transform:translateX(-50%);z-index:3;pointer-events:none;display:flex;gap:10px;align-items:center;color:#f1ebdc;font-weight:700;font-size:18px;text-shadow:0 1px 4px #000';document.body.append(e)}
+    const key=keyFor('Mouse1');e.innerHTML=h?(key==='Mouse1'?'<svg width="26" height="36" viewBox="0 0 30 42" fill="rgba(10,12,12,.78)" stroke="#f1ebdc" stroke-width="2.5"><rect x="2" y="2" width="26" height="38" rx="13"/><rect x="11" y="8" width="8" height="13" rx="4" fill="#ff5a48" stroke="#ff5a48"/></svg>':`<b style="padding:4px 9px;border:2px solid #f1ebdc;border-radius:7px;background:rgba(10,12,12,.78)">${keyName('Mouse1')}</b>`)+h:''}
+}
 function present(dt){
+  gripTick(dt);
   woodTick(dt);
   document.body.classList.toggle('rookie',rookie());put_('unl','display',lockedAt>0&&!document.pointerLockElement&&!touchy()&&!setOpen&&!autopilot&&document.hasFocus()&&['play','ready','learn','free'].includes(mode)?'block':'none');
   if(cardT>0&&(cardT-=dt)<=0)$('card').style.opacity=0;
