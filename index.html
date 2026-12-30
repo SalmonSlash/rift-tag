@@ -2303,7 +2303,7 @@ const SEW={solid:'flesh',mitt:'flesh',wing:'flesh',sign:'glow',light:'glow',horn
 function knit(g,own){
   const r=rigOf(g), bags={};
   JOINTS.forEach((name,at)=>{for(const m of r[name].children.filter(c=>c.isMesh)){
-    const role=m.userData.role,k=SEW[role],face=own&&/^(head|hat)/.test(name)&&k!=='horn'&&k!=='vein',far=!!own&&!/^(hand|skirt|wisp)/.test(name),id=k+(face?name:far);
+    const role=m.userData.role,k=SEW[role],face=own&&/^(head|hat)/.test(name)&&k!=='horn'&&k!=='vein',far=!!own&&!/^hand/.test(name),id=k+(face?name:far);
     (bags[id]=bags[id]||{k,face:face?at:-1,far,list:[]}).list.push([m,at,role]);r[name].remove(m)}});
   for(const id in bags){
     const b=bags[id],pos=[],nor=[],col=[],jt=[],ix=[],spans=[],shade=[];let solid=0,sign=null;
@@ -4652,7 +4652,7 @@ function stepBot(a,dt){
   if(playing()){botStrike(a,dt);botGuard(a,dt)}
 }
 /* a floating mage: cloth and hat trail behind every move, hands act on their own */
-const HV=V(), mixTo=(p,x,y,z,w)=>{p.x+=(x-p.x)*w;p.y+=(y-p.y)*w;p.z+=(z-p.z)*w};
+const VQ_=new THREE.Quaternion(), VX_=new THREE.Vector3(1,0,0), VE_=new THREE.Vector3(0,EYE-.92,-.1), HV=V(), mixTo=(p,x,y,z,w)=>{p.x+=(x-p.x)*w;p.y+=(y-p.y)*w;p.z+=(z-p.z)*w};
 function pose(a,dt){
   const g=a.t.group, sp=Math.hypot(a.v.x,a.v.z), ease=k=>1-Math.exp(-dt*k), hunter=hunts(a)&&(playing()||inGame()), own=a===pl;
   a.gait+=(Math.min(1.1,sp/6.2)-a.gait)*ease(8);a.arms+=((hunter?1:0)-a.arms)*ease(6);
@@ -4706,6 +4706,7 @@ function pose(a,dt){
       if(swing>0&&k>0){const u_=(1-swing)*SWING,p_=sweepAt(u_),an=sweepAngle(p_)*.92,m_=Math.min(1,swing*3.4);mixTo(c,Math.sin(an)*(own?.50:.72),(own?.56:.80)-.20*p_,-(own?.26:.10)-Math.cos(an)*(own?.42:.62),m_);h.rotation.x+=((own?.95:.9)-h.rotation.x)*m_;h.rotation.z+=((.9-1.5*p_)-h.rotation.z)*m_;h.rotation.y+=(an*-.8-h.rotation.y)*m_}
     }
   }
+  if(own&&!a.dead){VQ_.setFromAxisAngle(Y,a.yaw);const q_=VQ_.clone().invert().multiply(a.tilt).multiply(VQ_);VQ_.setFromAxisAngle(VX_,a.pitch).premultiply(q_);for(const r of a.rigs)for(const h of [r.handL,r.handR]){h.position.sub(VE_).applyQuaternion(VQ_).add(VE_);h.quaternion.premultiply(VQ_)}}
   if(a.arms>.01||a.turnT>0)for(const r of a.rigs)fingers(a,r,t,S,cL,cR,swing,pc);
   if(a.arms>.02)loom(a,dt,G,p,own);
   {const u=a.turnT>0?1-a.turnT/TURN:1,e_=a.t.bare?clamp((u-.5)/.26,0,1):0,e=e_*e_*(3-2*e_),pre=a.turnT>0&&!a.t.bare?.13*clamp((u-.2)/.3,0,1):0;
