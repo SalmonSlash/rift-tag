@@ -260,7 +260,7 @@ const pallor={value:0},
   HEAT='float g_=pow(clamp(dot(gl_FragColor.rgb,vec3(.34,.5,.16)),0.,1.),.62);',
   PLAINGRADE='if(pallor>0.){'+HEAT+'gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.016,.004,.006)+vec3(.62,.075,.04)*g_*g_*1.25+vec3(.38,.5,.36)*smoothstep(.7,1.,g_),pallor);}',
   PREYGRADE='if(pallor>0.){'+HEAT+'gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(coat*(.74+g_*.6)+vec3(.1,.12,.12),vec3(.13,.1,.12)*(.7+g_*1.9),cold),pallor);}',
-  DUSK_='{vec3 k_=clamp(gl_FragColor.rgb,0.,1.);float l_=dot(k_,vec3(.3,.59,.11));k_=mix(vec3(l_),k_,.66)*mix(vec3(.74,1.03,.96),vec3(1.07,1.,.88),smoothstep(.08,.6,l_));k_=mix(k_,k_*k_*(3.-2.*k_),.45);gl_FragColor.rgb=mix(k_,gl_FragColor.rgb,pallor)+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.014;}',
+  DUSK_='{vec3 k_=clamp(gl_FragColor.rgb,0.,1.);float l_=dot(k_,vec3(.3,.59,.11)),e_=max(0.,-pallor);vec3 r_=k_;k_=mix(vec3(l_),k_,.66)*mix(vec3(.74,1.03,.96),vec3(1.07,1.,.88),smoothstep(.08,.6,l_));k_=mix(k_,k_*k_*(3.-2.*k_),.45);if(e_>0.){vec3 q_=pow(r_,vec3(.82));q_=mix(vec3(dot(q_,vec3(.3,.59,.11))),q_,1.08)*vec3(1.04,.99,1.02);k_=mix(k_,q_,e_);}gl_FragColor.rgb=mix(k_,gl_FragColor.rgb,max(pallor,0.))+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.014;}',
   GRADE=PLAINGRADE+DUSK_;
 const JOINTED='attribute float jt;uniform mat4 J[17];vec3 turnN(vec3 n){mat4 j=J[int(jt+.5)];return mat3(cross(j[1].xyz,j[2].xyz),cross(j[2].xyz,j[0].xyz),cross(j[0].xyz,j[1].xyz))*n;}\nvec4 skin(vec3 p){int i=int(jt+.5);if(i==4){float a=atan(p.x,-p.y),m=3.1416*(1.-J[4][0][3]),r=length(p.xy);if(abs(a)>m){a=sign(a)*m;p.xy=vec2(sin(a),-cos(a))*r;}}return vec4((J[i]*vec4(p,1.)).xyz,1.);}\n';
 /* a thin edge of light around everything alive; the hunter's smoke is a second skin that frays away */
@@ -580,9 +580,6 @@ const BENCH={name:'Cutting Mat',neon:true,sky:[0xe8dcc0,.5,.2],haze:[0x3b352a,.7
     D.quad(V(13.2,.45,3.6),Z_.clone(),Y,1,.45,null,0x3a78a8);
     /* shelf brackets and the paper roofs' chimneys */
     for(const [x,z,y,s] of [[15.6,-12,3.9,-1],[-15.6,12.2,5,1]])D.box(x,y-.5,z,.1,1,.1,0x3a3f40);
-    /* paper planes on threads */
-    for(const [x,y,z,t,c] of [[-6,10.2,-3,.5,0xd8cfb6],[5.5,9.4,-7,2.2,0xc99a2c],[-4.5,9.7,8,-1.1,0x4f7f86],[8.5,10.4,6,1.4,0xd8cfb6],[0,11,0,3.9,0xa85a40]]){const f=V(Math.sin(t),.12,Math.cos(t)),r=V(Math.cos(t),0,-Math.sin(t)),P=(a,b,h)=>V(x,y,z).addScaledVector(f,a).addScaledVector(r,b).add(V(0,h,0)),n=P(1.1,0,0),k=P(-.8,0,-.28);
-      D.live(4,V(x,13.45,z),.7,t,.09,()=>{for(const s of [-1,1]){D.tri(n,P(-.8,s*.75,.12),P(-.8,s*.09,.02),c);D.tri(n,P(-.8,s*.09,.02),k,c)}D.rod(P(0,0,0),V(x,13.45,z),.008,.008,0x555047,3,0,false)})}
     /* things whose size everybody knows: a coin, a clip, two pins, a match, a button */
     const flat=(x,z,r,h,c,c2)=>{D.rod(V(x,0,z),V(x,h,z),r,r,c,28,0,false);const k=28;for(let i=0;i<k;i++){const p=(j,q)=>V(x+Math.cos(j/k*6.2832)*q,h,z+Math.sin(j/k*6.2832)*q);D.tri(p(i,r),p(i+1,r),p(i,r*.86),c2);D.tri(p(i,r*.86),p(i+1,r),p(i+1,r*.86),c2);D.tri(p(i,r*.86),p(i+1,r*.86),V(x,h*.8,z),c)}};
     flat(3.2,-10.6,1.25,.07,0x9a7a34,0xc9a650);for(const [a,b,w,h] of [[-.34,0,.09,.52],[.32,0,.09,.36]])D.quad(V(3.2+a,.078,-10.6),X_,V(0,0,-1),w,h,null,0xd9bb6a);for(const [a,b,w,h] of [[.32,-.45,.32,.08],[.32,.45,.32,.08],[.58,0,.08,.4],[.06,0,.08,.4]])D.quad(V(3.2+a,.079,-10.6+b),X_,V(0,0,-1),w,h,null,0xd9bb6a);
@@ -594,10 +591,6 @@ const BENCH={name:'Cutting Mat',neon:true,sky:[0xe8dcc0,.5,.2],haze:[0x3b352a,.7
     {const x=13.5,z=-13.9,y=4.25;D.rod(V(x,y,z),V(x,y+.16,z),.85,.75,0x3a3227,18);D.rod(V(x,y+.16,z),V(x,y+.5,z),.12,.09,0xb08a3c,10);for(const o of [-.98,.98])D.rod(V(x+o,y+.1,z),V(x+o,y+1.45,z),.05,.04,0xb08a3c,8);
       const c=V(x,y+1.45,z),ring=(r,w,col,ax)=>{const n=26;for(let i=0;i<n;i++){const p=k=>{const a=k/n*6.2832;return ax?c.clone().add(V(0,Math.sin(a)*r,Math.cos(a)*r)):c.clone().add(V(Math.cos(a)*r,Math.sin(a)*r,0))};D.rod(p(i),p(i+1),w,w,col,5,0,false)}};
       D.live(2,c,.9,0,0,()=>ring(.94,.04,0xc9a24a,0));D.live(3,c,1.4,1,0,()=>ring(.72,.035,0xa88440,1));D.live(1,c,2.1,2,0,()=>{D.rod(c.clone().add(V(-.5,0,0)),c.clone().add(V(.5,0,0)),.02,.02,0xc9a24a,5)});D.ball(c.x,c.y,c.z,.17,0xfff2d0,1);D.live(10,c,3,0,0,()=>D.halo(c.x,c.y,c.z,1.5,0xffe6b0,.5));D.halo(c.x,c.y,c.z,.8,0xffe6b0,.6)}
-    /* ants on their way along the wall: as long as your arm */
-    const ant=(P,dir,n,k)=>{const at=(a,u,o)=>P.clone().addScaledVector(dir,a).addScaledVector(Y,u).addScaledVector(n,o),c=0x1c100b;D.rod(at(-.40,0,.13),at(-.10,0,.12),.05,.13,c,7);D.rod(at(-.10,0,.12),at(-.04,0,.12),.13,.03,c,7);D.rod(at(-.04,0,.12),at(.18,0,.12),.05,.06,c,6);D.rod(at(.18,0,.12),at(.40,0,.13),.10,.06,c,7);
-      for(const s_ of [-1,1]){for(const a of [0,.07,.14]){D.rod(at(a,s_*.05,.12),at(a+(a-.07)*1.5,s_*.20,.17),.012,.012,c,3);D.rod(at(a+(a-.07)*1.5,s_*.20,.17),at(a+(a-.07)*2.8,s_*.30,.0),.012,.008,c,3)}D.rod(at(.38,s_*.03,.14),at(.56,s_*.13,.16),.010,.006,c,3)}};
-    for(let i=0;i<9;i++){D.live(8,V(-15.96,8.45+.16*Math.sin(i*2.1),0),.022,i*.062+(i>4?.03:0),31,()=>ant(V(-15.96,8.45+.16*Math.sin(i*2.1),0),Z_.clone(),X_.clone(),i));if(i<6)D.live(7,V(0,8.45+.14*Math.sin(i*1.7),15.96),-.022,i*.07,31,()=>ant(V(0,8.45+.14*Math.sin(i*1.7),15.96),V(-1,0,0),V(0,0,-1),i))}
     /* dust in the lamp light, as big as peas */
     for(let i=0;i<34;i++){const x=Math.sin(i*7.1)*13,z=Math.cos(i*4.7)*13;D.live(6,V(x,1+i%5,z),.03+.01*(i%3),i*.37,7,()=>D.halo(x,1+i%5,z,.07+.03*(i%3),0xffe6b8,.55))}
     /* a few snippets of paper on the mat */
@@ -605,7 +598,9 @@ const BENCH={name:'Cutting Mat',neon:true,sky:[0xe8dcc0,.5,.2],haze:[0x3b352a,.7
   }};
 /* ===== 1 · a temple fair at night ===== */
 const NIGHT=`L_=step(.9965,J(floor(p*3.1)))*(1.-smoothstep(.1,.22,length(fract(p*3.1)-.5)))*clamp(1.4-A*9.,0.,1.);`;
-const FAIR={name:'Temple Fair',neon:true,sky:[0xffc98e,.46,.08],haze:[0x232c2c,.85],wet:.8,dusk:1.02,fill:[0x2c3252,0x2e2219],
+/* the evening over the fair: the same for the walls and for above, by where you look. ev_ is how much of it there is */
+const EVE='float ev_=max(0.,-pallor);vec3 es_;{float y_=normalize(w-cameraPosition).y;es_=mix(mix(vec3(.90,.50,.38),vec3(.47,.28,.47),smoothstep(-.02,.30,y_)),vec3(.14,.12,.33),smoothstep(.18,.90,y_));}';
+const FAIR={name:'Temple Fair',neon:true,sky:[0xffc98e,.46,.08],haze:[0x232c2c,.85],wet:.8,dusk:1.02,fill:[0x50507e,0x4c3a34],
   /* t; how old the last rocket is; which one it was */
   gim(g,t){const f=t/6.5;g.set(t,f-Math.floor(f),Math.floor(f)%5,0)},
   /* the strings of bulbs sway, and the light under them sways too */
@@ -624,9 +619,9 @@ const FAIR={name:'Temple Fair',neon:true,sky:[0xffc98e,.46,.08],haze:[0x232c2c,.
       float e=min(min(k==1.?1.:f.x,k==0.?1.:1.-f.x),min(k==2.?1.:f.y,k==3.?1.:1.-f.y));vec2 id=k==1.?i-vec2(1.,0.):k==2.?i-vec2(0.,1.):i;
       float far=clamp(1.3-A2*1.5,0.,1.);c*=1.+(J(id)-.5)*.5*far;c*=1.-.5*far*(1.-smoothstep(.05-A2,.05+A2,e));
       if(A<.05){vec2 u=p*1.7+vec2(p.y*.31,-p.x*.27),n=floor(u),o=fract(u)-.5;float hh=J(n);if(hh>.94)c=mix(c,hh>.98?vec3(.5,.36,.1):hh>.96?vec3(.12,.28,.34):vec3(.42,.38,.33),U(abs(o.x-hh*8.+7.7),.05,A*1.7)*U(abs(o.y-.1),.09,A*1.7));}`,
-    night:'float L_;'+NIGHT+`g=vec3(.75,.8,1.)*L_*.7;{vec3 mv=normalize(w-cameraPosition),mc=vec3(-.439,.746,.501);float md=length(mv-mc)*16.;g+=vec3(.95,.88,.68)*(smoothstep(1.25+fwidth(md),1.25-fwidth(md),md)*(.82+.12*step(.45,length(mv-normalize(mc+vec3(.03,.012,-.02)))*16.))+.1*max(0.,1.-md/4.));}c=c*.45;g+=vec3(.012,.017,.042);`,
+    night:'float L_;'+NIGHT+`g=vec3(.75,.8,1.)*L_*.7;{vec3 mv=normalize(w-cameraPosition),mc=vec3(-.439,.746,.501);float md=length(mv-mc)*16.;{vec3 rx=normalize(cross(mc,vec3(.25,1.,.1))),ry=cross(rx,mc);vec2 rv=vec2(dot(mv,rx),dot(mv,ry)*3.4)*16.;float rr=length(rv),rf=fwidth(rr)+.02;if(dot(mv,mc)>0.)g+=vec3(.95,.85,.72)*smoothstep(1.62-rf,1.62+rf,rr)*smoothstep(2.35+rf,2.35-rf,rr)*(1.-.5*smoothstep(.05,.02,abs(rr-1.98)))*(rv.y<0.||md>1.25?1.:0.)*.42;}g+=vec3(.95,.88,.68)*(smoothstep(1.25+fwidth(md),1.25-fwidth(md),md)*(.82+.12*step(.45,length(mv-normalize(mc+vec3(.03,.012,-.02)))*16.))+.1*max(0.,1.-md/4.));}c=c*.45;{`+EVE+`c*=1.-ev_;g=g*(1.-.35*ev_)+mix(vec3(.012,.017,.042),es_,ev_);}`,
     /* a whitewashed wall with a tiled coping; over it the painted night: roofs, palms, the big wheel */
-    yard:`float y=w.y;if(y>3.3){float L_=0.;if(y>6.5){`+NIGHT+`}vec3 s=mix(vec3(.23,.115,.12),vec3(.028,.036,.085),smoothstep(2.5,9.5,y));vec3 t=texture2D(art,vec2((nn.x+nn.z>0.?q.x:-q.x)/32.+.5,clamp((y-3.)/32.,0.,.2495)+.75)).rgb;t*=step(y,10.98);
+    yard:`float y=w.y;if(y>3.3){float L_=0.;if(y>6.5){`+NIGHT+`}`+EVE+`L_*=1.-.6*ev_;vec3 s=mix(mix(vec3(.23,.115,.12),vec3(.028,.036,.085),smoothstep(2.5,9.5,y)),es_,ev_);vec3 t=texture2D(art,vec2((nn.x+nn.z>0.?q.x:-q.x)/32.+.5,clamp((y-3.)/32.,0.,.2495)+.75)).rgb;t*=step(y,10.98);
       if(nn.x>.5){                                                           /* one big wheel, and it turns */
         vec2 e=q-vec2(-6.6,.95);float r=length(e),an=atan(e.y,e.x)+gim.x*.11,R_=4.3;float x_=fract(an/6.28318*16.)-.5,arc=x_*6.28318/16.*r;float fr=max(U(abs(r-R_),.055,A),U(abs(r-R_*.86),.035,A));fr=max(fr,U(abs(arc),.025,A)*step(r,R_));fr=max(fr,U(r,.32,A));
         fr=max(fr,step(e.y,0.)*U(abs(abs(e.x)+e.y*.36),.09,A));s=mix(s,vec3(.17,.12,.17),fr);
@@ -639,7 +634,7 @@ const FAIR={name:'Temple Fair',neon:true,sky:[0xffc98e,.46,.08],haze:[0x232c2c,.
         s+=own_*fc_*(sp*2.4*(1.-smoothstep(.35,.72,f_))+exp(-r*.55)*.32*exp(-f_*9.));}
       for(int i=0;i<2;i++){                                                  /* paper lanterns let go, one after another */
         float fi=float(i);vec2 k=vec2(q.x/(5.2-fi*1.7)+fi*.37,(y-gim.x*(.22-.07*fi))/(6.4-fi*2.)),n=floor(k);k=fract(k)-.5;float h1=J(n+fi*7.+floor(nn.xz*3.)*5.);if(h1>.45){vec2 e=(k-vec2((h1-.72)*1.1+.05*sin(gim.x*.4+h1*20.),0.))*vec2(5.2-fi*1.7,6.4-fi*2.);float sz=.17-.06*fi;float bd=U(abs(e.x)-sz*(.8+.25*e.y/sz),0.,A)*U(abs(e.y),sz*1.15,A);s+=(vec3(1.,.55,.18)*bd*(1.1-.5*(e.y/sz+1.)*.5)+vec3(1.,.5,.15)*exp(-length(e)*4.2/(1.-.3*fi))*.16)*smoothstep(4.4,6.,y)*smoothstep(13.3,10.,y);}}
-      s=mix(s,vec3(.075,.062,.115),t.b);s=mix(s,vec3(.018,.02,.042),t.r);g=s+vec3(1.,.66,.28)*t.g+vec3(.75,.8,1.)*L_*.6*(1.-max(t.r,t.b));{vec3 mv=normalize(w-cameraPosition),mc=vec3(-.439,.746,.501);float md=length(mv-mc)*16.;g+=vec3(.95,.88,.68)*(smoothstep(1.25+fwidth(md),1.25-fwidth(md),md)*(.82+.12*step(.45,length(mv-normalize(mc+vec3(.03,.012,-.02)))*16.))+.1*max(0.,1.-md/4.))*(1.-max(t.r,t.b));}c=vec3(0.);}else{
+      s=mix(s,mix(vec3(.075,.062,.115),es_*vec3(.62,.60,.74),ev_),t.b);s=mix(s,mix(vec3(.018,.02,.042),vec3(.20,.13,.25),ev_),t.r);g=s+vec3(1.,.66,.28)*t.g+vec3(.75,.8,1.)*L_*.6*(1.-max(t.r,t.b));{vec3 mv=normalize(w-cameraPosition),mc=vec3(-.439,.746,.501);float md=length(mv-mc)*16.;{vec3 rx=normalize(cross(mc,vec3(.25,1.,.1))),ry=cross(rx,mc);vec2 rv=vec2(dot(mv,rx),dot(mv,ry)*3.4)*16.;float rr=length(rv),rf=fwidth(rr)+.02;if(dot(mv,mc)>0.)g+=vec3(.95,.85,.72)*smoothstep(1.62-rf,1.62+rf,rr)*smoothstep(2.35+rf,2.35-rf,rr)*(1.-.5*smoothstep(.05,.02,abs(rr-1.98)))*(rv.y<0.||md>1.25?1.:0.)*.42*(1.-max(t.r,t.b));}g+=vec3(.95,.88,.68)*(smoothstep(1.25+fwidth(md),1.25-fwidth(md),md)*(.82+.12*step(.45,length(mv-normalize(mc+vec3(.03,.012,-.02)))*16.))+.1*max(0.,1.-md/4.))*(1.-max(t.r,t.b));}c=vec3(0.);}else{
       vec3 v=vec3(.4,.35,.27);float pan=abs(fract(q.x*.25+.5)-.5)*4.;v*=1.-.35*S(q.x*.25+.02,.04,a.x*.25);
       vec2 d=vec2(2.-pan,y-1.65);float dm=abs(2.-pan)+abs(y-1.6)*.8;v*=1.-.42*B(dm,.52,.62,A)-.6*U(dm,.3,A);
       v=mix(v,vec3(.23,.1,.075),U(y,.5,a.y));v*=1.-.4*B(y,.5,.56,a.y);v*=.72+.28*smoothstep(.4,1.8,y);
@@ -4937,7 +4932,8 @@ function guide(dt){
   const away=d&&Math.abs(off)>.6;
   el.style.opacity=away?1:0;if(away)el.style.transform=`rotate(${(-off*57.3).toFixed(0)}deg)`;
 }
-let pale=0, flash=0, punch=0, fov=75, wasWarps=0;
+const EV_=[new THREE.Color(0x3a2f3e),new THREE.Color(0x8c6274)];
+let evening=0, pale=0, flash=0, punch=0, fov=75, wasWarps=0;
 /* right behind you and out of sight: its fingers come round the edge of what you see, on the side it is on */
 let gripL=0, gripR=0;
 function grasp(dt){
@@ -4966,7 +4962,10 @@ function feel(dt){
   {const t=clock*1.7,f=Math.sin(t*3.1)*Math.sin(t*7.7)*Math.sin(t*1.3);const dip=!calmMotion&&Math.sin(t*.21)*Math.sin(t*.083)>.62&&f>.05?.55:1;neon.power.value=(neon.dim?(f>.55?.12:.42):(MAPS[mapNow].dusk||.8)*dip*(fear.on&&!calmMotion&&fear.k>.25?1-.5*fear.k*(Math.sin(t*9)*Math.sin(t*23.7)>.12?1:0):1))*(1+.55*pale);
     const lit_=mode==='learn';if(lit_||neon.lit_){neon.lit_=lit_;if(mapNow>=0&&MAPS[mapNow].neon){neon.amb.value.setHex(lit_?0x4c4f49:neon.dim?0x0f1118:0x121716);neon.thick.value=lit_?.2:neon.dim?.8:MAPS[mapNow].haze[1];sky.intensity=lit_?1.15:neon.dim?.36:MAPS[mapNow].sky[1];if(lit_)neon.power.value=1.5}}}
   const target=(inGame()||mode==='learn'||mode==='free')&&hunts(pl)&&!(pl.turnT>TURN*.48)&&!pl.dead?.94:0;               /* red is the hunter's alone */
-  pale+=(target-pale)*Math.min(1,dt*7);pallor.value=pale<.01?0:pale;
+  const eve_=mapNow===1&&mode!=='learn'&&!neon.dim,want_=!eve_||target>0||pale>.01?0:1-.9*Math.min(1,fear.k*1.25);
+  if(!eve_)evening=0;else evening+=(want_-evening)*(1-Math.exp(-dt*(target>0?11:want_<evening?3:.9)));if(!playing()&&eve_&&mode!=='play'&&!hunts(pl)&&pale<.01)evening=1;
+  if(!(target>0&&evening>.04))pale+=(target-pale)*Math.min(1,dt*7);pallor.value=pale>.01?pale:evening>.01?-evening:0;
+  if(eve_){const e=evening;neon.amb.value.setHex(0x121716).lerp(EV_[0],e);neon.haze.value.setHex(MAPS[1].haze[0]).lerp(EV_[1],e);scene.fog.color.copy(neon.haze.value);neon.thick.value=MAPS[1].haze[1]*(1-.45*e);neon.power.value*=.92+.38*e;sky.intensity=MAPS[1].sky[1]*(1+1.1*e)}
 }
 
 /* =====================================================================
@@ -5338,7 +5337,7 @@ function pupil(x,z,hunter){
 /* ---------- the rooms themselves. First seven: one new thing each. Then seven where it has to be done well ---------- */
 const NUM_=()=>{};
 /* walking on, with whatever you walk with */
-function chGo(g,x,y){if(touchy()){g.save();g.strokeStyle=INK;g.lineWidth=5;g.beginPath();g.arc(x,y,36,0,7);g.stroke();g.fillStyle=INK;g.beginPath();g.arc(x,y-26,18,0,7);g.fill();g.restore()}else P_.key(g,x,y,keyName('KeyW'),true)}
+function chGo(g,x,y,on=true){if(touchy()){g.save();g.globalAlpha*=on?1:.45;g.strokeStyle=INK;g.lineWidth=5;g.beginPath();g.arc(x,y,36,0,7);g.stroke();g.fillStyle=INK;g.beginPath();g.arc(x,y-26,18,0,7);g.fill();g.restore()}else P_.key(g,x,y,keyName('KeyW'),on)}
 /* seen from above: the eyes go up to the wall, the feet go to the side, and that is where the door stands */
 function chSide(g,k,d){
   const X=256-d*96,D=256+d*92,y=268;P_.pale(g,X-62,112,124,16);
@@ -5404,8 +5403,8 @@ const LESSONS=[
     C.glass(-6,6,FL+2.2,FL+7.6,-1.2,-1.1,2);
     C.stele(3.1,7.2,(g,k)=>{P_.ground(g,16,190,300);P_.ground(g,340,500,300);P_.pale(g,474,130,24,172);P_.iron(g,20,150,26,150);
       if(k===0){P_.who(g,90,298,118,{up:1});P_.aim(g,125,226,446,212)}else{P_.door(g,168,298,160,BLUE_,-1);P_.door(g,458,298,160,GOLD_,-1);P_.who(g,k===1?100:400,298,118,{run:1,f:k===1?1:-1});if(k===1)P_.path(g,[[120,246],[150,246]],{dash:0,w:5})}
-      chGo(g,186,66);P_.plus(g,242,66);P_.press(g,300,66,'Mouse1',k!==2)},3.1);
-    C.stele(3.4,-6.35,(g,k)=>{P_.ground(g,16,250,330);P_.ground(g,300,500,190);P_.pale(g,474,30,24,162);if(k===0){P_.who(g,80,328,112,{up:1});P_.aim(g,118,258,446,112)}else{P_.door(g,170,328,150,BLUE_,-1);P_.door(g,458,188,150,GOLD_,-1);P_.who(g,k===1?96:400,k===1?328:188,112,{run:1,f:k===1?1:-1})}chGo(g,58,70);P_.plus(g,112,70);P_.press(g,166,70,'Mouse1',k!==2)},2.7);
+      P_.press(g,150,66,'Mouse1',k===0);chGo(g,362,66,k>0)},3.1);
+    C.stele(3.4,-6.35,(g,k)=>{P_.ground(g,16,250,330);P_.ground(g,300,500,190);P_.pale(g,474,30,24,162);if(k===0){P_.who(g,80,328,112,{up:1});P_.aim(g,118,258,446,112)}else{P_.door(g,170,328,150,BLUE_,-1);P_.door(g,458,188,150,GOLD_,-1);P_.who(g,k===1?96:400,k===1?328:188,112,{run:1,f:k===1?1:-1})}P_.press(g,58,70,'Mouse1',k===0);chGo(g,190,70,k>0)},2.7);
     C.ghost=[[0,-1,FL,10],[1.2,-1.6,FL,8.4,0,'cut'],[1.25,-3.5,FL,-4],[2.2,-3,FL,-2],[3.4,-3,FL,-3.2,0,'cut'],[3.45,-2.6,U,-11.6],[4.2,-1,U,-9.4],[5.2,3,U,-11.4]];C.gd=[[.6,2.2,-1.5,FL+1.4,8.2,0],[.6,2.2,-3.5,FL+1.4,-4.4,0],[2.8,4.4,-3,FL+1.4,-3.4,0],[2.8,4.4,-2.6,U+2,-11.9,0]]}},
   /* 5 the near door comes up where your feet are going, not where you look: eyes on the far side, step sideways, click. Once to the right, once to the left */
   {id:'t4s',zone:1,wy:-4.1,may:['quick'],side:1,make(C){
@@ -5835,7 +5834,7 @@ $('set').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(
   if(b.dataset.rec==='wipe'){try{localStorage.setItem('rift-log',JSON.stringify({off:REC.off,v:[]}))}catch(_){}if(REC.v)REC.v.games=[];b.textContent=tx('ลบแล้ว','Deleted');return}
   const t=REC.text(),ok=()=>b.textContent=tx('คัดลอกแล้ว วางส่งได้เลย','Copied, paste it to us');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{document.execCommand('copy');ok()}catch(_){}x.remove()})});
 $('set').addEventListener('click',e=>{const b=e.target.closest('[data-aura]');if(!b)return;e.preventDefault();tune.aura=+b.dataset.aura;keepTune();for(const x of b.parentNode.children)x.classList.toggle('pick',x===b)});
-$('set').addEventListener('click',e=>{const b=e.target.closest('[data-gfx]');if(!b)return;e.preventDefault();tune.gfx=+b.dataset.gfx;keepTune();gauge();ups=0;for(const x of b.parentNode.children)x.classList.toggle('pick',x===b);b.closest('label').querySelector('small').textContent=tx('ตอนนี้ ','now ')+Math.round(sharp/Math.min(1,devicePixelRatio)*100)+'%'});
+$('set').addEventListener('click',e=>{const b=e.target.closest('[data-gfx]');if(!b)return;e.preventDefault();tune.gfx=+b.dataset.gfx;keepTune();gauge();ups=0;for(const x of b.parentNode.children)x.classList.toggle('pick',x===b);b.closest('label').querySelector('small').textContent=tx('ตอนนี้ ','now ')+Math.round(sharp/Math.min(1,devicePixelRatio)*100)+'%'+(inCham()?tx(' · ด่านฝึกคมเต็มเสมอ',' · training is always full'):'')});
 $('set').addEventListener('input',e=>{const k=e.target.dataset.tune;if(!k)return;tune[k]=+e.target.value;$('n-'+k).textContent=tune[k];if(k==='fov'){fov=camera.fov=lens();camera.updateProjectionMatrix()}mix();keepTune()});
 for(const [k,on] of [['pointerdown',1],['pointerup',0],['pointercancel',0],['focusout',0]])$('set').addEventListener(k,e=>{if(!on||['fov','glow'].includes(e.target.dataset.tune))$('set').classList.toggle('see',!!on)});
 $('set').addEventListener('change',e=>{
@@ -6062,20 +6061,22 @@ const GL_=renderer.getContext(), FLOOR_=.45;
 /* the screen's own beat, read from the ticks on which nothing was drawn */
 function beatOf(gap){if(gap<2.5||gap>45)return;calmTicks.push(gap);if(calmTicks.length>=24){const l=calmTicks.sort((a,b)=>a-b);const v=l[5];calmTicks=[];if(Math.abs(v-vs)>.4){const first=vs===16.7&&v<15;vs=v;if(first||ev*vs<11||ev*vs>28)ev=Math.max(1,Math.round(13.4/vs))}}}
 const size_=v=>{sharp=v;renderer.setPixelRatio(sharp);resize(true)};
+let clear_=null;const px_=()=>Math.min(1,devicePixelRatio);
+function crisp(){const on=inCham()&&READY;if(on===!!clear_)return;if(on){clear_={sharp,auto,budget};auto=true;budget=3;size_(1.5*px_())}else{const c=clear_;clear_=null;auto=c.auto;budget=c.budget;size_(c.sharp)}before_=null;holdTill=0;ups=0;gaps=[];stepAt=performance.now()}
 /* late pictures: fewer doors show their far side (when doors are what is costing), then softer, and only then a slower beat */
 function tuneUp(dt,now){
   gaps.push(dt*1000);const T=ev*vs, sum=gaps.reduce((a,b)=>a+b,0);if(gaps.length<24||sum<1100)return;
   const l=gaps.slice().sort((a,b)=>a-b), late=l.filter(x=>x>T+vs*.5).length/l.length, mid=l[l.length>>1], ready=fast[1]>20?fast[0]/fast[1]:0, doors=doorsSeen/Math.max(1,doorN);gaps=[];fast=[0,0];doorsSeen=doorN=0;
-  if(now-stepAt<(late>.4?500:2500))return;
+  if(now-stepAt<(late>.4?500:2500))return;const FL_=clear_?(mid>42?.75:1)*px_():FLOOR_,TOP_=clear_?1.5*px_():finest;
   if(before_){const [size,was]=before_;before_=null;if(sum/l.length>was*.97&&late>.12){holdTill=now+30000;stepAt=now;size_(size);return}}   /* it was not the size of the picture: give the sharpness back */
   if(late>.12){easy_=0;
     if(auto&&budget>1&&doors>.8){stepAt=now;budget--}
-    else if(auto&&sharp>FLOOR_+.01&&now>holdTill){stepAt=now;before_=[sharp,sum/l.length];size_(Math.max(FLOOR_,sharp*clamp(Math.sqrt(T/Math.max(mid,T*1.2)),.72,.86)))}
+    else if(auto&&sharp>FL_+.01&&now>holdTill){stepAt=now;before_=[sharp,sum/l.length];size_(Math.max(FL_,sharp*clamp(Math.sqrt(T/Math.max(mid,T*1.2)),.72,.86)))}
     else if(late>.45&&(ev+1)*vs<17.6){stepAt=now;ev++}
   }else if(late<.04){
     if(++easy_<4)return;easy_=0;
     if(ev>1&&ready>.97&&quicker<2){quicker++;stepAt=now;ev--}
-    else if(auto&&ups<3&&(ev===1||ready>.6)){if(budget<3){ups++;stepAt=now;budget++}else if(sharp<finest-.05){ups++;stepAt=now;size_(Math.min(finest,sharp*1.1))}}
+    else if(auto&&ups<3&&(ev===1||ready>.6)){if(budget<3){ups++;stepAt=now;budget++}else if(sharp<TOP_-.05){ups++;stepAt=now;size_(Math.min(TOP_,sharp*1.1))}}
   }else easy_=0;
 }
 function loop(now){
@@ -6088,7 +6089,7 @@ function loop(now){
   if(away&&mode==='play'&&!autopilot&&!netLive()&&++still>1){if(still===3)render();return}      /* a round waits for you to come back */
   if(!away)still=0;
   slow=Math.max(0,slow-dt);if(calmMotion||NET.on)slow=0;const pace=(slow>0?.25:1)*(mode==='free'?sand.pace:1); /* the blow hangs in the air for a moment */
-  if(!setOpen||netLive()&&inGame()){const n=Math.min(5,Math.ceil(dt/.0185-.1))||1;for(let i=0;i<n;i++)frame(dt/n*pace);present(dt)}render();
+  if(!setOpen||netLive()&&inGame()){const n=Math.min(5,Math.ceil(dt/.0185-.1))||1;for(let i=0;i<n;i++)frame(dt/n*pace);present(dt)}crisp();render();
   if(GL_.fenceSync&&ev>1){if(fence)GL_.deleteSync(fence);fence=GL_.fenceSync(GL_.SYNC_GPU_COMMANDS_COMPLETE,0);GL_.flush()}
   if(idle||away)return;
   /* a slow machine gets a softer picture instead of a jerky one, and gets the sharp one back when it can manage */
@@ -6098,6 +6099,7 @@ menu();
 
 /* how long does one picture of the busiest place take here? Pick the size that leaves room to spare */
 function gauge(){
+  clear_=null;
   if(tune.gfx!==0){auto=false;sharp=[1,.55,.75,1,1.5][tune.gfx]*Math.min(1,devicePixelRatio);renderer.setPixelRatio(sharp);resize();return}
   const gl=renderer.getContext(),px=new Uint8Array(4),sync=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px),was=pl.pos.clone();renderer.setPixelRatio(1);resize();
   for(let i=0;i<4;i++)render();sync();const t=performance.now();for(let i=0;i<8;i++)render();sync();const ms=(performance.now()-t)/8;
