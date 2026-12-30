@@ -2546,7 +2546,9 @@ function mount(i,hit){
   }
   if(hit.takes!=='wall'){                                       /* never let anyone out into the pillar, or straight over the edge */
     const posts=pillarOn(b), free=v=>[.5,1.1].every(k=>{const x=p.x+v.x*k,z=p.z+v.z*k;return x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z&&!posts.some(o=>x>o.min.x-.35&&x<o.max.x+.35&&z>o.min.z-.35&&z<o.max.z+.35)});
-    n=[n,...faces4.slice().sort((x,y)=>y.dot(n)-x.dot(n))].find(free)||n;
+    const at0=p.clone(),turned=[n,n.clone().negate()];let good=null;
+    for(const f of turned){for(const k of [0,.3,.6,.9,1.2,1.6,2.0]){p.copy(at0).addScaledVector(f,-k);for(const a of ['x','z'])p[a]=clamp(p[a],Math.min(b.min[a]+.35,at0[a]),Math.max(b.max[a]-.35,at0[a]));if(free(f)&&!posts.some(o=>p.x>o.min.x-.35&&p.x<o.max.x+.35&&p.z>o.min.z-.35&&p.z<o.max.z+.35)){good=f;break}}if(good)break}
+    if(!good)p.copy(at0);n=good||n;
   }
   const at=fit(p,Y,n,true,c=>apart(q)(c)&&(hit.takes==='wall'||(c.x>b.min.x&&c.x<b.max.x&&c.z>b.min.z&&c.z<b.max.z&&Math.abs(c.y-p.y)<.3)));
   if(!at){say(tx('ที่ไม่พอ','No room'));return false}
@@ -2670,8 +2672,10 @@ function stand(i,hit=trace().hit){
   const q=portals[i];
   if(!hit){say(tx('วางไม่ได้',"Can't place here"));return false}
   if(hit.takes==='under')hit=Object.assign({},hit,{takes:'',h:hit.h.clone().setY(hit.h.y-PH/2-.05)}); /* asked to stand: it hangs just below */
+  const wn_=hit.surface&&Math.abs(hit.surface.n.y)<.5?hit.surface.n:null,graze=!!wn_&&Math.abs((hit.way||heading()).dot(wn_))<.64;
+  if(graze){const h=hit.h.clone().addScaledVector(wn_,PW/2+.12);if(h.y<PH/2+.7)h.y=PH/2;hit=Object.assign({},hit,{takes:'',h})}
   if(hit.takes&&(hit.takes!=='wall'||!flipped())){const ok=mount(i,hit);if(ok&&!DRY)used.stand++;return ok}
-  let wall=hit.surface&&Math.abs(hit.surface.n.y)<.5?hit.surface:null;
+  let wall=graze?null:hit.surface&&Math.abs(hit.surface.n.y)<.5?hit.surface:null;
   const p=hit.h.clone(), way=hit.way||heading();
   /* turned away from you: aimed at a wall, it stands a few steps short of it so there is room to run on */
   const flip=flipped()&&!(wall&&hit.s<1.6);
@@ -4300,7 +4304,7 @@ function airOf(ac){const r=ac.sampleRate,n=r*6,x=r>>1,b=ac.createBuffer(1,n,r),d
 function windAt(ac,out){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),h=ac.createBiquadFilter(),g=ac.createGain(),gust=ac.createGain();s.buffer=airOf(ac);s.loop=true;h.type='highpass';h.frequency.value=90;f.type=f2.type='lowpass';f.Q.value=f2.Q.value=.3;f.frequency.value=f2.frequency.value=240;g.gain.value=0;gust.gain.value=.8;
   for(const [q,a] of [[.23,.13],[.61,.07]]){const o=ac.createOscillator(),k=ac.createGain();o.frequency.value=q;k.gain.value=a;o.connect(k).connect(gust.gain);o.start()}
   s.connect(h).connect(f).connect(f2).connect(gust).connect(g).connect(out);s.start();return {f,f2,g}}
-const windSet=(w,v,t)=>{w.g.gain.setTargetAtTime(Math.pow(v,1.6)*.42,t,v>.02?.35:.18);for(const f of [w.f,w.f2])f.frequency.setTargetAtTime(420+980*v,t,.4)};
+const windSet=(w,v,t)=>{w.g.gain.setTargetAtTime(Math.pow(v,1.6)*.21,t,v>.02?.35:.18);for(const f of [w.f,w.f2])f.frequency.setTargetAtTime(420+980*v,t,.4)};
 function windNoise(){
   const v=inCity()&&mode==='free'?clamp((pl.v.length()-9)/28,0,1):0;if(!ac||!main){return}
   if(!wind){if(!v)return;wind=windAt(ac,main)}
