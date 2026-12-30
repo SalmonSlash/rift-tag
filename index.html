@@ -1903,7 +1903,7 @@ function* chBuildBit(def,no,seat,prev,next){
   C.solidMesh=add(yield* chGeoBit(C,C.boxes.filter(b=>!b.sheer&&!b.move&&!b.blank),light),M.solid);yield;
   add(yield* chDress(C,light),M.solid);if(C.def.round){const g=new THREE.CylinderGeometry(2.7,1.9,11.6,40,1,true),m=add(g,CH_BEAM,3);m.position.set(0,FL+.85+5.8,3.25);const n=90,p=[],c=[],r_=seedRnd_(3);for(let i=0;i<n;i++){const a=r_()*6.283,r=Math.sqrt(r_())*2.1;p.push(Math.cos(a)*r,FL+1+r_()*9.5,3.25+Math.sin(a)*r);c.push(1,.80,.48,.2)}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q.setAttribute('cc',new THREE.Float32BufferAttribute(c,4));const d=new THREE.Points(q,wDots);d.frustumCulled=false;d.renderOrder=4;C.root.add(d)}yield;
   for(const b of C.movers){b.mesh=add(chGeo(C,[b],b.pale?light:light,.8),M.solid);if(b.ring){const r=new THREE.Mesh(new THREE.RingGeometry(.34,.42,40),new THREE.MeshBasicMaterial({color:0xc79a55}));r.position.set((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,b.ring<0?b.min.z-.012:b.max.z+.012);if(b.ring<0)r.rotation.y=Math.PI;b.mesh.add(r)}b.at=[b.min.clone(),b.max.clone()]}
-  yield;if(C.sheer.length){const still=C.sheer.filter(b=>!b.runs),run=C.sheer.filter(b=>b.runs);if(still.length)add(chGeo(C,still,null),M.sheer,3);if(run.length)C.runMesh=add(chGeo(C,run,null),M.sweep,3)}
+  yield;if(C.sheer.length){const still=C.sheer.filter(b=>!b.runs).map(b=>{if(b.glass!==1&&b.glass!==2)return b;const o=Object.assign({},b);o.min=b.min.clone().add(V(.016,.022,.016));o.max=b.max.clone().sub(V(.016,.016,.016));return o}),run=C.sheer.filter(b=>b.runs);if(still.length)add(chGeo(C,still,null),M.sheer,3);if(run.length)C.runMesh=add(chGeo(C,run,null),M.sweep,3)}
   if(C.signs.length){
     C.art=new THREE.CanvasTexture(C.sheet||(C.sheet=document.createElement('canvas')));C.art.anisotropy=4;yield;chSigns(C);yield;
     const pos=[],nor=[],fc=[],kd=[],lt=[],ix=[],n=C.signs.length;
@@ -4961,6 +4961,7 @@ function guide(dt){
   el.style.opacity=away?1:0;if(away)el.style.transform=`rotate(${(-off*57.3).toFixed(0)}deg)`;
 }
 const EV_=[new THREE.Color(0x3a2f3e),new THREE.Color(0x8c6274)];
+const DUSK_TOP=.55;                                                                  /* the most light the fair ever has: just after sunset */
 let evening=0, pale=0, flash=0, punch=0, fov=75, wasWarps=0;
 /* right behind you and out of sight: its fingers come round the edge of what you see, on the side it is on */
 let gripL=0, gripR=0;
@@ -4990,8 +4991,8 @@ function feel(dt){
   {const t=clock*1.7,f=Math.sin(t*3.1)*Math.sin(t*7.7)*Math.sin(t*1.3);const dip=!calmMotion&&Math.sin(t*.21)*Math.sin(t*.083)>.62&&f>.05?.55:1;neon.power.value=(neon.dim?(f>.55?.12:.42):(MAPS[mapNow].dusk||.8)*dip*(fear.on&&!calmMotion&&fear.k>.25?1-.5*fear.k*(Math.sin(t*9)*Math.sin(t*23.7)>.12?1:0):1))*(1+.55*pale);
     const lit_=mode==='learn';if(lit_||neon.lit_){neon.lit_=lit_;if(mapNow>=0&&MAPS[mapNow].neon){neon.amb.value.setHex(lit_?0x4c4f49:neon.dim?0x0f1118:0x121716);neon.thick.value=lit_?.2:neon.dim?.8:MAPS[mapNow].haze[1];sky.intensity=lit_?1.15:neon.dim?.36:MAPS[mapNow].sky[1];if(lit_)neon.power.value=1.5}}}
   const target=(inGame()||mode==='learn'||mode==='free')&&hunts(pl)&&!(pl.turnT>TURN*.48)&&!pl.dead?.94:0;               /* red is the hunter's alone */
-  const eve_=mapNow===1&&mode!=='learn'&&!neon.dim,want_=!eve_||target>0||pale>.01?0:1-.9*Math.min(1,fear.k*1.25);
-  if(!eve_)evening=0;else evening+=(want_-evening)*(1-Math.exp(-dt*(target>0?11:want_<evening?3:.9)));if(!playing()&&eve_&&mode!=='play'&&!hunts(pl)&&pale<.01)evening=1;
+  const eve_=mapNow===1&&mode!=='learn'&&!neon.dim,want_=!eve_||target>0||pale>.01?0:DUSK_TOP*(1-.9*Math.min(1,fear.k*1.25));
+  if(!eve_)evening=0;else evening+=(want_-evening)*(1-Math.exp(-dt*(target>0?11:want_<evening?3:.9)));if(!playing()&&eve_&&mode!=='play'&&!hunts(pl)&&pale<.01)evening=DUSK_TOP;
   if(!(target>0&&evening>.04))pale+=(target-pale)*Math.min(1,dt*7);pallor.value=pale>.01?pale:evening>.01?-evening:0;
   if(eve_){const e=evening;neon.amb.value.setHex(0x121716).lerp(EV_[0],e);neon.haze.value.setHex(MAPS[1].haze[0]).lerp(EV_[1],e);scene.fog.color.copy(neon.haze.value);neon.thick.value=MAPS[1].haze[1]*(1-.45*e);neon.power.value*=.92+.38*e;sky.intensity=MAPS[1].sky[1]*(1+1.1*e)}
 }
