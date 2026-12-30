@@ -3417,9 +3417,11 @@ const RAMP=3, newbie=()=>life.games<RAMP&&!rate.vet, stepNow=()=>!newbie()?9:Mat
 let ramp=9;
 const aimAt=()=>rate.aim===null?rate.r:clamp(rate.aim,0,rate.r);
 /* what a place is worth. The first five games move three times as far; past 1000 the bots get no better, so winning is worth less and less */
+const HOT=[1,1.4,1.8,2.2];
 function rateBy(place){
-  const from=rate.r;let d=[34,16,0,-13,-24][place];if(rate.n<TRIAL)d*=3;if(d>0&&from>1000)d*=1000/from*Math.max(.15,1-(from-1000)/600);
-  rate.r=clamp(Math.round(from+d),0,PEAK);rate.n++;rate.top=rate.n<=TRIAL?rate.r:Math.max(rate.top,rate.r);return {from,to:rate.r,d:rate.r-from,n:rate.n};
+  rate.hot=place<2?(rate.hot|0)+1:0;const hot=HOT[clamp(rate.hot-1,0,3)];
+  const from=rate.r;let d=[45,22,0,-15,-28][place];if(rate.n<TRIAL)d*=3;else if(d>0)d*=hot;if(d>0&&from>1000)d*=1000/from*Math.max(.15,1-(from-1000)/600);
+  rate.r=clamp(Math.round(from+d),0,PEAK);rate.n++;rate.top=rate.n<=TRIAL?rate.r:Math.max(rate.top,rate.r);return {from,to:rate.r,d:rate.r-from,n:rate.n,hot:rate.n>TRIAL&&rate.hot>1?rate.hot:0,k:hot};
 }
 const RANKS=[[1,'Novice',0xffc53d,'Amber'],[3,'Door Opener',0x2ad4b8,'Jade'],[6,'Shade',0xff7ac6,'Rose'],[10,'Archmage',0xff8a3d,'Ember'],[15,'Riftlord',0x9fe8ff,'Frost']];
 let xp=0, robe=0, past={}, report=null, life={games:0,wins:0,tags:0,ambush:0,kills:0,b_best:0,b_tags:0,b_slay:0,b_parry:0,b_bait:0,b_close:0,b_warps:0,n_parry:0,n_warps:0,n_rec:0};
@@ -3431,7 +3433,7 @@ const build={run:{speed:0,cool:0,phase:0,pair:0},hunt:{speed:0,cool:0,reach:0,ri
 const spare=r=>-Object.entries(build[r]).reduce((n,[k,v])=>n+(k==='pair'?(v>0?PAIR:0):v),0);
 const st=k=>mode==='learn'||NET.on?0:build[hunts(pl)?'hunt':'run'][k]||0;                /* lessons are the same for everybody */
 let stars={}, level=0, chosen=0, unlocked=3, trained=false; /* every level is open; the one picked is remembered */
-try{const m=JSON.parse(localStorage.getItem('portal-tag')||'{}');trained=!!m.trained;if(m.stars&&typeof m.stars==='object')stars=m.stars;pickLevel(m.tier!==undefined?clamp(m.tier|0,0,4):m.lvl===undefined?(m.life&&m.life.games>0?4:0):[0,2,3,4][clamp(m.lvl|0,0,3)]);if(m.build)for(const r in build)for(const k in build[r])build[r][k]=clamp(+(m.build[r]||{})[k]|0,-2,2);for(const r in build)if(spare(r)<0)for(const k in build[r])build[r][k]=0;xp=Math.max(0,+m.xp||0);robe=clamp(m.robe|0,0,rankOf(xp));past=m.past&&typeof m.past==='object'?m.past:{};for(const k in life)life[k]=Math.max(0,+(m.life||{})[k]||0);if(m.rate&&Number.isFinite(+m.rate.r)){rate.r=clamp(Math.round(+m.rate.r),0,PEAK);rate.top=clamp(+m.rate.top||0,rate.r,PEAK);rate.n=+m.rate.n|0;rate.vet=!!m.rate.vet;rate.aim=m.rate.aim===null||!Number.isFinite(+m.rate.aim)?null:+m.rate.aim}else if(life.games>0)rate.vet=true,rate.r=rate.top=Math.min(500,Math.max(100,chosen*250))}catch(_){}
+try{const m=JSON.parse(localStorage.getItem('portal-tag')||'{}');trained=!!m.trained;if(m.stars&&typeof m.stars==='object')stars=m.stars;pickLevel(m.tier!==undefined?clamp(m.tier|0,0,4):m.lvl===undefined?(m.life&&m.life.games>0?4:0):[0,2,3,4][clamp(m.lvl|0,0,3)]);if(m.build)for(const r in build)for(const k in build[r])build[r][k]=clamp(+(m.build[r]||{})[k]|0,-2,2);for(const r in build)if(spare(r)<0)for(const k in build[r])build[r][k]=0;xp=Math.max(0,+m.xp||0);robe=clamp(m.robe|0,0,rankOf(xp));past=m.past&&typeof m.past==='object'?m.past:{};for(const k in life)life[k]=Math.max(0,+(m.life||{})[k]||0);if(m.rate&&Number.isFinite(+m.rate.r)){rate.r=clamp(Math.round(+m.rate.r),0,PEAK);rate.top=clamp(+m.rate.top||0,rate.r,PEAK);rate.n=+m.rate.n|0;rate.vet=!!m.rate.vet;rate.hot=clamp(+m.rate.hot|0,0,99);rate.aim=m.rate.aim===null||!Number.isFinite(+m.rate.aim)?null:+m.rate.aim}else if(life.games>0)rate.vet=true,rate.r=rate.top=Math.min(500,Math.max(100,chosen*250))}catch(_){}
 /* another tab may have been left open with older progress: never write less than what is already there */
 const keep=()=>{if(liveCam)return;try{const o=JSON.parse(localStorage.getItem('portal-tag')||'{}');if(o.build&&keep.b&&JSON.stringify(build)===keep.b&&JSON.stringify(o.build)!==keep.b)for(const r in build)for(const k in build[r])if(Number.isFinite(+(o.build[r]||{})[k]))build[r][k]=clamp(+o.build[r][k],-2,2);xp=Math.max(xp,+o.xp||0);trained=trained||!!o.trained;for(const k in o.stars||{})stars[k]=Math.max(stars[k]||0,+o.stars[k]||0);for(const k in life)life[k]=Math.max(life[k],+(o.life||{})[k]||0)}catch(_){}try{localStorage.setItem('portal-tag',JSON.stringify({rate,tier:chosen,build,fin:finisher,trained,xp:Math.round(xp),robe,past,life,stars}))}catch(_){}keep.b=JSON.stringify(build)};
 pl.color=RANKS[robe][2];
@@ -3445,6 +3447,22 @@ const lvl_=a=>a.lvl?a.lvl.L:level, soft_=a=>a.lvl?a.lvl.t<1.5:level===0||plus, g
 let RK=null, nextRK=null, rkLive=false;            /* skill of the room in this game; of the one about to start; does the result count */
 /* around the step from one hunter to two, only the last round has the second one */
 const hunterOf=r=>RK<1.25?1:RK<1.75?r>=ROUNDS-1?2:1:2;
+/* warmth 0 = as gentle as planned · 1 livelier, bots parry and use Rift · 2 a second hunter in the last round · 3 two hunters all the time */
+const PACE_=[0,.9,1.4,2], HALFWAY=45;
+let warmth=0, drive=0, shaky=0, seg=null, heatD=[0,0,0,0], heatHits=0;
+const warm=()=>ramp<9&&!NET.on&&!lastOne&&!woodGame, segNow=()=>{seg={left,score:pl.score,parry:stats.parry||0,tags:stats.tags||0,warps,hits:heatHits}};
+function room_(){RK=Math.max([0,.25,.6][ramp]||0,PACE_[warmth]);bots.forEach((b,i)=>b.lvl=skillAt(RK+heatD[i]))}
+/* luck keeps some people from being caught: it takes something done on purpose as well */
+function readPlayer(){
+  if(!seg)return 0;const T=seg.left-Math.max(0,left);if(T<20)return 0;
+  const h=(pl.score-seg.score)/T,hits=heatHits-seg.hits,parry=(stats.parry||0)-seg.parry,tags=(stats.tags||0)-seg.tags,w=warps-seg.warps;let p=0;
+  if(h<.08)p+=2;else if(h<.22)p+=1;p+=Math.min(2,parry);if(tags&&h*T/tags<11)p+=1;if(w>=T/11)p+=1;
+  const was=warmth,bad=h>.4||hits>=3&&h>.2;
+  if(bad){drive=Math.min(0,drive)-1;if(drive<=-2||h>.55){warmth=Math.max(0,warmth-1);drive=0}}
+  else{drive=Math.max(0,drive)+Math.max(0,p-2);if(drive>=2){warmth=Math.min(3,warmth+(p>=5?2:1));drive=0}}
+  shaky=bad?2:Math.max(0,shaky-1);segNow();return warmth-was;
+}
+function warmTick(){if(!warm()||!seg||seg.half||left>HALFWAY)return;const d=readPlayer();seg.half=true;if(d>0){room_();sound('charged');say(tx('คุณไปไว เกมเร่งตามแล้ว',"You're quick. The game speeds up"))}else if(d<0)room_()}
 const HUNT=1.12, NO_BACK=Infinity, SAFE=3, REEL=1.5, ROUND=90, ROUNDS=3, PENALTY=15;
 const SNIFF=10, LOCK=2, PULSE=5, SHOW=1.5;                       /* scent */
 const PALE=.8;                                                   /* how washed out a hunter sees; prey get half at most */
@@ -3825,7 +3843,7 @@ function shatter(b,a,sprung){
 const PARRY=.75, PARRY_CD=8, DAZE=2.5, dazed=a=>a.dazeT>clock;
 function parry(a){
   if(a.dead)return false;
-  if(!playing()||hunts(a)||a.parryCd>0||ramp<1&&a!==pl)return false;
+  if(!playing()||hunts(a)||a.parryCd>0||ramp+warmth<1&&a!==pl)return false;
   if(a===pl)mark('parry');a.parryT=PARRY;a.parryCd=PARRY_CD-(a===pl?1.5*st('phase'):0);a.castL=a.castR=CAST;a.runeL=a.runeR=0x7fe9ff;sound('guard',a===pl?undefined:a.pos);
   if(a===pl){const g=$('guard');g.className='';again(g,'on')}
   return true;
@@ -3960,7 +3978,7 @@ function blow(a,hit){
   a.freeT=clock+SAFE;hit.b.freeT=0;
   hit.b.oldFoe=hit.b.lastFoe;hit.b.lastFoe=a;a.lastTag=clock;a.cheer=sprung?.9:.55;
   if(a===pl)noteFoe(hit.b,e=>e.me++);else if(hit.b===pl)noteFoe(a,e=>e.them++);
-  a.swing=0;tags++;become(hit.b,a);if(lastOne)hit.b.marks++;hit.b.reel=REEL;turn(hit.b);
+  a.swing=0;tags++;become(hit.b,a);if(lastOne)hit.b.marks++;hit.b.reel=REEL;turn(hit.b);if(hit.b===pl)heatHits++;
   if(a===pl){slow=sprung?.85:.5;punch=sprung?-1.6:-1;jolt=sprung?.55:.3;sound(sprung?'slay':'kill');stats.tags++;if(sprung)stats.slay=(stats.slay||0)+1;killCard(hit.b,medals,sprung)}
   else if(hit.b===pl){slow=.45;punch=1;jolt=.8;flash=1.25;sound('hit');stats.safe=0}else sound('hit',hit.b.pos);
   if(hit.b===pl&&!life.games&&mode==='play'&&!NET.on)say(tx('โดนแล้ว ไม่เป็นไร ไปฟาดคนอื่นต่อ','Tagged. No problem, go tag someone else'));
@@ -4171,7 +4189,7 @@ function drawAim(){
   const p=el.lastChild;p.style.top=r+10+'px';p.textContent=aimB?tx('ปล่อย '+keyName('KeyR')+' เพื่อพุ่ง','Release '+keyName('KeyR')+' to rift'):tx('หันหาเหยื่อ','Turn to your prey');
 }
 function rift(a,to){
-  if(!playing()||!hunts(a)||a.rip||ramp<2&&a!==pl)return null;
+  if(!playing()||!hunts(a)||a.rip||ramp<9&&ramp+warmth<2&&a!==pl)return null;
   if(dazed(a)){if(a===pl)say(tx('โดนแพรี่อยู่ รอแป๊บ','Parried, give it a moment'));return null}
   if((a.rage||0)<1){if(a===pl)say(tx('Rift ยังไม่เต็ม','Rift not ready'));return null}
   const b=to&&!hunts(to)&&!to.dead&&!spared(a,to)?to:leader(a);if(!b||a.reel>0)return null;
@@ -5301,7 +5319,7 @@ function dealHabits(){const l=['hop','bhop','leap',['hop','bhop','leap'][Math.fl
 function startGame(kind=false){
   tidy();sand.dark=false;
   lastOne=kind==='last';woodGame=kind==='wood';fallen=[];watch=null;ghostT=0;agents.forEach(a=>{a.dead=false;a.marks=0});pl.out=false;if(me.group.visible===false){me.group.visible=true}
-  ramp=!NET.on&&!autopilot&&!LIVE&&nextRK!==null?stepNow():9;if(ramp<9)nextRK=[0,.25,.6][ramp];RK=nextRK;nextRK=null;if(RK!==null){const d=[-.45,-.15,.15,.45].sort(()=>Math.random()-.5);bots.forEach((b,i)=>b.lvl=skillAt(RK+d[i]))}
+  ramp=!NET.on&&!autopilot&&!LIVE&&nextRK!==null?stepNow():9;if(ramp<9)nextRK=[0,.25,.6][ramp];RK=nextRK;nextRK=null;if(RK!==null){heatD=[-.45,-.15,.15,.45].sort(()=>Math.random()-.5);if(warm())room_();else bots.forEach((b,i)=>b.lvl=skillAt(RK+heatD[i]))}seg=null;
   dealHabits();
   document.body.classList.remove('help');clean();log.length=0;gained=0;feed=[];tally={};if(NET.host&&botless()){level=1;plus=false}headcount();bots.forEach(b=>b.out=!!b.gone);
   agents.forEach(a=>a.score=0);round=0;order=inPlay().sort(()=>Math.random()-.5);if(!life.games&&!NET.on){order=order.filter(a=>a!==pl);order.splice(2,0,pl)}REC.begin();startRound();
@@ -5315,7 +5333,7 @@ function headcount(){
 function startRound(){
   scars.length=0;gripWait=null;for(const b of agents)b.wentIn=null;
   if(NET.hold)return;if(NET.client)return;
-  headcount();order=order.filter(a=>!a.gone&&!a.dead).concat(inPlay().filter(a=>!a.dead&&!order.includes(a)));if(round===0)mindSet();
+  headcount();order=order.filter(a=>!a.gone&&!a.dead).concat(inPlay().filter(a=>!a.dead&&!order.includes(a)));if(round===0)mindSet();else if(warm()&&seg){readPlayer();room_()}
   const slot_=NET.host?(NET.maps||[-1])[round%3]:-1;if(NET.host)woodGame=false;const [map,dark]=slot_>=0?[slot_,false]:woodGame?[WOOD,false]:(l=>l[lastOne?Math.floor(Math.random()*l.length):round%l.length])(level===0||plus?GENTLE:lastOne?ANY:PLAN);woodGame=map===WOOD;buildMap(map,dark);reset(true);buildGrid();mode='ready';wait=3.99;left=lastOne?LAST_TIME:ROUND;scareCd=0;jolt=0;slow=0;
   const turn_=round*hunterCount(), first=order[turn_%order.length], pair=[first,order[(turn_+1)%order.length]].slice(0,hunterCount());let k=0;const spots=SPOTS.slice().sort(()=>Math.random()-.5), dens=[[-2,2],[2.5,-2.5]];
   for(const a of inPlay()){if(a.dead)continue;
@@ -5323,6 +5341,7 @@ function startRound(){
     a.pos.set(x,0,z);a.v.set(0,0,0);a.yaw=Math.atan2(x-0,z-0);if(pair.includes(a))a.yaw=Math.random()*6.28;a.whip=a.reel=a.swing=a.numb=0;a.dazeT=0;a.duelS=0;a.rip=null;a.freeT=0;a.rage=0;a.parryT=a.parryCd=a.askT=0;a.lastTag=a.lastFoe=a.oldFoe=a.sprung=undefined;a.cheer=0;a.trickT=Math.random()*1.5;a.last='';
     if(a.bot){a.t.group.visible=true;a.path=a.fly=null;a.commit=a.perch=null;a.goDoor=a.dodgeHole=null;a.stun=0;a.trickT=Math.random()*1.2;a.doorCd=2+Math.random()*3;a.prey=null;a.stuck=0;a.think=Math.random()*.3;a.fear=99}
   }
+  segNow();
   become(first);
   for(const h of pair.slice(1)){hunters.push(h);h.stint=0;h.back=0;h.rage=Math.max(.25,h.rage||0);h.cameBy=-1;h.scent=newScent();h.hf=null;h.before=null;h.noBack=0;paint(h,true);if(h===pl)sound('hunter')}
   attend(pl);showOverlay();
@@ -5357,7 +5376,7 @@ function tickGame(dt){
   if(!playing())return;
   for(const h of hunters)h.noBack=(h.noBack||0)-dt;
   if(mode==='learn'||mode==='free'){}
-  else{const was=Math.ceil(left);left-=dt;if(!lastOne)for(const h of hunters.slice()){h.score+=dt;if(MIND.on&&!MIND.soft&&mode==='play'&&h.score>=MIND.cap){forget(h);continue}if(h===pl&&!MIND.soft){const l=MIND.cap-h.score;if(l<25&&l+dt>=25)say(tx('ความจำใกล้หมด ส่งต่อเร็ว!','Memory running out. Pass it on!'))}}if(left<10&&Math.ceil(left)<was)sound('tick');if(!hunts(pl)&&!pl.dead){stats.safe+=dt;stats.best=Math.max(stats.best,stats.safe)}}
+  else{const was=Math.ceil(left);left-=dt;warmTick();if(!lastOne)for(const h of hunters.slice()){h.score+=dt;if(MIND.on&&!MIND.soft&&mode==='play'&&h.score>=MIND.cap){forget(h);continue}if(h===pl&&!MIND.soft){const l=MIND.cap-h.score;if(l<25&&l+dt>=25)say(tx('ความจำใกล้หมด ส่งต่อเร็ว!','Memory running out. Pass it on!'))}}if(left<10&&Math.ceil(left)<was)sound('tick');if(!hunts(pl)&&!pl.dead){stats.safe+=dt;stats.best=Math.max(stats.best,stats.safe)}}
   numbed=Math.max(0,numbed-dt);
   for(const a of cast()){a.numb=Math.max(0,(a.numb||0)-dt);a.whip-=dt;a.reel=Math.max(0,(a.reel||0)-dt)}
   if(hunts(pl)&&keys.KeyV)lash(pl);
@@ -5660,15 +5679,17 @@ function settle(){
   const place=ranked().indexOf(pl), last=past[(woodGame?'tw':'t3')+chosen], bonus=[180,110,60,25,10][place], from=xp;
   gained=Math.round(gained+bonus);xp+=gained;life.games++;if(place===0)life.wins++;life.tags+=stats.tags;life.ambush+=stats.ambush;
   report={gained,from,lvl:levelAt(xp).l-levelAt(from).l,rank:rankOf(xp),up:rankOf(xp)>rankOf(from),diff:last===undefined?null:last-pl.score,best:past[(woodGame?'rw':'r3')+chosen]===undefined||pl.score<past[(woodGame?'rw':'r3')+chosen]};
-  past[(woodGame?'tw':'t3')+chosen]=pl.score;if(report.best)past[(woodGame?'rw':'r3')+chosen]=pl.score;if(rkLive){rkLive=false;report.rate=rateBy(place)}keep();
+  past[(woodGame?'tw':'t3')+chosen]=pl.score;if(report.best)past[(woodGame?'rw':'r3')+chosen]=pl.score;if(rkLive){rkLive=false;report.rate=rateBy(place)}
+  if(warm()){readPlayer();if(warmth>=2&&!shaky&&!rate.vet){rate.vet=true;rate.r=Math.max(rate.r,Math.min(450,Math.round(PACE_[warmth]*225)));rate.top=Math.max(rate.top,rate.r);setTimeout(()=>{say(tx('คุณพร้อมแล้ว เกมหน้าเข้าแรงค์เลย','You are ready. The next game is ranked'));toast.t=4},700)}}
+  keep();
 }
 /* the profile card; from = where the bar starts filling */
 const opens_=()=>{const n=RAMP-life.games;return n>0?tx('เล่นอีก '+n+' เกม แรงค์เปิด','Rank opens after '+n+' more game'+(n>1?'s':'')):tx('แรงค์เปิดแล้ว เกมหน้านับแรงค์','Rank is open. Your next game counts')};
-const places_=()=>`<small style=display:block>${tx('ที่ 1–2 แรงค์ขึ้น · ที่ 3 เท่าเดิม · ที่ 4–5 แรงค์ลง','1st–2nd: rank up · 3rd: stays · 4th–5th: rank down')}</small>`;
+const places_=()=>`<small style=display:block>${tx('ที่ 1–2 แรงค์ขึ้น ติดกันยิ่งขึ้นแรง · ที่ 3 เท่าเดิม · ที่ 4–5 แรงค์ลง','1st–2nd: rank up, faster in a row · 3rd: stays · 4th–5th: rank down')}</small>`;
 function rateCard(rep_=null){
   const r=rep_?rep_.to:aimAt(),k=bandOf(r),lo=BANDS[k][0],hi=k<BANDS.length-1?BANDS[k+1][0]:lo+500,pct=v=>clamp((v-lo)/(hi-lo)*100,0,100).toFixed(1),trial=rate.n<TRIAL||rep_&&rep_.n<=TRIAL;
   if(rep_)setTimeout(()=>{const i=document.querySelector('#over .rate i.fill');if(i)i.style.width=pct(r)+'%'},120);
-  return `<div class="rate" style="--k:${BANDS[k][2]}"><div><b>${BANDS[k][1]}</b><strong>${r}</strong>${rep_?`<em class="${rep_.d<0?'down':'up'}">${rep_.d>0?'+':''}${rep_.d}</em>`:`<span class="aim"><button data-aim="-1" ${r<=0?'disabled':''} aria-label="${tx('ลดแรงค์','Lower')}">−</button><button data-aim="1" ${r>=rate.r?'disabled':''} aria-label="${tx('เพิ่มแรงค์','Higher')}">+</button>${r<rate.r?`<button data-aim="max" class="max">Max ${rate.r}</button>`:''}</span>`}</div><i class="bar"><i class="fill" style="width:${pct(rep_?rep_.from:r)}%"></i></i><small>${trial?tx('กำลังหาแรงค์ของคุณ · เกมที่ ','Finding your rank · game ')+Math.min(TRIAL,rep_?rep_.n:rate.n+1)+'/'+TRIAL:tx('สูงสุดที่เคยถึง ','Best ever ')+rate.top}</small>${places_()}${rep_?'':`<div class="ladder">${BANDS.map((b,i)=>`<span class="${i===k?'at':''}" style="--k:${b[2]}">${b[1]}<b>${b[0]}</b></span>`).join('')}<span class="end">${tx('ตัน','Top')}<b>${PEAK}</b></span></div>${r>=1000?`<small>${tx('จากนี้แต้มขึ้นช้าลงจนถึง ','Points come slower from here, up to ')+PEAK}</small>`:''}`}</div>`;
+  return `<div class="rate" style="--k:${BANDS[k][2]}"><div><b>${BANDS[k][1]}</b><strong>${r}</strong>${rep_?`<em class="${rep_.d<0?'down':'up'}">${rep_.d>0?'+':''}${rep_.d}</em>${rep_.hot?`<small style="color:#ffd07a">${tx('ติด 1–2 มา '+rep_.hot+' เกม ×'+rep_.k,rep_.hot+' top-2 in a row ×'+rep_.k)}</small>`:''}`:`<span class="aim"><button data-aim="-1" ${r<=0?'disabled':''} aria-label="${tx('ลดแรงค์','Lower')}">−</button><button data-aim="1" ${r>=rate.r?'disabled':''} aria-label="${tx('เพิ่มแรงค์','Higher')}">+</button>${r<rate.r?`<button data-aim="max" class="max">Max ${rate.r}</button>`:''}</span>`}</div><i class="bar"><i class="fill" style="width:${pct(rep_?rep_.from:r)}%"></i></i><small>${trial?tx('กำลังหาแรงค์ของคุณ · เกมที่ ','Finding your rank · game ')+Math.min(TRIAL,rep_?rep_.n:rate.n+1)+'/'+TRIAL:tx('สูงสุดที่เคยถึง ','Best ever ')+rate.top}</small>${places_()}${rep_?'':`<div class="ladder">${BANDS.map((b,i)=>`<span class="${i===k?'at':''}" style="--k:${b[2]}">${b[1]}<b>${b[0]}</b></span>`).join('')}<span class="end">${tx('ตัน','Top')}<b>${PEAK}</b></span></div>${r>=1000?`<small>${tx('จากนี้แต้มขึ้นช้าลงจนถึง ','Points come slower from here, up to ')+PEAK}</small>`:''}`}</div>`;
 }
 function rankBar(from=null,full=false){
   const a=levelAt(xp), b=from===null?a:levelAt(from), pct=v=>clamp(v.into/v.need*100,0,100).toFixed(1);
