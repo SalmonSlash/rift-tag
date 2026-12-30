@@ -4295,10 +4295,16 @@ function fly(dt){
   return true;
 }
 let wind=null;
+/* noise that falls away towards the top like real air, its end sewn to its beginning so the loop is never heard */
+function airOf(ac){const r=ac.sampleRate,n=r*6,x=r>>1,b=ac.createBuffer(1,n,r),d=b.getChannelData(0),t=new Float32Array(n+x);let p=0,m=0;for(let i=0;i<n+x;i++){p=p*.93+(Math.random()*2-1)*.05;t[i]=p}for(let i=0;i<n;i++){const k=i/x;d[i]=k<1?t[i]*Math.sqrt(k)+t[n+i]*Math.sqrt(1-k):t[i];m=Math.max(m,Math.abs(d[i]))}for(let i=0;i<n;i++)d[i]/=m;return b}
+function windAt(ac,out){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),h=ac.createBiquadFilter(),g=ac.createGain(),gust=ac.createGain();s.buffer=airOf(ac);s.loop=true;h.type='highpass';h.frequency.value=90;f.type=f2.type='lowpass';f.Q.value=f2.Q.value=.3;f.frequency.value=f2.frequency.value=240;g.gain.value=0;gust.gain.value=.8;
+  for(const [q,a] of [[.23,.13],[.61,.07]]){const o=ac.createOscillator(),k=ac.createGain();o.frequency.value=q;k.gain.value=a;o.connect(k).connect(gust.gain);o.start()}
+  s.connect(h).connect(f).connect(f2).connect(gust).connect(g).connect(out);s.start();return {f,f2,g}}
+const windSet=(w,v,t)=>{w.g.gain.setTargetAtTime(Math.pow(v,1.6)*.42,t,v>.02?.35:.18);for(const f of [w.f,w.f2])f.frequency.setTargetAtTime(420+980*v,t,.4)};
 function windNoise(){
   const v=inCity()&&mode==='free'?clamp((pl.v.length()-9)/28,0,1):0;if(!ac||!main){return}
-  if(!wind){if(!v)return;const n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;n.loop=true;const f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.Q.value=.6;g.gain.value=0;n.connect(f);f.connect(g);g.connect(main);n.start();wind={f,g}}
-  wind.g.gain.setTargetAtTime(v*v*.5,ac.currentTime,.12);wind.f.frequency.setTargetAtTime(280+900*v,ac.currentTime,.12);
+  if(!wind){if(!v)return;wind=windAt(ac,main)}
+  windSet(wind,v,ac.currentTime);
 }
 
 /* ---------- mischief: what a bot does with a pair of doors the moment one is free ----------
