@@ -3841,9 +3841,9 @@ const VERSION='2026-12-31', mark=k=>{if(REC.g)REC.g.mv[k]=(REC.g.mv[k]||0)+1};
 const POST_=window.RIFT_POST||(location.hostname==='salmonslash.github.io'?'https://script.google.com/macros/s/AKfycbwV87uK6tzb8nuHh_jHaBQ96CJ4r-zO2LJog6XMr3rNHFP3azxhiYSQrrmKvHbxyNrDOQ/exec':'');
 const SEND={n:0,id_:'',first:0,day:0,asked:false,
   id(){if(SEND.id_)return SEND.id_;try{const o=JSON.parse(localStorage.getItem('rift-anon')||'{}');SEND.id_=/^[a-z0-9]{12}$/.test(o.i)?o.i:[...crypto.getRandomValues(new Uint8Array(12))].map(x=>(x%36).toString(36)).join('');SEND.first=o.t||Date.now();SEND.asked=!!o.q;localStorage.setItem('rift-anon',JSON.stringify({i:SEND.id_,t:SEND.first,q:o.q}))}catch(_){SEND.id_=SEND.id_||'nostore00000'}return SEND.id_},
-  go(e,o={}){if(!POST_||REC.off||!REC.v||liveCam||SEND.n>=40)return;SEND.n++;const v=REC.v,steps=Object.keys(v.steps).filter(k=>!k.startsWith('play'));
+  go(e,o={}){if(!POST_||REC.off||REC.all().off||liveCam||SEND.n>=40)return;SEND.n++;const v=REC.v||{t:Date.now()-performance.now(),steps:{},from:'loading',touch:matchMedia('(pointer:coarse)').matches?1:0,screen:innerWidth+'x'+innerHeight},steps=Object.keys(v.steps).filter(k=>!k.startsWith('play'));
     const b=JSON.stringify(Object.assign({game:'rift-tag',ver:VERSION,id:SEND.id(),day:Math.floor((Date.now()-SEND.first)/864e5),e,on:Math.round((Date.now()-v.t)/1000),from:v.from,lang,touch:v.touch,screen:v.screen,gpu:v.gpu,load:v.load,gfx:tune.gfx,step:steps.join(' '),games:life.games|0,rank:rate.r|0},o));
-    try{if(!(navigator.sendBeacon&&navigator.sendBeacon(POST_,new Blob([b],{type:'text/plain'}))))fetch(POST_,{method:'POST',mode:'no-cors',keepalive:true,body:b}).catch(()=>{})}catch(_){}},
+    try{fetch(POST_,{method:'POST',mode:'no-cors',credentials:'omit',keepalive:true,headers:{'Content-Type':'text/plain'},body:b}).catch(()=>{})}catch(_){}},
   game(g){const m=g.mv||{};SEND.go('game',{kind:g.k,lv:typeof g.lv==='number'?g.lv:0,net:g.net,how:g.end,sec:g.sec,round:g.round,place:g.place||0,fps:g.fps,late:g.late,sharp:g.sharp,doors:(m.door||0)+(m.quick||0)+(m.quickQ||0)+(m.quickE||0),quick:(m.quick||0)+(m.quickQ||0)+(m.quickE||0),warps:m.warp||0,parry:m.parry||0,parried:m.parried||0,whips:m.whip||0,hits:(g.hits||[]).length,nth:REC.v.games.length})}};
 const MOOD_=[['fun','สนุก','Fun'],['ok','เฉยๆ','So-so'],['lost','งง ไม่รู้ต้องทำอะไร','Confusing'],['lag','กระตุก','Laggy'],['hard','ยากไป','Too hard'],['easy','ง่ายไป','Too easy'],['thin','น่าเบื่อ','Boring']];
 const askMood=()=>POST_&&!REC.off&&!SEND.said&&(life.games|0)<=4?`<p class="mood"><small>${tx('เกมนี้เป็นไงบ้าง (กดข้อเดียว ช่วยคนทำได้มาก)','How was it? One tap helps a lot')}</small><span>${MOOD_.map(m=>`<button data-mood="${m[0]}">${tx(m[1],m[2])}</button>`).join('')}</span></p>`:'';
@@ -3853,7 +3853,7 @@ function openRec(load){
   let ref='';try{ref=document.referrer?new URL(document.referrer).hostname:''}catch(_){}
   REC.v={t:Date.now()-Math.round(performance.now()),from:(q.get('from')||'').replace(/[^\w-]/g,'').slice(0,20)||(q.get('room')?'room':ref)||'direct',lang,touch:matchMedia('(pointer:coarse)').matches?1:0,screen:innerWidth+'x'+innerHeight,gpu,load:+(load/1000).toFixed(1),steps:{},games:[]};REC.save();SEND.go('visit');
 }
-addEventListener('pagehide',()=>{if(!REC.v)return;REC.v.out=mode;REC.shut('closed');REC.save();SEND.go('leave',{how:mode,nth:REC.v.games.length})});
+addEventListener('pagehide',()=>{if(!REC.v)return SEND.go('leave',{how:'loading'});REC.v.out=mode;REC.shut('closed');REC.save();SEND.go('leave',{how:mode,nth:REC.v.games.length})});
 function again(el,cls){if(!el.next_)requestAnimationFrame(()=>{const c=el.next_;el.next_='';el.className=c});el.next_=cls}
 function killCard(b,medals,sprung){
   feed.length=0;const el=$('kill');killT=sprung?2.3:1.6;el.className='';again(el,sprung?'show big':'show');
