@@ -3838,7 +3838,7 @@ const REC={off:false,v:null,g:null,n:0,ms:0,bad:0,all(){try{const o=JSON.parse(l
   text(){const o=REC.all();return JSON.stringify({game:'rift-tag',ver:VERSION,id:myId(),visits:o.v})}};
 const VERSION='2026-12-31', mark=k=>{if(REC.g)REC.g.mv[k]=(REC.g.mv[k]||0)+1};
 /* where the numbers go. Write-only: nothing ever comes back */
-const POST_=window.RIFT_POST||(location.hostname==='salmonslash.github.io'?'':'');
+const POST_=window.RIFT_POST||(location.hostname==='salmonslash.github.io'?'https://script.google.com/macros/s/AKfycbwV87uK6tzb8nuHh_jHaBQ96CJ4r-zO2LJog6XMr3rNHFP3azxhiYSQrrmKvHbxyNrDOQ/exec':'');
 const SEND={n:0,id_:'',first:0,day:0,asked:false,
   id(){if(SEND.id_)return SEND.id_;try{const o=JSON.parse(localStorage.getItem('rift-anon')||'{}');SEND.id_=/^[a-z0-9]{12}$/.test(o.i)?o.i:[...crypto.getRandomValues(new Uint8Array(12))].map(x=>(x%36).toString(36)).join('');SEND.first=o.t||Date.now();SEND.asked=!!o.q;localStorage.setItem('rift-anon',JSON.stringify({i:SEND.id_,t:SEND.first,q:o.q}))}catch(_){SEND.id_=SEND.id_||'nostore00000'}return SEND.id_},
   go(e,o={}){if(!POST_||REC.off||!REC.v||liveCam||SEND.n>=40)return;SEND.n++;const v=REC.v,steps=Object.keys(v.steps).filter(k=>!k.startsWith('play'));
