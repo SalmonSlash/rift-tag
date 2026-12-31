@@ -231,7 +231,7 @@ body.fin #card,body.fin #kill,body.fin #toast,body.fin #msg,body.fin #dot,body.f
 body.menu_ #over{overflow:hidden!important}body.menu_ #over>div{padding:14px 0!important}body.menu_ #over h1 br{display:none}body.menu_ #over h1{font-size:clamp(34px,min(4.2vw,7vh),58px);white-space:nowrap}body.menu_ #over>div:not(.mine_) .ladder,body.menu_ #over>div:not(.mine_) .rate small{display:none!important}@media (max-height:800px){body.menu_ #over .nav .soft small{display:none}body.menu_ #over .nav button.soft{padding:8px 12px}}body.menu_ #over .rate{margin:8px 0 10px}
 #over .me{display:block;width:100%;margin:2px 0 0!important;padding:8px 12px!important;background:none;border-bottom:1px solid var(--line);font-weight:400}#over .me .rank{margin:0 0 2px}#over .me .rank .badge{width:36px;height:36px;font-size:16px}#over .me:hover .rank b,#over .me:hover .rank span{color:#0a0d0d!important}#over .mine_ h3{margin:12px 0 4px;color:var(--brass);font-size:15px;font-weight:600}body.menu_ #over .mine_ .robes{margin-bottom:34px}body.menu_ #over .lang{top:22px}
 body.teachR #rage{bottom:auto;top:calc(50% + 104px);font-size:16px;padding:10px 14px;background:rgba(10,12,12,.62);outline:1px solid rgba(255,208,122,.55)}body.teachR #rage em{height:9px}body.teachR #rage.full{outline:2px solid #ffd07a;animation:rready .7s ease-in-out infinite alternate}@keyframes rready{to{outline-color:#ff4a2a;outline-offset:4px}}
-</style>
+.tell{font-size:12px!important;opacity:.6;margin:8px 0 0!important}.mood{margin:10px 0 4px!important}.mood small{display:block;opacity:.8;margin-bottom:6px}.mood span{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#over .mood button{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;font-size:14px;padding:6px 12px;border:1px solid #f1ebdc66;border-radius:16px;color:#f1ebdc}#over .mood button:hover,#over .mood button:focus-visible{background:#f1ebdc;color:#111}</style>
 </head>
 <body>
 <div id="help"></div>
@@ -3455,18 +3455,23 @@ const owed=()=>!!card_.base&&card_.base[agents.indexOf(pl)]!==null;
 function markRound(){card_.base=agents.map(a=>a.gone||a.dead?null:a.score)}
 /* the round's own place: fewest seconds as the hunter in this round. Whoever lost all memory in it comes last; a level score shares the better place */
 function rateRound(){
-  const i=agents.indexOf(pl),b=card_.base;if(!rkLive||!b||b[i]===null)return;
+  const i=agents.indexOf(pl),b=card_.base,early=warm();if(!rkLive&&!early||!b||b[i]===null)return;
   const v=agents.map((a,k)=>b[k]===null||a.gone?null:a.dead?1e6:a.score-b[k]),me=v[i],on=v.filter(x=>x!==null).length;if(on<2)return;
-  const place=v.filter((x,k)=>x!==null&&k!==i&&x<me-.05).length,r=rateBy(clamp(Math.round(place/(on-1)*4),0,4));
+  const place=v.filter((x,k)=>x!==null&&k!==i&&x<me-.05).length,at=clamp(Math.round(place/(on-1)*4),0,4);
+  if(early){
+    readPlayer();const from=rate.r;rate.r=Math.max(from,Math.min(450,Math.max(from+[60,30,10,0,0][at],warmth?Math.round(PACE_[warmth]*225):0)));rate.top=Math.max(rate.top,rate.r);
+    card_.rounds.push({from,to:rate.r,d:rate.r-from,n:rate.n,hot:0,k:1,place:place+1,early,jump:rate.r-from>[60,30,10,0,0][at]});card_.base=null;keep();room_();return;
+  }
+  const r=rateBy(at);
   r.place=place+1;card_.rounds.push(r);card_.base=null;keep();
   RK=clamp(rate.r/250,0,4);bots.forEach((x,k)=>{if(x.lvl)x.lvl=skillAt(RK+heatD[k])});
 }
-const roundCells=()=>`<div class="rounds_">${[0,1,2].map(i=>{const r=card_.rounds[i];return `<span class="${r?r.d>0?'up':r.d<0?'down':'':'none'}">${tx('รอบ ','Round ')+(i+1)}<b>${r?(r.d>0?'+':'')+r.d:'–'}</b><small>${r?tx('ที่ '+r.place+' ในรอบ','#'+r.place+' this round')+(r.hot?' · ×'+r.k:''):''}</small></span>`}).join('')}</div>`;
+const roundCells=()=>`<div class="rounds_">${[0,1,2].map(i=>{const r=card_.rounds[i];return `<span class="${r?r.d>0?'up':r.d<0?'down':'':'none'}">${tx('รอบ ','Round ')+(i+1)}<b>${r?(r.d>0?'+':'')+r.d:'–'}</b><small>${r?tx('ที่ '+r.place+' ในรอบ','#'+r.place+' this round')+(r.hot?' · ×'+r.k:'')+(r.jump?tx(' · ข้ามขั้น',' · skipped ahead'):''):''}</small></span>`}).join('')}</div>`;
 /* warmth 0 = as gentle as planned · 1 livelier, bots parry and use Rift · 2 a second hunter in the last round · 3 two hunters all the time */
 const PACE_=[0,.9,1.4,2], HALFWAY=45;
 let warmth=0, drive=0, shaky=0, seg=null, heatD=[0,0,0,0], heatHits=0;
 const warm=()=>ramp<9&&!NET.on&&!lastOne&&!woodGame, segNow=()=>{seg={left,score:pl.score,parry:stats.parry||0,tags:stats.tags||0,warps,hits:heatHits}};
-function room_(){RK=Math.max([0,.25,.6][ramp]||0,PACE_[warmth]);bots.forEach((b,i)=>b.lvl=skillAt(RK+heatD[i]))}
+function room_(){RK=Math.max([0,.25,.6][ramp]||0,PACE_[warmth],rate.r>100?rate.r/250-(shaky?.35:0):0);bots.forEach((b,i)=>b.lvl=skillAt(RK+heatD[i]))}
 /* luck keeps some people from being caught: it takes something done on purpose as well */
 function readPlayer(){
   if(!seg)return 0;const T=seg.left-Math.max(0,left);if(T<20)return 0;
@@ -3829,15 +3834,26 @@ const REC={off:false,v:null,g:null,n:0,ms:0,bad:0,all(){try{const o=JSON.parse(l
   begin(){if(REC.off||!REC.v||autopilot||liveCam){REC.g=null;return}REC.shut('left');REC.n=REC.ms=REC.bad=0;REC.g={k:lastOne?'last':woodGame?'wood':'tag',lv:RK!==null?Math.round(RK*250):TIERS[chosen].name,rank:rate.r,net:NET.on?1:0,at:Math.round((Date.now()-REC.v.t)/1000),mv:{},hits:[]};REC.v.steps['play'+(1+REC.v.games.length)]=REC.g.at},
   beat(dt){if(REC.g&&mode==='play'){REC.n++;REC.ms+=dt;if(dt>.034)REC.bad++}},
   hit(a,hit){const g=REC.g;if(!g||g.hits.length>=80)return;g.hits.push([+(stats.safe||0).toFixed(1),hit.rift?'rift':a.sprung!==undefined&&clock-a.sprung<1.5?'door':'front',pl.parryCd>0?'used':'free',Math.round(sharp*100)/100])},
-  shut(how,place){const g=REC.g;if(!g)return;REC.g=null;Object.assign(g,{end:how,sec:Math.round(REC.ms),round,fps:REC.ms>1?Math.round(REC.n/REC.ms):0,late:REC.n?Math.round(REC.bad/REC.n*100):0,sharp:Math.round(sharp*100)/100});if(place)g.place=place;g.mv.warp=stats.warps||0;if(REC.v.games.length<30)REC.v.games.push(g);REC.save()},
+  shut(how,place){const g=REC.g;if(!g)return;REC.g=null;Object.assign(g,{end:how,sec:Math.round(REC.ms),round,fps:REC.ms>1?Math.round(REC.n/REC.ms):0,late:REC.n?Math.round(REC.bad/REC.n*100):0,sharp:Math.round(sharp*100)/100});if(place)g.place=place;g.mv.warp=stats.warps||0;if(REC.v.games.length<30)REC.v.games.push(g);REC.save();if(!autopilot)SEND.game(g)},
   text(){const o=REC.all();return JSON.stringify({game:'rift-tag',ver:VERSION,id:myId(),visits:o.v})}};
-const VERSION='2026-12-28', mark=k=>{if(REC.g)REC.g.mv[k]=(REC.g.mv[k]||0)+1};
+const VERSION='2026-12-31', mark=k=>{if(REC.g)REC.g.mv[k]=(REC.g.mv[k]||0)+1};
+/* where the numbers go. Write-only: nothing ever comes back */
+const POST_=window.RIFT_POST||(location.hostname==='salmonslash.github.io'?'':'');
+const SEND={n:0,id_:'',first:0,day:0,asked:false,
+  id(){if(SEND.id_)return SEND.id_;try{const o=JSON.parse(localStorage.getItem('rift-anon')||'{}');SEND.id_=/^[a-z0-9]{12}$/.test(o.i)?o.i:[...crypto.getRandomValues(new Uint8Array(12))].map(x=>(x%36).toString(36)).join('');SEND.first=o.t||Date.now();SEND.asked=!!o.q;localStorage.setItem('rift-anon',JSON.stringify({i:SEND.id_,t:SEND.first,q:o.q}))}catch(_){SEND.id_=SEND.id_||'nostore00000'}return SEND.id_},
+  go(e,o={}){if(!POST_||REC.off||!REC.v||liveCam||SEND.n>=40)return;SEND.n++;const v=REC.v,steps=Object.keys(v.steps).filter(k=>!k.startsWith('play'));
+    const b=JSON.stringify(Object.assign({game:'rift-tag',ver:VERSION,id:SEND.id(),day:Math.floor((Date.now()-SEND.first)/864e5),e,on:Math.round((Date.now()-v.t)/1000),from:v.from,lang,touch:v.touch,screen:v.screen,gpu:v.gpu,load:v.load,gfx:tune.gfx,step:steps.join(' '),games:life.games|0,rank:rate.r|0},o));
+    try{if(!(navigator.sendBeacon&&navigator.sendBeacon(POST_,new Blob([b],{type:'text/plain'}))))fetch(POST_,{method:'POST',mode:'no-cors',keepalive:true,body:b}).catch(()=>{})}catch(_){}},
+  game(g){const m=g.mv||{};SEND.go('game',{kind:g.k,lv:typeof g.lv==='number'?g.lv:0,net:g.net,how:g.end,sec:g.sec,round:g.round,place:g.place||0,fps:g.fps,late:g.late,sharp:g.sharp,doors:(m.door||0)+(m.quick||0)+(m.quickQ||0)+(m.quickE||0),quick:(m.quick||0)+(m.quickQ||0)+(m.quickE||0),warps:m.warp||0,parry:m.parry||0,parried:m.parried||0,whips:m.whip||0,hits:(g.hits||[]).length,nth:REC.v.games.length})}};
+const MOOD_=[['fun','สนุก','Fun'],['ok','เฉยๆ','So-so'],['lost','งง ไม่รู้ต้องทำอะไร','Confusing'],['lag','กระตุก','Laggy'],['hard','ยากไป','Too hard'],['easy','ง่ายไป','Too easy'],['thin','น่าเบื่อ','Boring']];
+const askMood=()=>POST_&&!REC.off&&!SEND.said&&(life.games|0)<=4?`<p class="mood"><small>${tx('เกมนี้เป็นไงบ้าง (กดข้อเดียว ช่วยคนทำได้มาก)','How was it? One tap helps a lot')}</small><span>${MOOD_.map(m=>`<button data-mood="${m[0]}">${tx(m[1],m[2])}</button>`).join('')}</span></p>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mood]');if(!b)return;e.stopPropagation();e.preventDefault();SEND.said=1;SEND.go('mood',{say:b.dataset.mood,nth:REC.v?REC.v.games.length:0});const p=b.closest('.mood');p.innerHTML='<small>'+tx('ขอบคุณครับ ส่งถึงคนทำแล้ว','Thank you, that reached the developer')+'</small>'},true);
 function openRec(load){
   REC.off=REC.all().off;const q=new URLSearchParams(location.search);let gpu='';try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');gpu=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)).slice(0,90)}catch(_){}
   let ref='';try{ref=document.referrer?new URL(document.referrer).hostname:''}catch(_){}
-  REC.v={t:Date.now()-Math.round(performance.now()),from:(q.get('from')||'').replace(/[^\w-]/g,'').slice(0,20)||(q.get('room')?'room':ref)||'direct',lang,touch:matchMedia('(pointer:coarse)').matches?1:0,screen:innerWidth+'x'+innerHeight,gpu,load:+(load/1000).toFixed(1),steps:{},games:[]};REC.save();
+  REC.v={t:Date.now()-Math.round(performance.now()),from:(q.get('from')||'').replace(/[^\w-]/g,'').slice(0,20)||(q.get('room')?'room':ref)||'direct',lang,touch:matchMedia('(pointer:coarse)').matches?1:0,screen:innerWidth+'x'+innerHeight,gpu,load:+(load/1000).toFixed(1),steps:{},games:[]};REC.save();SEND.go('visit');
 }
-addEventListener('pagehide',()=>{if(!REC.v)return;REC.v.out=mode;REC.shut('closed');REC.save()});
+addEventListener('pagehide',()=>{if(!REC.v)return;REC.v.out=mode;REC.shut('closed');REC.save();SEND.go('leave',{how:mode,nth:REC.v.games.length})});
 function again(el,cls){if(!el.next_)requestAnimationFrame(()=>{const c=el.next_;el.next_='';el.className=c});el.next_=cls}
 function killCard(b,medals,sprung){
   feed.length=0;const el=$('kill');killT=sprung?2.3:1.6;el.className='';again(el,sprung?'show big':'show');
@@ -4050,6 +4066,8 @@ function become(a,from=null){
 }
 let myT=0;
 function tickScent(dt){
+  for(const b of agents){if(hunts(b)||b.dead||b.out){b.idleT=0;continue}
+    b.idleT=hunters.some(h=>h.scent&&h.scent.target===b&&h.pos.distanceTo(b.pos)<9)?Math.max(0,(b.idleT||0)-dt*4):(b.idleT||0)+dt}
   hfT-=dt;const look=hfT<=0;if(look){hfT=.15;myT=Math.min(myT,0);buildGrid()}
   const mine=usedDoor;
   myT-=dt;for(const h of hunters){focus(h);usedDoor=h===pl?mine:null;const own=h===pl&&myT<=0;if(own)myT=.09;if((h===pl?own:look)||!h.hf)h.hf=hf=routes(h.pos,null,h);sniff(h,dt)}
@@ -4135,6 +4153,7 @@ function openPair(a,dir,want,face){
 }
 const faces4=[V(1,0,0),V(-1,0,0),V(0,0,1),V(0,0,-1)];
 /* up on something with no way on foot */
+const picks={idle:0};
 const aloft=(a,b)=>{if(!(b.pos.y>1.2&&b.pos.y>a.pos.y+1.1))return false;const c=cellOf(b.pos.x,b.pos.z);return !(hf&&rise[c]>=b.pos.y-HOP&&hf.dist[c]<1e9)};
 function think(a){
   if(!hf)return;
@@ -4142,11 +4161,18 @@ function think(a){
   if(hunts(a)){
     a.think=L.think;
     const free=cast().filter(b=>!hunts(b)&&!spared(a,b));
-    const inSight=free.map(b=>({b,d:b.pos.distanceTo(a.pos)})).filter(x=>x.d<L.sight&&clearLine(a.pos.x,a.pos.z,x.b.pos.x,x.b.pos.z)).map(x=>(x.k=x.d+(aloft(a,x.b)?freePair(a)===undefined?60:6:0)-(x.b===pl&&soft_(a)?4:0),x)).sort((x,y)=>x.k-y.k)[0];
+    const inSight=free.map(b=>({b,d:b.pos.distanceTo(a.pos)})).filter(x=>x.d<L.sight&&clearLine(a.pos.x,a.pos.z,x.b.pos.x,x.b.pos.z)).map(x=>(x.k=x.d+(aloft(a,x.b)?freePair(a)===undefined?20:1:0)-(x.b===pl&&soft_(a)?4:0),x)).sort((x,y)=>x.k-y.k)[0];
     if(a.rage>=1&&mode==='play'&&!a.goDoor&&Math.random()<gr([.05,.2,.45,.8],a)&&rift(a))return;
+    if(mode==='play'&&clock>(a.whoT||0)){
+      a.whoT=clock+gr([6,5,4,3.5],a)+Math.random()*3.5;
+      const now_=scent.target&&!hunts(scent.target)?reachOf(scent.target):99, rest=free.filter(b=>b!==scent.target&&!hunters.some(h=>h!==a&&h.scent&&h.scent.target===b)).sort((x,y)=>(y.idleT||0)-(x.idleT||0))[0];
+      if(rest&&(rest.idleT||0)>4&&now_>3.5&&Math.random()<.8){a.wish={b:rest,till:clock+7};picks.idle++}
+    }
+    if(a.wish){const w=a.wish;if(clock>w.till||hunts(w.b)||w.b.dead||w.b.out||spared(a,w.b)||w.b.pos.distanceTo(a.pos)<3)a.wish=null;
+      else if(!(inSight&&inSight.d<2.6)){scent.target=w.b;scent.lock=Math.max(scent.lock,.9);scent.seen=w.b.pos.clone()}else a.wish=null}
     a.prey=scent.lock>0?scent.target:inSight?inSight.b:scent.fresh?scent.target:null;a.under=false;
     if(a.prey&&(freePair(a)===undefined||(a.upT||0)>1.5)&&aloft(a,a.prey)){
-      const o=free.filter(b=>b!==a.prey&&!aloft(a,b)).map(b=>({b,d:reachOf(b)})).sort((x,y)=>x.d-y.d)[0];
+      const o=(a.upT||0)>9&&free.filter(b=>b!==a.prey&&!aloft(a,b)).map(b=>({b,d:reachOf(b)})).sort((x,y)=>x.d-y.d)[0];
       if(o&&o.d<60){a.prey=o.b;scent.target=o.b;scent.lock=Math.max(scent.lock,1.5);scent.seen=o.b.pos.clone()}
       else{const p=a.prey.pos;a.under=true;if(!a.roundC||clock>a.roundT||hf.dist[a.roundC]>=1e9){a.roundT=clock+.9;a.roundA=(a.roundA===undefined?Math.atan2(a.pos.x-p.x,a.pos.z-p.z):a.roundA)+1.3;a.roundC=openCell(clamp(p.x+Math.sin(a.roundA)*5.5,-R+1,R-1),clamp(p.z+Math.cos(a.roundA)*5.5,-R+1,R-1))}
         if(hf.dist[a.roundC]<1e9)return goTo(a,hf,a.roundC)}
@@ -4468,7 +4494,7 @@ const TRICKS={
 function mischief(a,dt){
   a.trickT=(a.trickT||0)-dt;
   const high=hunts(a)&&scent.target&&scent.target.pos.y>1.2&&a.pos.y<scent.target.pos.y-1;
-  if(high){a.prey=scent.target;a.upT=(a.upT||0)+dt;if(a.upT>gr([4,1.6,.8,.3],a))a.trickT=Math.min(a.trickT,.05);if(a.goDoor&&!a.leapAt&&a.last!=='storm')a.goDoor=null}else a.upT=Math.max(0,(a.upT||0)-dt*2);
+  if(high){a.prey=scent.target;a.upT=(a.upT||0)+dt;if(a.upT>gr([2.6,1.2,.6,.25],a))a.trickT=Math.min(a.trickT,.05);if(a.goDoor&&!a.leapAt&&a.last!=='storm')a.goDoor=null}else a.upT=Math.max(0,(a.upT||0)-dt*2);
   if(a.fly)return;
   if(hunts(a)&&a.prey&&a.prey.wentIn&&lvl_(a)>.7&&!a.goDoor&&a.reel<=0&&!(a.swing>0)&&a.takeN!==a.prey.wentIn.t){
     const w=a.prey.wentIn,d=Math.hypot(w.p.x-a.pos.x,w.p.z-a.pos.z);
@@ -4484,7 +4510,7 @@ function mischief(a,dt){
   const fan=(a.habit==='leap'?2:1)*gr([.1,.35,.7,1],a), add=(name,w)=>{if(w>0&&!(soft_(a)&&['snare','pit','prank','swallow'].includes(name))&&(name!==a.last||name==='leap'))pick.push([name,w])};
   if(hunts(a)){
     const b=a.prey, k=b?reachOf(b):0;
-    if(b&&b.pos.y>1.2){if(a.last==='storm')a.last='';if(a.upT>gr([4,1.6,.8,.3],a))add('storm',9)}
+    if(b&&b.pos.y>1.2){if(a.last==='storm')a.last='';if(a.upT>gr([2.6,1.2,.6,.25],a))add('storm',9)}
     else if(b&&k>2.6){add('leap',7*fan);add('cut',k>5?5:1);add('swallow',k<16?3:1);add('pounce',2)}else if(!b&&!(lvl_(a)>1.4&&coolT[a.pair]+lockT[a.pair]+coolT[a.pair+1]+lockT[a.pair+1]>0))add('dash',3),add('sky',1),add('cannon',1);
   }else if(d<8){                                 /* in trouble: get out, or get rid of the hunter */
     add('leap',9*fan);add('dash',2);add('juke',d>2.5?2:0);add('snare',4*L.wit);add('pit',3*L.wit);add('sky',1.5);add('cannon',2);add('dive',1);add('perch',MAPS[mapNow].neon?7:3);if(lvl_(a)>.7)add('pin',2.5);
@@ -4513,8 +4539,17 @@ function steer(a,dt){
   if(hunts(a)&&a.stormT>clock&&a.stormB&&!hunts(a.stormB)&&!a.goDoor&&!(a.stun>0)){
     const v=a.stormB,d=v.pos.clone().sub(a.pos),up_=d.y;d.y=0;const L=d.length();
     if((a.warped||0)!==a.stormW&&up_<.9&&v.pos.y>1.2&&L<5){a.prey=v;a.commit=a.path=null;a.exitT=0;a.think=Math.max(a.think,.05);a.stormT=Math.max(a.stormT,clock+.6);
-      if(!a.ground){a.v.x*=Math.exp(-dt*7);a.v.z*=Math.exp(-dt*7)}
-      return L<.35?V():d.normalize().multiplyScalar(Math.min(lv(a).run,L*(a.ground?5:3)))}
+      if(!a.ground){const t=topUnder(v.pos)||topUnder(v.pos.clone().setY(v.pos.y-.9)),x=t?clamp(v.pos.x,t.min.x+.2,Math.max(t.min.x+.2,t.max.x-.2)):v.pos.x,z=t?clamp(v.pos.z,t.min.z+.2,Math.max(t.min.z+.2,t.max.z-.2)):v.pos.z;return aimFall(a,x,z,v.pos.y,dt)}
+      return L<.8?V():d.normalize().multiplyScalar(Math.min(lv(a).run,L*5))}
+  }
+  if(hunts(a)&&a.prey&&!hunts(a.prey)&&!a.goDoor&&a.ground&&a.pos.y>1&&!(a.stun>0)){
+    const b=topUnder(a.pos),v=a.prey.pos,d=v.clone().sub(a.pos),dy=d.y;d.y=0;const L=d.length();
+    if(b&&Math.abs(dy)<1.3&&L<7&&v.x>b.min.x-.5&&v.x<b.max.x+.5&&v.z>b.min.z-.5&&v.z<b.max.z+.5){
+      a.commit=a.path=null;a.exitT=0;a.think=Math.max(a.think,.05);a.under=false;
+      if(L<.8)return V();
+      const w=d.normalize().multiplyScalar(Math.min(lv(a).run,L*5)),ahead_=.16;
+      for(const k of ['x','z']){const lo=b.min[k]+.12,hi=b.max[k]-.12,at=a.pos[k]+a.v[k]*ahead_;if(at<lo&&w[k]<0||at>hi&&w[k]>0)w[k]=at<lo?1.5:-1.5}
+      return w}
   }
   if(a.fly){const f=a.fly,out=(a.warped||0)!==f.w;
     if(clock>f.t||a.stun>0||!out&&(f.q.off||a.goDoor!==f.q)||out&&a.ground)a.fly=null;
@@ -5334,7 +5369,7 @@ function dealHabits(){const l=['hop','bhop','leap',['hop','bhop','leap'][Math.fl
 function startGame(kind=false){
   tidy();sand.dark=false;
   lastOne=kind==='last';woodGame=kind==='wood';fallen=[];watch=null;ghostT=0;agents.forEach(a=>{a.dead=false;a.marks=0});pl.out=false;if(me.group.visible===false){me.group.visible=true}
-  ramp=!NET.on&&!autopilot&&!LIVE&&nextRK!==null?stepNow():9;if(ramp<9)nextRK=[0,.25,.6][ramp];RK=nextRK;nextRK=null;if(RK!==null){heatD=[-.45,-.15,.15,.45].sort(()=>Math.random()-.5);if(warm())room_();else bots.forEach((b,i)=>b.lvl=skillAt(RK+heatD[i]))}seg=null;
+  ramp=!NET.on&&!autopilot&&!LIVE&&nextRK!==null?stepNow():9;if(ramp<9){nextRK=[0,.25,.6][ramp];card_.from=rate.r;card_.rounds=[]}RK=nextRK;nextRK=null;if(RK!==null){heatD=[-.45,-.15,.15,.45].sort(()=>Math.random()-.5);if(warm())room_();else bots.forEach((b,i)=>b.lvl=skillAt(RK+heatD[i]))}seg=null;
   dealHabits();
   document.body.classList.remove('help');clean();log.length=0;gained=0;feed=[];tally={};if(NET.host&&botless()){level=1;plus=false}headcount();bots.forEach(b=>b.out=!!b.gone);
   agents.forEach(a=>a.score=0);round=0;order=inPlay().sort(()=>Math.random()-.5);if(!life.games&&!NET.on){order=order.filter(a=>a!==pl);order.splice(2,0,pl)}REC.begin();startRound();
@@ -5695,16 +5730,16 @@ function settle(){
   gained=Math.round(gained+bonus);xp+=gained;life.games++;if(place===0)life.wins++;life.tags+=stats.tags;life.ambush+=stats.ambush;
   report={gained,from,lvl:levelAt(xp).l-levelAt(from).l,rank:rankOf(xp),up:rankOf(xp)>rankOf(from),diff:last===undefined?null:last-pl.score,best:past[(woodGame?'rw':'r3')+chosen]===undefined||pl.score<past[(woodGame?'rw':'r3')+chosen]};
   past[(woodGame?'tw':'t3')+chosen]=pl.score;if(report.best)past[(woodGame?'rw':'r3')+chosen]=pl.score;if(rkLive){rkLive=false;const l=card_.rounds[card_.rounds.length-1];report.rate={from:card_.from,to:rate.r,d:rate.r-card_.from,n:rate.n,hot:0,k:1,sum:true}}
-  if(warm()){readPlayer();if(warmth>=2&&!shaky&&!rate.vet){rate.vet=true;rate.r=Math.max(rate.r,Math.min(450,Math.round(PACE_[warmth]*225)));rate.top=Math.max(rate.top,rate.r);setTimeout(()=>{say(tx('คุณพร้อมแล้ว เกมหน้าเข้าแรงค์เลย','You are ready. The next game is ranked'));toast.t=4},700)}}
+  if(warm()){readPlayer();if(card_.rounds.length)report.rate={from:card_.from,to:rate.r,d:rate.r-card_.from,n:rate.n,hot:0,k:1,sum:true,early:true};if((warmth>=2&&!shaky||rate.r>=450)&&!rate.vet){rate.vet=true;rate.top=Math.max(rate.top,rate.r);setTimeout(()=>{say(tx('คุณพร้อมแล้ว เกมหน้าแรงค์ขึ้นลงจริง','You are ready. From the next game rank moves both ways'));toast.t=4},700)}}
   keep();
 }
 /* the profile card; from = where the bar starts filling */
-const opens_=()=>{const n=RAMP-life.games;return n>0?tx('เล่นอีก '+n+' เกม แรงค์เปิด','Rank opens after '+n+' more game'+(n>1?'s':'')):tx('แรงค์เปิดแล้ว เกมหน้านับแรงค์','Rank is open. Your next game counts')};
+const opens_=()=>{const n=RAMP-life.games;return n>0?tx('แรงค์ '+rate.r+' · อีก '+n+' เกมแรงค์มีแต่ขึ้น','Rank '+rate.r+' · it only goes up for '+n+' more game'+(n>1?'s':'')):tx('แรงค์ '+rate.r+' · เกมหน้าขึ้นลงจริง','Rank '+rate.r+' · from now on it moves both ways')};
 const places_=()=>`<small style=display:block>${tx('คิดแรงค์ทุกรอบ · ที่ 1–2 ขึ้น ติดกันยิ่งขึ้นแรง · ที่ 3 เท่าเดิม · ที่ 4–5 ลง','Ranked every round · 1st–2nd up, faster in a row · 3rd stays · 4th–5th down')}</small>`;
 function rateCard(rep_=null){
   const r=rep_?rep_.to:aimAt(),k=bandOf(r),lo=BANDS[k][0],hi=k<BANDS.length-1?BANDS[k+1][0]:lo+500,pct=v=>clamp((v-lo)/(hi-lo)*100,0,100).toFixed(1),trial=rate.n<TRIAL||rep_&&rep_.n<=TRIAL;
   if(rep_)setTimeout(()=>{const i=document.querySelector('#over .rate i.fill');if(i)i.style.width=pct(r)+'%'},120);
-  return `${rep_&&rep_.sum?roundCells():''}<div class="rate" style="--k:${BANDS[k][2]}"><div><b>${BANDS[k][1]}</b><strong>${r}</strong>${rep_?`<em class="${rep_.d<0?'down':'up'}">${rep_.d>0?'+':''}${rep_.d}</em>${rep_.hot?`<small style="color:#ffd07a">${tx('ติด 1–2 มา '+rep_.hot+' รอบ ×'+rep_.k,rep_.hot+' top-2 rounds in a row ×'+rep_.k)}</small>`:''}`:`<span class="aim"><button data-aim="-1" ${r<=0?'disabled':''} aria-label="${tx('ลดแรงค์','Lower')}">−</button><button data-aim="1" ${r>=rate.r?'disabled':''} aria-label="${tx('เพิ่มแรงค์','Higher')}">+</button>${r<rate.r?`<button data-aim="max" class="max">Max ${rate.r}</button>`:''}</span>`}</div><i class="bar"><i class="fill" style="width:${pct(rep_?rep_.from:r)}%"></i></i><small>${trial?tx('กำลังหาแรงค์ของคุณ · รอบที่ ','Finding your rank · round ')+Math.min(TRIAL,rep_?rep_.n:rate.n+1)+'/'+TRIAL:tx('สูงสุดที่เคยถึง ','Best ever ')+rate.top}</small>${places_()}${rep_?'':`<div class="ladder">${BANDS.map((b,i)=>`<span class="${i===k?'at':''}" style="--k:${b[2]}">${b[1]}<b>${b[0]}</b></span>`).join('')}<span class="end">${tx('ตัน','Top')}<b>${PEAK}</b></span></div>${r>=1000?`<small>${tx('จากนี้แต้มขึ้นช้าลงจนถึง ','Points come slower from here, up to ')+PEAK}</small>`:''}`}</div>`;
+  return `${rep_&&rep_.sum?roundCells():''}<div class="rate" style="--k:${BANDS[k][2]}"><div><b>${BANDS[k][1]}</b><strong>${r}</strong>${rep_?`<em class="${rep_.d<0?'down':'up'}">${rep_.d>0?'+':''}${rep_.d}</em>${rep_.hot?`<small style="color:#ffd07a">${tx('ติด 1–2 มา '+rep_.hot+' รอบ ×'+rep_.k,rep_.hot+' top-2 rounds in a row ×'+rep_.k)}</small>`:''}`:`<span class="aim"><button data-aim="-1" ${r<=0?'disabled':''} aria-label="${tx('ลดแรงค์','Lower')}">−</button><button data-aim="1" ${r>=rate.r?'disabled':''} aria-label="${tx('เพิ่มแรงค์','Higher')}">+</button>${r<rate.r?`<button data-aim="max" class="max">Max ${rate.r}</button>`:''}</span>`}</div><i class="bar"><i class="fill" style="width:${pct(rep_?rep_.from:r)}%"></i></i><small>${rep_&&rep_.early?tx('ช่วงแรก แรงค์มีแต่ขึ้น ไม่มีลง','Your first games: rank only goes up'):trial?tx('กำลังหาแรงค์ของคุณ · รอบที่ ','Finding your rank · round ')+Math.min(TRIAL,rep_?rep_.n:rate.n+1)+'/'+TRIAL:tx('สูงสุดที่เคยถึง ','Best ever ')+rate.top}</small>${rep_&&rep_.early?'':places_()}${rep_?'':`<div class="ladder">${BANDS.map((b,i)=>`<span class="${i===k?'at':''}" style="--k:${b[2]}">${b[1]}<b>${b[0]}</b></span>`).join('')}<span class="end">${tx('ตัน','Top')}<b>${PEAK}</b></span></div>${r>=1000?`<small>${tx('จากนี้แต้มขึ้นช้าลงจนถึง ','Points come slower from here, up to ')+PEAK}</small>`:''}`}</div>`;
 }
 function rankBar(from=null,full=false){
   const a=levelAt(xp), b=from===null?a:levelAt(from), pct=v=>clamp(v.into/v.need*100,0,100).toFixed(1);
@@ -5740,6 +5775,7 @@ function showPage(){
     ${trained||life.games?`<button data-go="me" class="me">${rankBar()}<small>${tx('โปรไฟล์ สถิติ สีชุด','Profile, records, robes')}</small></button>`:''}${SOFT_()?`<p class="note" style="color:#ff8a72">${tx('เบราว์เซอร์นี้ปิดการ์ดจออยู่ เกมจะช้ามาก เปิด Hardware acceleration ในตั้งค่าเบราว์เซอร์','This browser is not using your graphics card, so the game will be very slow. Turn on hardware acceleration in its settings')}</p>`:''}</div>`;
   if(mode==='me')o.innerHTML=`<div class="mine_"><h1>${tx('โปรไฟล์','Profile')}</h1>${newbie()?`<p class="note">${opens_()}</p>`:rateCard()}${rankBar(null,true)}${myBests()}<h3>${tx('สีชุด','Robe')}</h3><div class="robes">${RANKS.map((r,i)=>`<button data-robe="${i}" class="${i===robe?'pick':''}" ${i>rankOf(xp)?'disabled':''} title="${r[3]}${i>rankOf(xp)?' · LV '+r[0]:''}" aria-label="${r[3]}${i>rankOf(xp)?', '+tx('ปลดที่','opens at')+' LV '+r[0]:''}" data-lv="LV ${r[0]}" style="--c:${hex(r[2])};background:${hex(r[2])}"></button>`).join('')}</div><button data-go="menu" class="soft">${tx('กลับเมนู','Back to menu')}</button></div>`;
   if(mode==='room')o.innerHTML=roomPage();
+  if(mode==='menu'&&POST_&&!REC.off)o.firstElementChild.insertAdjacentHTML('beforeend','<p class="tell">'+tx('เกมส่งสถิติการเล่นแบบไม่มีชื่อให้คนทำ ปิดได้ในตั้งค่า','Play stats are sent to the developer without your name. Turn off in Settings')+'</p>');
   const row=k_=>{const k=clamp(k_|0,0,3);return '★'.repeat(k)+'<s>'+'★'.repeat(3-k)+'</s>'};
   if(mode==='build')o.innerHTML=`<div class="build"><h1>Build</h1><p>${tx('เพิ่ม 1 ต้องลด 1 ตั้งแยกตอนหนีกับตอนล่า','Give one to take one. One build to run, one to hunt')}</p>${Object.keys(build).map(r=>`<h3>${r==='run'?tx('ตอนถูกล่า','When hunted'):tx('ตอนเป็นผู้ล่า','When hunting')}<span>${tx('แต้มเหลือ','Points')} <b>${spare(r)}</b></span></h3>${Object.keys(build[r]).map(k=>stat(r,k)).join('')}`).join('')}<h3>${tx('ท่าปิดฉาก','Finisher')}<span>${tx('ฆ่าไปแล้ว','Kills')} <b>${life.kills}</b></span></h3><div class="fins">${FINISH.map((f,i)=>`<button data-fin="${i}" class="${i===myFinish()?'pick':''}" ${life.kills>=f.at?'':'disabled'}>${tx(f.th,f.name)}${life.kills>=f.at?'':`<small>${f.at} kills</small>`}</button>`).join('')}</div><button data-go="menu">${tx('เสร็จ','Done')}</button><button data-reset="1" class="soft">${tx('คืนค่าเดิม','Reset')}</button></div>`;
   if(mode==='stages')o.innerHTML=`<div><h1>Skill Stages</h1><p>${tx('ห้องละหนึ่งท่า ไม่มีทางอื่น ยิ่งไว ดาวยิ่งเยอะ','One move opens each. Faster = more stars')}</p><div class="stages">${FINER.map((x,i)=>`<button data-stage="${i}"><i>${row(stars[LESSONS[x].id]||0)}</i>${i+1}. ${LESSONS[x].name}</button>`).join('')}</div><button data-go="menu" class="soft">${tx('เมนู','Menu')}</button></div>`;
@@ -5747,8 +5783,8 @@ function showPage(){
   if(mode==='taught'&&course===BASIC)REC.step('taught');if(mode==='taught')o.innerHTML=course===BASIC
     ?`<div><h1>${tx('พร้อมลุย','Ready')}</h1><p>${tx('โดนฟาด = คุณเป็นผู้ล่า<br>เป็นผู้ล่า = <b>ความจำหาย</b> เหลือมากสุดชนะ<br>ใช้ประตูหนี และใช้ไล่ให้ทัน','Get hit = you become the hunter<br>Hunting eats your <b>memory</b>. Most left wins<br>Use doors to escape and to catch up')}</p><button data-go="finer">Skill Stages</button><button data-go="first" class="soft">Play</button><button data-go="menu" class="soft">${tx('เมนู','Menu')}</button></div>`
     :`<div><h1>${tx('ครบทุกท่า','All tricks done')}</h1><button data-go="game">Play</button><button data-go="menu" class="soft">${tx('เมนู','Menu')}</button></div>`;
-  if(mode==='between')o.innerHTML=`<div><h2>${tx('จบรอบ','Round')} ${round}/${ROUNDS}</h2><p>${tx('ผู้ล่าตอนจบ','Hunters at the buzzer')}: ${names(hunters)} −${lose(PENALTY)}</p>${table()}${rkLive&&card_.rounds.length?roundCells()+rateCard(card_.rounds[card_.rounds.length-1]):''}<p class="keys">${tx('รอบต่อไปเริ่มเอง','Next round starting')}</p></div>`;
-  if(mode==='end'){const w=ranked()[0];o.innerHTML=`<div><h1>${w===pl?tx('คุณชนะ','VICTORY'):w.name+tx(' ชนะ',' wins')}</h1>${lastOne?'':`<p class="mine">${pl.dead?tx('ความจำคุณหมด อันดับ '+(ranked().indexOf(pl)+1),'Your memory ran out, #'+(ranked().indexOf(pl)+1)):tx('คุณเหลือความจำ '+mind(pl)+'% · มากสุดชนะ','You kept '+mind(pl)+'% of your memory · most wins')}</p>`}<p>${lastOne?(alive().length===1?tx('รอดคนเดียว','Last one standing'):tx('หมดเวลา คนที่โดนน้อยสุดชนะ','Time is up, fewest marks wins')):alive().length<=1?tx('เหลือคนเดียวที่ยังจำได้','Only one still remembers'):names(hunters)+tx(' เป็นผู้ล่าตอนหมดเวลา −',' hunting at the buzzer: −')+lose(PENALTY)}</p>${table()}${report&&report.rate?rateCard(report.rate):!NET.on&&!lastOne&&ramp<9?`<p class="mine">${opens_()}</p>`:''}${report?`<div class="gain"><b>+${report.gained} XP</b>${report.lvl?`<p class="lvl">LEVEL UP · LV ${levelAt(xp).l}</p>`:''}${report.up?`<p>${tx('ขั้นใหม่','New rank')}: <b>${RANKS[report.rank][1]}</b> · ${tx('ชุด','robe')} ${RANKS[report.rank][3]}</p>`:''}${tally.back>.5?`<p>${tx('ได้ความจำคืน','Memory won back')} ${lastOne?tally.back.toFixed(0)+'s':'+'+lose(tally.back)}</p>`:''}</div>${rankBar(report.from)}`:''}<div class="facts">${factRow()}</div>${!calmMotion&&life.games<=3?`<p class="sick">${tx('มึนหัวไหม?','Feeling dizzy?')} <button data-go="calm" class="soft">${tx('มึน ลดภาพสั่นให้หน่อย','Yes, calm the camera')}</button></p>`:''}<button data-go="${lastOne?'last':'game'}">${tx('อีกเกม','Again')}</button><button data-go="menu" class="soft">${tx('เมนู','Menu')}</button></div>`}
+  if(mode==='between')o.innerHTML=`<div><h2>${tx('จบรอบ','Round')} ${round}/${ROUNDS}</h2><p>${tx('ผู้ล่าตอนจบ','Hunters at the buzzer')}: ${names(hunters)} −${lose(PENALTY)}</p>${table()}${(rkLive||warm())&&card_.rounds.length?roundCells()+rateCard(card_.rounds[card_.rounds.length-1]):''}<p class="keys">${tx('รอบต่อไปเริ่มเอง','Next round starting')}</p></div>`;
+  if(mode==='end'){const w=ranked()[0];o.innerHTML=`<div><h1>${w===pl?tx('คุณชนะ','VICTORY'):w.name+tx(' ชนะ',' wins')}</h1>${lastOne?'':`<p class="mine">${pl.dead?tx('ความจำคุณหมด อันดับ '+(ranked().indexOf(pl)+1),'Your memory ran out, #'+(ranked().indexOf(pl)+1)):tx('คุณเหลือความจำ '+mind(pl)+'% · มากสุดชนะ','You kept '+mind(pl)+'% of your memory · most wins')}</p>`}<p>${lastOne?(alive().length===1?tx('รอดคนเดียว','Last one standing'):tx('หมดเวลา คนที่โดนน้อยสุดชนะ','Time is up, fewest marks wins')):alive().length<=1?tx('เหลือคนเดียวที่ยังจำได้','Only one still remembers'):names(hunters)+tx(' เป็นผู้ล่าตอนหมดเวลา −',' hunting at the buzzer: −')+lose(PENALTY)}</p>${table()}${askMood()}${report&&report.rate?rateCard(report.rate):!NET.on&&!lastOne&&ramp<9?`<p class="mine">${opens_()}</p>`:''}${report?`<div class="gain"><b>+${report.gained} XP</b>${report.lvl?`<p class="lvl">LEVEL UP · LV ${levelAt(xp).l}</p>`:''}${report.up?`<p>${tx('ขั้นใหม่','New rank')}: <b>${RANKS[report.rank][1]}</b> · ${tx('ชุด','robe')} ${RANKS[report.rank][3]}</p>`:''}${tally.back>.5?`<p>${tx('ได้ความจำคืน','Memory won back')} ${lastOne?tally.back.toFixed(0)+'s':'+'+lose(tally.back)}</p>`:''}</div>${rankBar(report.from)}`:''}<div class="facts">${factRow()}</div>${!calmMotion&&life.games<=3?`<p class="sick">${tx('มึนหัวไหม?','Feeling dizzy?')} <button data-go="calm" class="soft">${tx('มึน ลดภาพสั่นให้หน่อย','Yes, calm the camera')}</button></p>`:''}<button data-go="${lastOne?'last':'game'}">${tx('อีกเกม','Again')}</button><button data-go="menu" class="soft">${tx('เมนู','Menu')}</button></div>`}
   if(mode==='end'&&NET.on){const d=o.firstChild;d.querySelectorAll('button').forEach(b=>b.remove());d.insertAdjacentHTML('beforeend',NET.host?`<button data-go="${lastOne?'last':'game'}">${tx('เล่นอีก','Again')}</button><button data-go="menu" class="soft">${tx('กลับห้อง','Back to the room')}</button>`:`<p>${tx('รอหัวห้อง','Waiting for the host')}</p><button data-go="quit" class="soft">${tx('ออกจากห้อง','Leave room')}</button>`)}
 }
 $('over').addEventListener('click',e=>{
@@ -5801,7 +5837,7 @@ function openSet(){
     +`<label><span>${tx('เงาประตูก่อนวาง','Door preview')}</span><span class="gfx">${[tx('ปิด','Off'),'Q / E',tx('ตลอด','Always')].map((n,i)=>`<button data-aura="${i}" class="${tune.aura===i?'pick':''}">${n}</button>`).join('')}</span><small>${tx('โชว์ว่าประตูจะไปอยู่ตรงไหน หันทางไหน','Shows where the far door goes and which way it faces')}</small></label>`
     +flip('calm',tx('โหมดกันเวียนหัว','Comfort mode'),calmMotion,tx('ปิดจอสั่น ซูม สโลว์ แฟลช และกล้องหันเอง','No shake, zoom, slow-mo, flashes or auto-turn'))
     +flip('same',tx('ไม่ใช้ปุ่ม Q กับ E','Play without Q and E'),sameWay,tx('Quick Door โผล่แล้วไปต่อทางเดิมเสมอ','Quick Door always keeps you going the same way'))
-    +(matchMedia('(pointer:coarse)').matches?'':'<h3>'+tx('ปุ่ม','Keybinds')+'</h3><small>'+tx('กดช่อง แล้วกดปุ่มใหม่ ซ้ำจะสลับกัน','Click a slot, press a key. Duplicates swap')+'</small><div id="binds"></div><p id="bindnote" role="status"></p>')+'<h3>'+tx('สถิติการเล่น','Play stats')+'</h3>'+flip('rec',tx('จดสถิติในเครื่องนี้','Keep stats on this device'),!REC.off,tx('จดความลื่น ท่าที่ใช้ และตอนโดนฟาด ไม่มีชื่อ ไม่ส่งออกไปไหนเอง','Smoothness, moves used and hits taken. No names, never sent anywhere by itself'))+'<button data-rec="copy" class="back">'+tx('คัดลอกสถิติ','Copy stats')+'</button><button data-rec="wipe" class="back">'+tx('ลบสถิติ','Delete stats')+'</button>'+'</div>';
+    +(matchMedia('(pointer:coarse)').matches?'':'<h3>'+tx('ปุ่ม','Keybinds')+'</h3><small>'+tx('กดช่อง แล้วกดปุ่มใหม่ ซ้ำจะสลับกัน','Click a slot, press a key. Duplicates swap')+'</small><div id="binds"></div><p id="bindnote" role="status"></p>')+'<h3>'+tx('สถิติการเล่น','Play stats')+'</h3>'+flip('rec',tx('ส่งสถิติการเล่นให้คนทำเกม','Share play stats with the developer'),!REC.off,tx('ความลื่น รุ่นการ์ดจอ ท่าที่ใช้ เล่นถึงไหน ใช้รหัสสุ่ม ไม่มีชื่อ ปิดแล้วจะไม่จดและไม่ส่ง','Smoothness, graphics card, moves used and how far you got. A random code, no name. Off = nothing is kept or sent'))+'<button data-rec="copy" class="back">'+tx('คัดลอกสถิติ','Copy stats')+'</button><button data-rec="wipe" class="back">'+tx('ลบสถิติ','Delete stats')+'</button>'+'</div>';
   shelves();drawBinds();$('set').style.display='flex';$('setok').focus({preventScroll:true});$('set').firstChild.scrollTop=0;
 }
 let waiting='';
@@ -5988,7 +6024,7 @@ function hud(){
   riftBar(hunter);
   put_('role','html',pl.dead?tx((lastOne?'คุณตายแล้ว':'ความจำหมด')+' อันดับ '+pl.place+' · <b>Space</b> ดูคนอื่น'+(NET.on?'':' · <b>Enter</b> จบเกม'),(lastOne?'You are out':'Memory gone')+', #'+pl.place+' · <b>Space</b> next view'+(NET.on?'':' · <b>Enter</b> to finish')):hunter?(dazed(pl)?tx('<b>โดนแพรี่!</b> ช้าลง ฟาดไม่ได้ ','<b>PARRIED!</b> Slow, no strikes ')+Math.max(0,pl.dazeT-clock).toFixed(1):numbed>0?tx('<b>ช็อต!</b> ประตูคนอื่น ฟาดไม่ได้แป๊บนึง',"<b>STUNNED</b> · someone else's door"):tx('คุณคือผู้ล่า',"You're the hunter")+(hunters.length>1?tx(' คู่กับ ',' with ')+names(hunters.filter(h=>h!==pl)):'')+(pl.before&&pl.noBack>0&&!duel()&&!hunts(pl.before)?tx(' · ฟาด '+pl.before.name+' คืนไม่ได้',' · no tag-back on '+pl.before.name):'')+' <b>['+keyName('KeyV')+']</b>'):hunters.every(h=>spared(h,pl))?tx('ปลอดภัยแป๊บนึง · ','Safe for now · ')+`<b>${names(hunters)}</b>`:(rookie()?tx('หนี! ตัวดำเขาแดงคือผู้ล่า: ','RUN! The black one with horns: '):tx('หนี! ผู้ล่า: ','RUN! Hunter: '))+`<b>${names(hunters.filter(h=>!spared(h,pl)))}</b>`);
   put_('role','class',hunter?'hunt':fear.on?'hunted':'');
-  put_('round','html',lastOne?'Last One · '+(liveCam?TIERS[chosen].name+' · ':'')+tx('เหลือ '+alive().length+' คน',alive().length+' left'):tx('รอบ ','Round ')+Math.min(ROUNDS,round+(mode==='play'||mode==='ready'?1:0))+'/'+ROUNDS+(liveCam?' · '+TIERS[chosen].name:RK!==null?' · '+(NET.on?tx('บอต ','Bots '):rkLive?tx('แรงค์ ','Rank '):tx('ซ้อม ','Warm-up '))+Math.round(RK*250):''));
+  put_('round','html',lastOne?'Last One · '+(liveCam?TIERS[chosen].name+' · ':'')+tx('เหลือ '+alive().length+' คน',alive().length+' left'):tx('รอบ ','Round ')+Math.min(ROUNDS,round+(mode==='play'||mode==='ready'?1:0))+'/'+ROUNDS+(liveCam?' · '+TIERS[chosen].name:RK!==null?' · '+(NET.on?tx('บอต ','Bots '):rkLive||warm()?tx('แรงค์ ','Rank '):tx('ซ้อม ','Warm-up '))+(warm()?rate.r:Math.round(RK*250)):''));
   put_('score','html','<small>'+(lastOne?tx('หมด 3 แล้วโดนอีก = ตาย','0 left + one hit = dead'):tx('ความจำ · เหลือมากสุดชนะ','Memory · most left wins'))+'</small>'+inPlay().map(a=>`<div class="${hunts(a)?'it':''}${!lastOne&&a.dead?' gone':''}${!lastOne&&!a.dead&&!MIND.soft&&MIND.cap-a.score<25?' low':''}"${lastOne?'':` style="--m:${mind(a)}%"`}><i style="background:${hunts(a)?'#ff3b26':hex(a.color)}"></i>${a.name}${hunts(a)?'<u>'+tx('ผู้ล่า','hunter')+'</u>':''}<span>${lastOne?`<em class="lives">${hearts(a)}</em>`:a.dead?'✕':mind(a)+'%'}</span></div>`).join(''));
   {const l=MIND.on&&!MIND.soft&&!pl.dead&&inGame()&&(mode==='play'||mode==='ready')?clamp(1-(MIND.cap-pl.score)/25,0,1):0;put_('ebb','display',l>0?'block':'none');put_('ebb','opacity',(Math.round((.25+.75*l)*20)/20).toFixed(2))}
   put_('fear','opacity',(Math.round(Math.max(flash*(calmMotion?.25:.8),fear.on?.12+fear.k*(.45+.4*fear.pulse):0)*25)/25).toFixed(2));
@@ -6003,7 +6039,7 @@ function wear(on){
   crossed.visible=false;if(!on)return;
   for(const m of pl.t.a.concat(pl.t.b))if(m.sh_&&m.sh_.uniforms.coat){m.sh_.uniforms.coat.value.setRGB(.26,.022,.014);m.sh_.uniforms.cold.value=0}
   bots.forEach((b,i)=>{const no=spared(pl,b)&&!hunts(b)&&!b.out;tint_.set(b.color).lerp(PALE_,.42);{const g_=no?GREY_:tint_;for(const m of [auraMats[2*i],auraMats[2*i+1]]){m.uniforms.coat.value.copy(g_);m.uniforms.lit.value=no?.8:b===(pl.scent&&pl.scent.target)?1.9:1.35}}
-    for(const m of b.t.a.concat(b.t.b))if(m.sh_&&m.sh_.uniforms.coat){m.sh_.uniforms.coat.value.copy(tint_);m.sh_.uniforms.cold.value=no?1:0}
+    for(const m of b.t.a.concat(b.t.b))if(m.sh_&&m.sh_.uniforms.coat){if(hunts(b)){m.sh_.uniforms.coat.value.setRGB(.075,.06,.058);m.sh_.uniforms.cold.value=1;continue}m.sh_.uniforms.coat.value.copy(tint_);m.sh_.uniforms.cold.value=no?1:0}
     if(no&&b===pl.before){crossed.visible=true;crossed.position.copy(b.pos).setY(b.pos.y+2.25)}});
 }
 /* neon round everybody: a hair-thin shell, and a ribbon of light that hangs where they ran */
@@ -6031,8 +6067,8 @@ function woodTick(dt){
   const on=inWood();if(!on&&!wakes.length)return;if(on)dressWood();
   const free=agents.filter(a=>!a.dead&&!a.out);
   wakes.forEach((w,i)=>{
-    const a=w.a,see=on&&!a.dead&&!a.out;w.shells.forEach(s=>s.visible=see);w.rib.visible=w.halo.visible=see;if(!see){w.pts.length=0;if(on)woodU.Lp.value[i].w=0;return}
-    neonOf(a,w.mat.uniforms.coat.value);const c=w.mat.uniforms.coat.value,f=hunts(a)?1.3:1;w.halo.material.color.copy(c);w.halo.position.set(a.pos.x,a.pos.y+1,a.pos.z);
+    const a=w.a,see=on&&!a.dead&&!a.out,mate=a!==pl&&hunts(a)&&hunts(pl);w.shells.forEach(s=>s.visible=see&&!mate);w.rib.visible=w.halo.visible=see&&!mate;if(!see){w.pts.length=0;if(on)woodU.Lp.value[i].w=0;return}
+    neonOf(a,w.mat.uniforms.coat.value);const c=w.mat.uniforms.coat.value,f=hunts(a)?1.3:1;if(mate)c.setRGB(.06,.05,.05);w.halo.material.color.copy(c);w.halo.position.set(a.pos.x,a.pos.y+1,a.pos.z);
     woodU.Lp.value[i].set(a.pos.x,a.pos.y+1.05,a.pos.z,(a===pl?.8:1)*f);woodU.Lc.value[i].set(c.r,c.g,c.b).multiplyScalar(1.35);
     w.t-=dt;const p=w.pts;
     if(p[0]&&(a.warped!==w.n||Math.hypot(p[0].x-a.pos.x,p[0].y-a.pos.y,p[0].z-a.pos.z)>1.6)){
